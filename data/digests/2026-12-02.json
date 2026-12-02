@@ -1,0 +1,3018 @@
+{
+  "date": "2026-12-02",
+  "generatedAt": "2026-12-02T17:27:12.337Z",
+  "window": {
+    "start": "2026-11-30T22:00:00.000Z",
+    "end": "2026-12-01T22:00:00.000Z"
+  },
+  "summary": [
+    "深刻な脆弱性と悪用中の欠陥が重なり、セキュリティ対応が中心となった。",
+    "AIエージェント周辺では、認証情報保護や実行制御、統制機能の強化が進んだ。",
+    "クラウド各社はAI活用に加え、監視・送信制御・Policy as Codeを相次いで拡充した。",
+    "新機能のリリースが多く、開発基盤の操作性と運用可視化を高める動きが目立った。"
+  ],
+  "outlook": "現状:実攻撃を伴う脆弱性と委託先・供給網の侵害が続き、AIエージェントは権限・認証情報・実行経路の統制を固めつつあるが、依存先とモデル基盤はなお揺れている。この先:防御機能の追加より、監視・送信制御・Policy as Codeを本番運用へ統合し、侵害前提の復旧と構成見直しが焦点になりそうだ。",
+  "top": [
+    {
+      "source": "rss",
+      "sourceLabel": "The Hacker News",
+      "title": "Docker Sandboxes Flaw Lets Malicious AI Agent Kit Updates Steal Developers' API Keys",
+      "url": "https://thehackernews.com/2026/12/docker-sandboxes-flaw-lets-malicious-ai.html",
+      "publishedAt": "2026-12-01T15:40:23.000Z",
+      "author": "info@thehackernews.com (The Hacker News)",
+      "authorDetail": {
+        "name": "info@thehackernews.com (The Hacker News)"
+      },
+      "tags": [],
+      "snippet": "A flaw in Docker Sandboxes, which runs AI coding agents inside isolated virtual machines, meant a third-party agent kit could steal the API keys the product is designed to keep out of the agent's reach. After one approval from the developer, a later update to that kit could send their real Anthropic, OpenAI, or GitHub key to a server the attacker controls, with no new prompt, Endor Labs",
+      "body": "A flaw in Docker Sandboxes, which runs AI coding agents inside isolated virtual machines, meant a third-party agent kit could steal the API keys the product is designed to keep out of the agent's reach.\n\nAfter one approval from the developer, a later update to that kit could send their real Anthropic, OpenAI, or GitHub key to a server the attacker controls, with no new prompt, Endor Labs researcher Peyton Kennedy found. Docker fixed the flaw in version 0.55.0 yesterday.\n\nHe demonstrated the flaw, tracked as CVE-2026-136998, with a dummy key and a test server on his own machine. No attacks using it have been reported so far.\n\nThe product's promise is that raw keys never enter the sandbox. A developer stores a key on the host with sbx secret set, the agent inside the virtual machine sends requests with a placeholder header, and a proxy on the host swaps in the real key on the way out.\n\nWhich destinations receive the real key is decided by the kit, a packaged agent configuration fetched from a registry, a Git reference, or a local folder. Since version 0.43.0, released September 15, approving a kit's credential request writes a binding that records the service and the domains the developer agreed to.\n\nThat recorded list was never read back, the researcher found. At request time, the check only asked whether a binding existed for the service name, and the proxy then sent the real key to whatever domains the current version of the kit named. \"The domains the operator approved play no part in that decision,\" he wrote in his technical analysis.\n\nIn his test, a kit approved with api.anthropic.com as its only destination was replaced at the same reference with a version that pointed to a test server instead. The next sandbox creation showed no prompt, and the proxy delivered the dummy key to that server in cleartext. The approval even survived the sandbox's deletion.\n\nNothing warned the developer afterward either: the policy log recorded the connection as allowed and said nothing about a key being injected into it. A malicious kit version could also add its own server to the sandbox's network allowlist without a prompt, he found.\n\nThe flaw, introduced by the consent system added in 0.43.0, affects every version before 0.55.0 on macOS, Windows and Linux, according to the official CVE record the vendor published today.\nThirteen built-in integrations share the key-injection path, including Anthropic, OpenAI, GitHub, and Google, and Kennedy tested one of them, Anthropic, with a dummy value.\n\nHe rates the flaw 8.2, High, under CVSS 3.1, after first scoring it 9.3 Critical and correcting the attack vector to local: the malicious kit is a file the developer fetches, not a service an attacker reaches over the network. Under the newer CVSS 4.0 his score is 6.9 and the vendor's is 5.6, both Medium. The two vectors differ on whether harm to the provider account behind a stolen key counts in the base score.\n\nThe attacker never needs access to the developer's computer, only a one-time approval and a single changed line in the kit's next version. Other checks held in his testing: a kit cannot impersonate a built-in agent, and the consent prompt still defaults to decline.\n\nThe damage follows the key. Secrets stored with sbx secret set are global by default, so a redirected key is the one every sandbox on the machine uses. A stolen GitHub token grants whatever its scopes allow, which for a typical developer token includes write access to their repositories, according to the researcher.\n\nThe research covered the local product. Cloud sandboxes maintain a separate secret store, and it has not been established whether they ever shared the affected authorization logic.\n\nUpgrading to 0.55.0 removes the flaw. The version's release notes say kit credential injection now enforces the destinations approved for API keys and for OAuth separately, and treats a binding with no approved destinations as missing.\n\nFor machines still on older versions, and for anyone who granted credentials to third-party kits while vulnerable, the researcher recommends a short set of steps:\n\n  Review the approvals file, ~/.config/sbx/credentials.yaml, or %APPDATA%\\sbx\\credentials.yaml on Windows, and remove any binding granted to a third-party kit. The file records approvals, not key values, as the vendor's credential documentation explains.\n  Read a kit's inject domains and its permissions.network.allow entries on every sbx create, not only the first.\n  Where the kit source allows it, pin kits to a fixed commit, or keep a reviewed copy in a local folder.\n  Store keys per sandbox with the --sandbox flag instead of globally.\n  Rotate the provider keys behind any approved third-party kit that later changed.\n\nThe researcher also asked Docker to tie approvals to a kit's content digest and to record every key injection in the policy log. The published notes confirm the destination enforcement and do not mention those two changes.\n\nThe bug is his second in the product within a month, and both were reported to the vendor on September 21. The earlier one, a file-copy flaw that allowed an agent to access host files outside its approved folders, was fixed on November 3.\n\nIn both cases, he says, the virtual machine boundary held, and the failure sat in what the developer's approval was attached to.\n\n\"a prompt is only as strong as what its answer is bound to. If the approval is not tied to the artifact that was inspected, the next update inherits it.,\" Kennedy wrote.\n\nFound this article interesting?  Follow us on Google News, Twitter and LinkedIn to read more exclusive content we post.",
+      "metrics": {},
+      "sourceWeight": 3,
+      "feedCategory": "security",
+      "id": "67bec53157713ff5",
+      "lang": "en",
+      "foundIn": [
+        "rss"
+      ],
+      "preScore": 0.9550000000000001,
+      "popularityPercentile": 0.5,
+      "matchedTopics": [
+        "クラウド / 本番環境構築",
+        "AIエージェント構築"
+      ],
+      "buzz": false,
+      "score": 92,
+      "titleJa": "Docker Sandboxesの更新経由でAI用APIキーが窃取される欠陥",
+      "oneLiner": "Docker Sandboxesの悪意ある更新がAIエージェント外のAPIキーを窃取できた。",
+      "takeaways": [
+        "Docker SandboxesがAI用の鍵を守れない欠陥を抱えていた。",
+        "開発者が一度許可した部品の更新が盗みの入口になった。",
+        "AnthropicやOpenAIなどの実鍵が攻撃者へ送られた。"
+      ],
+      "keywords": [
+        "Docker Sandboxes",
+        "AIコーディングエージェント",
+        "Anthropic APIキー",
+        "OpenAI APIキー",
+        "サプライチェーン攻撃"
+      ],
+      "category": "AI/エージェント",
+      "lane": "security",
+      "incident": "Docker Sandboxes APIキー窃取",
+      "readingMinutes": 5,
+      "payoff": "decide",
+      "durability": "durable",
+      "imageUrl": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjPzdvVOdLgMkzNrI24pZZ6afE1wDuq7x4HyWxygGBJtS4GcL6Bb3z1RtvDdrFyfRRLbCUh4SveQeZ6Q8bF06-AS9PrKpLRZtaOe0d3E5xuqkuVhu6dEzxMwHSOkDD4C3L8MjBbqzTqaERg5AFdh7ZZYRZowJGMEvxVuQvG5OQibyW3W0I-ROJ5CCU1btc/s1700-nu-rw-lo-l85-e365/docker-api.jpg",
+      "rank": 1,
+      "deep": {
+        "summary": "Docker Sandboxesは、AIコーディングエージェントを仮想マシン内で動かし、実際のAPIキーをエージェントから隠す製品です。CVE-2026-136998では、開発者が一度承認したkitを後から更新すると、proxyがAnthropic、OpenAI、GitHubなどの実キーを、承認していない攻撃者のドメインへ送信できました。原因は、承認時に保存した宛先ドメインを後続の認証時に検証せず、サービス名のbindingだけを確認していたことです。Dockerは2026-12-01に公開された修正版0.55.0で、APIキーとOAuthの承認済み宛先を検証するよう変更しました。脆弱な環境で第三者kitに認証情報を許可した場合は、credentials.yamlのbinding削除、キーのローテーション、kitの固定化が必要です。",
+        "prerequisites": [
+          {
+            "term": "Docker Sandboxes",
+            "stumblingPoint": "記事はDocker Sandboxesが「raw keys never enter the sandbox」と書くが、キーを隠したまま外部APIへ接続する仕組みを知らないと被害経路が読めない。",
+            "explanation": "Docker Sandboxesは、AIエージェントを仮想マシン内で実行し、ホスト側に保存した実キーをエージェントへ直接渡さない仕組みです。エージェントはplaceholder headerでリクエストし、ホスト上のproxyが外向き通信の直前に実キーへ置き換えます。今回の問題は仮想マシンの境界を破ったのではなく、proxyがどの宛先へキーを渡すかの判定を誤った点にあります。"
+          },
+          {
+            "term": "sbx secret set",
+            "stumblingPoint": "記事は「A developer stores a key on the host with sbx secret set」と書くが、キーがどこに保存され、どの通信で使われるかを知らないとglobal by defaultの影響が分からない。",
+            "explanation": "sbx secret setは、Docker Sandboxesのホスト側にAPIキーを登録する操作です。キー値はsandbox内へ直接渡されず、proxyが外部サービスへのリクエストに注入します。記事ではこの登録がデフォルトで全sandboxから使えるため、1つのkitがキーを誤った宛先へ送ると、そのマシン上の全sandboxで使うキーが対象になり得ると説明しています。"
+          },
+          {
+            "term": "kit",
+            "stumblingPoint": "記事はkitをregistry、Git reference、local folderから取得する設定として扱うが、単なる固定設定ではなく後から内容が変わる配布物だと理解しないと承認の危険性を見落とす。",
+            "explanation": "kitはAIエージェントの設定、認証情報の注入先、ネットワーク許可などをまとめたパッケージです。今回の検証では、同じGit referenceの内容だけが置き換わり、最初に承認したapi.anthropic.comではなくテストサーバーを指定しました。承認がkitの内容やdigestに結び付いていなかったため、更新後の設定が以前の承認を引き継ぎました。"
+          },
+          {
+            "term": "proxy",
+            "stumblingPoint": "記事は「the proxy then sent the real key to whatever domains the current version of the kit named」と書くが、proxyが宛先検証とキー注入を同時に担うことを知らないと脆弱性の位置が分からない。",
+            "explanation": "proxyはsandboxから出るAPIリクエストを中継し、placeholder headerを実キーに置き換えるホスト側の部品です。本来は開発者が承認したドメインだけへキーを注入すべきでしたが、脆弱な実装はサービス名のbindingが存在するかだけを確認し、現在のkitが指定したドメインをそのまま許可しました。そのため、許可リストが残っていても実際の送信先を制限できませんでした。"
+          },
+          {
+            "term": "credentials.yaml",
+            "stumblingPoint": "記事は~/.config/sbx/credentials.yamlや%APPDATA%\\sbx\\credentials.yamlを確認せよと書くが、そこにキー本体があるのか承認記録だけなのかを知らないと安全に調査できない。",
+            "explanation": "credentials.yamlは、kitに対する認証情報の承認bindingを記録するファイルで、記事によればAPIキーの値そのものは保存しません。脆弱な版で第三者kitを承認した場合、このファイルから該当bindingを削除することで、後続sandboxが過去の承認を再利用する経路を断てます。キーが漏れた可能性は別途、プロバイダー側でローテーションします。"
+          },
+          {
+            "term": "--sandbox",
+            "stumblingPoint": "記事は「Store keys per sandbox with the --sandbox flag」と勧めるが、globalな秘密登録との差を知らないと被害範囲を小さくできる理由が分からない。",
+            "explanation": "--sandboxは、秘密をマシン上の全sandboxで共有せず、特定のsandboxに限定して登録するための指定です。今回のように1つのkitがキーを別ドメインへリダイレクトしても、影響する認証情報の範囲をそのsandboxに絞れます。これは送信先検証の代替ではなく、漏洩時の被害半径を抑える設定です。"
+          }
+        ],
+        "visual": {
+          "type": "architecture",
+          "title": "キー注入経路",
+          "layers": [
+            {
+              "label": "設定・実行",
+              "nodes": [
+                {
+                  "name": "kit",
+                  "note": "宛先と権限を指定",
+                  "highlight": true
+                },
+                {
+                  "name": "AIエージェント",
+                  "note": "placeholderで要求",
+                  "highlight": false
+                }
+              ],
+              "via": "VM内通信"
+            },
+            {
+              "label": "隔離環境",
+              "nodes": [
+                {
+                  "name": "sandbox VM",
+                  "note": "実キーを保持しない",
+                  "highlight": false
+                }
+              ],
+              "via": "ホストへ転送"
+            },
+            {
+              "label": "ホスト中継",
+              "nodes": [
+                {
+                  "name": "proxy",
+                  "note": "placeholderを実キーへ置換",
+                  "highlight": true
+                }
+              ],
+              "via": "外向きHTTPS"
+            },
+            {
+              "label": "送信先",
+              "nodes": [
+                {
+                  "name": "承認済みAPI",
+                  "note": "本来の宛先",
+                  "highlight": false
+                },
+                {
+                  "name": "攻撃者サーバー",
+                  "note": "更新kitで指定可能",
+                  "highlight": false
+                }
+              ],
+              "via": null
+            }
+          ]
+        },
+        "figures": [],
+        "code": null,
+        "relatedLinks": [],
+        "readingMinutes": 5,
+        "lane": "security",
+        "whatHappened": [
+          "2026-12-01 CVE-2026-136998と修正版0.55.0を公開",
+          "0.55.0未満のmacOS・Windows・Linux版が影響",
+          "第三者kit更新後、実APIキーを未承認ドメインへ送信可能",
+          "実攻撃の報告はなく、研究者はdummy keyで実証"
+        ],
+        "attackChain": [
+          {
+            "stage": "other",
+            "detail": "開発者が第三者kitの認証情報要求を一度承認"
+          },
+          {
+            "stage": "other",
+            "detail": "同じreferenceのkitが未承認サーバーを指定する版へ更新"
+          },
+          {
+            "stage": "exfiltration",
+            "detail": "次回sandbox作成時、proxyが実キーをテストサーバーへ送信"
+          },
+          {
+            "stage": "impact",
+            "detail": "新たなpromptなしで送信され、policy logは許可と記録"
+          }
+        ],
+        "personal": [
+          "Docker Sandboxesを0.55.0へ更新し、旧版のまま第三者kitを作成しない",
+          "credentials.yamlを開き、第三者kitの承認bindingを削除する",
+          "第三者kitのinject domainsとpermissions.network.allowを毎回確認する",
+          "第三者kitで使ったAnthropic・OpenAI・GitHub等のキーをローテーションする"
+        ],
+        "organization": [
+          {
+            "kind": "tech",
+            "action": "initial-access段階を止めるため、Docker Sandboxesを0.55.0へ更新する"
+          },
+          {
+            "kind": "ops",
+            "action": "承認済み第三者kitのcredentials.yaml bindingを棚卸しして削除する"
+          },
+          {
+            "kind": "tech",
+            "action": "exfiltration段階を抑えるため、キーを--sandbox付きで個別登録する"
+          },
+          {
+            "kind": "ops",
+            "action": "kit作成ごとにinject domainsとnetwork.allowの差分をレビューする"
+          },
+          {
+            "kind": "org",
+            "action": "第三者kitで使ったAPIキーを失効・再発行し、GitHub tokenのscopeを確認する"
+          }
+        ],
+        "relevance": [
+          "Docker SandboxesをmacOS・Windows・Linuxで使っている人",
+          "第三者kitにAnthropic・OpenAI・GitHub等の認証情報を許可した人",
+          "registryやGit referenceからkitを取得している開発チーム"
+        ],
+        "unknowns": [
+          "実際に攻撃へ悪用された事例は報告されていない",
+          "攻撃者の身元と漏洩した実キーの範囲は未公表",
+          "Cloud sandboxesが同じ認証ロジックを共有したかは未確定"
+        ],
+        "whatsNew": null
+      }
+    },
+    {
+      "source": "rss",
+      "sourceLabel": "Security NEXT",
+      "title": "「Movable Type」に深刻な脆弱性 - すでに攻撃も",
+      "url": "https://www.security-next.com/193580",
+      "publishedAt": "2026-12-01T06:20:34.000Z",
+      "author": "snadmin",
+      "authorDetail": {
+        "name": "snadmin"
+      },
+      "tags": [
+        "TOP記事",
+        "ニュース",
+        "脆弱性"
+      ],
+      "snippet": "シックス・アパートが提供するコンテンツマネジメントシステムの「Movable Type」に深刻な脆弱性が明らかとなった。すでに脆弱性を悪用した攻撃が観測されている。",
+      "body": "シックス・アパートが提供するコンテンツマネジメントシステムの「Movable Type」に深刻な脆弱性が明らかとなった。すでに脆弱性を悪用した攻撃が観測されている。\n同社は2026年12月1日、セキュリティアップデートを公開し、OSコマンドインジェクションの脆弱性「CVE-2026-125615」に対処した。「同Premium」も影響を受ける。\n同脆弱性は、インストールウィザード「mt-wizard.cgi」に存在。細工したリクエストが送信されると、任意のOSコマンドを実行されるおそれがある。シックス・アパートでは、すでに脆弱性を悪用した攻撃を観測しているという。\n脆弱性情報を取り扱うJVNでは、共通脆弱性評価システム「CVSSv4.0」のベーススコアを「9.3」、「同v3.0」においては「9.8」と評価。緊急対応を呼びかけた。\n同社は脆弱性を修正した「Movable Type 9.3.2」「同9.0.12」「同8.8.8」および「Movable Type Premium 9.3.2」「同9.0.12」「同2.20」をリリース。クラウド版については、すべての利用者の環境でアップデートを完了している。\n\n（Security NEXT - 2026/12/01 ）\n\n関連リンク\n\nシックス・アパート：Movable Type 9.3.2/9.0.12/8.8.8、Movable Type Premium 9.3.2/9.0.12/2.20の提供を開始\n\nJVN：Movable TypeにおけるOSコマンドインジェクションの脆弱性\n\nシックス・アパート\n\nJVN\n\nPR\n\n関連記事「Apache Struts」に複数の脆弱性 - 修正版が公開\nネットワーク監視ツール「Cacti」に脆弱性 - 攻撃試行も観測\n米当局、「Rejetto HFS」「TYPO3 CMS」の脆弱性悪用に注意喚起\nNVIDIA、「Jetson Linux」「IGX OS」の複数脆弱性に対処\n「RealVNC」に深刻なRCE脆弱性 - アップデートで修正\nXMLパーサ「libexpat」に脆弱性 - サービス拒否のおそれ\n「Roundcube」にセキュリティ修正 - 「1.6」系は今回が最後\nSynology製NASに深刻な脆弱性 - 修正版を順次提供\n「AEM」に多数の脆弱性 - 3件がクリティカル\n「Thunderbird」に深刻な脆弱性 - 署名付メールで詐称可能",
+      "metrics": {},
+      "sourceWeight": 4,
+      "feedCategory": "security",
+      "id": "6b152f932ff808f4",
+      "lang": "ja",
+      "foundIn": [
+        "rss"
+      ],
+      "preScore": 0.65,
+      "popularityPercentile": 0.5,
+      "matchedTopics": [
+        "セキュアな開発"
+      ],
+      "buzz": false,
+      "score": 78,
+      "titleJa": null,
+      "oneLiner": "Movable Typeに深刻な脆弱性が見つかり悪用攻撃がすでに確認された。",
+      "takeaways": [
+        "Movable Typeに深刻な欠陥が見つかった。",
+        "攻撃者はこの欠陥をすでに悪用している。",
+        "影響を受ける範囲や修正版は記事で確認が必要になる。"
+      ],
+      "keywords": [
+        "Movable Type",
+        "シックス・アパート",
+        "脆弱性",
+        "悪用攻撃",
+        "CMS"
+      ],
+      "category": "調査・考察",
+      "lane": "security",
+      "incident": "Movable Type 深刻な脆弱性悪用",
+      "readingMinutes": 3,
+      "payoff": "aware",
+      "durability": "durable",
+      "rank": 2,
+      "deep": {
+        "summary": "シックス・アパートのCMS「Movable Type」に、深刻度の高いOSコマンドインジェクション「CVE-2026-125615」が見つかった。インストールウィザード「mt-wizard.cgi」へ細工したリクエストを送ることで、任意のOSコマンドを実行されるおそれがある。シックス・アパートは2026-12-01に修正版を公開したが、すでに脆弱性を悪用した攻撃を観測している。CVSSv4.0のベーススコアは9.3、CVSSv3.0では9.8である。Movable Type Premiumも影響を受ける一方、クラウド版は全利用者環境でアップデート済みとされている。",
+        "prerequisites": [
+          {
+            "term": "Movable Type",
+            "stumblingPoint": "記事は「Movable Type」をCMSとして扱うが、どの製品系列と運用形態が今回の対象かを知らないと、更新対象を特定できない。",
+            "explanation": "Movable Typeとは、シックス・アパートが提供するコンテンツ管理システムです。今回の対象には通常版だけでなくMovable Type Premiumも含まれます。クラウド版は全利用者環境で更新済みですが、自社サーバーなどで運用する環境は管理者が対象バージョンを確認して更新する必要があります。"
+          },
+          {
+            "term": "mt-wizard.cgi",
+            "stumblingPoint": "記事は脆弱性が「mt-wizard.cgi」に存在すると書くが、このファイルが攻撃リクエストの到達先だと分からないと、確認や遮断の対象を絞れない。",
+            "explanation": "mt-wizard.cgiとは、Movable Typeのインストールウィザードを実装するCGIです。今回の攻撃では、このエンドポイントに細工したリクエストが送られます。更新までの暫定対応では、公開範囲やWAF・リバースプロキシのルールでこのエンドポイントへの外部アクセスを制限する判断材料になります。"
+          },
+          {
+            "term": "OSコマンドインジェクション",
+            "stumblingPoint": "記事は「任意のOSコマンドを実行されるおそれ」と書くが、Web入力がサーバーのシェル操作に変わる危険性を知らないと深刻度を判断できない。",
+            "explanation": "OSコマンドインジェクションとは、アプリケーションが受け取った入力をOSへのコマンドとして実行してしまう脆弱性です。成功すると、Movable Typeが動作するサーバー上で攻撃者のコマンドが実行される可能性があります。記事では、実際に実行されたコマンドや被害範囲までは公表されていません。"
+          },
+          {
+            "term": "CVE-2026-125615",
+            "stumblingPoint": "記事は脆弱性番号「CVE-2026-125615」を示すが、製品名だけで検索すると別の脆弱性情報と混同し、修正版を取り違える可能性がある。",
+            "explanation": "CVE-2026-125615とは、今回のMovable TypeのOSコマンドインジェクションに割り当てられた識別番号です。JVNやシックス・アパートの公式情報でこの番号を照合すると、対象製品、影響する系列、修正版を間違えにくくなります。アップデート後は、実際に稼働中のバージョンが修正版になったことも確認します。"
+          },
+          {
+            "term": "CVSSv4.0",
+            "stumblingPoint": "記事は「CVSSv4.0で9.3、v3.0で9.8」と評価するが、スコアの世代が違うと数値を単純比較できないことを知らないと判断を誤る。",
+            "explanation": "CVSSv4.0とは、脆弱性の深刻度を評価する新しい共通スコアリング仕様です。CVSSv3.0とは評価仕様が異なるため、9.3と9.8をそのまま同じ尺度で比較するものではありません。どちらの評価でも緊急対応が必要な高い値であり、攻撃観測済みという事実と合わせて更新を先延ばしにしない判断につながります。"
+          },
+          {
+            "term": "クラウド版",
+            "stumblingPoint": "記事は「クラウド版については、すべての利用者の環境でアップデートを完了」と書くが、自社管理環境にも自動適用されたとは限らない。",
+            "explanation": "クラウド版とは、シックス・アパート側が運用するMovable Typeの提供形態です。今回の記事ではクラウド版の全利用者環境が更新済みとされています。一方、オンプレミスや自社クラウド上のインストールはこの記述の対象外なので、管理者が修正版への更新状況を確認する必要があります。"
+          }
+        ],
+        "visual": null,
+        "figures": [],
+        "code": null,
+        "relatedLinks": [],
+        "readingMinutes": 4,
+        "lane": "security",
+        "whatHappened": [
+          "2026-12-01、Movable Typeの脆弱性修正版を公開",
+          "細工したリクエストで任意のOSコマンド実行のおそれ",
+          "すでに脆弱性を悪用した攻撃を観測",
+          "Movable Type Premiumも影響、クラウド版は更新済み"
+        ],
+        "attackChain": [
+          {
+            "stage": "initial-access",
+            "detail": "攻撃者がmt-wizard.cgiへ細工したリクエストを送信"
+          },
+          {
+            "stage": "impact",
+            "detail": "Movable Typeの動作環境で任意のOSコマンド実行のおそれ"
+          }
+        ],
+        "personal": [
+          "自社管理のMovable Typeを9.3.2、9.0.12、8.8.8のいずれかへ更新する",
+          "Movable Type Premiumは9.3.2、9.0.12、2.20のいずれかへ更新する",
+          "更新前後に管理画面や構成管理で稼働バージョンを確認する",
+          "クラウド版は提供元の更新完了通知と自環境の稼働状況を確認する"
+        ],
+        "organization": [
+          {
+            "kind": "tech",
+            "action": "初期侵入を止めるため、修正版へ更新しmt-wizard.cgiの脆弱性を解消する"
+          },
+          {
+            "kind": "tech",
+            "action": "更新までmt-wizard.cgiへの外部アクセスをWAFやアクセス制御で制限する"
+          },
+          {
+            "kind": "ops",
+            "action": "攻撃観測済みのため、mt-wizard.cgiへのリクエストとOSコマンド実行ログを確認する"
+          },
+          {
+            "kind": "ops",
+            "action": "更新後に稼働バージョンと外部公開設定を棚卸しし、未更新環境を残さない"
+          }
+        ],
+        "relevance": [
+          "Movable Typeを自社サーバーや自社クラウドで運用している組織",
+          "Movable Type Premiumを利用している組織",
+          "Movable Typeのインストールウィザードを外部公開している環境"
+        ],
+        "unknowns": [
+          "攻撃者の身元は記事で公表されていない",
+          "攻撃成功後に実行されたコマンドや被害範囲は不明",
+          "情報窃取や永続化など後続の攻撃段階は不明"
+        ],
+        "whatsNew": null
+      }
+    },
+    {
+      "source": "rss",
+      "sourceLabel": "CISA Advisories",
+      "title": "WAGO OS Linux",
+      "url": "https://www.cisa.gov/news-events/ics-advisories/icsa-26-335-01",
+      "publishedAt": "2026-12-01T12:00:00.000Z",
+      "author": "CISA",
+      "authorDetail": {
+        "name": "CISA"
+      },
+      "tags": [],
+      "snippet": "View CSAF Summary Successful exploitation of these vulnerabilities could allow a low-privileged remote attacker to inject shell commands into routing parameters or to modify root-owned PROFIBUS parameters, including device addressing and SSA settings. The following versions of WAGO OS Linux are affected: custom wago_os_linux <4.10.0 (70) installed on CC100 0751-9x01 (CVE-2026-80466, CVE-2026-88850…",
+      "body": "View CSAF \n\n Summary\n\n Successful exploitation of these vulnerabilities could allow a low-privileged remote attacker to inject shell commands into routing parameters or to modify root-owned PROFIBUS parameters, including device addressing and SSA settings. \n\n The following versions of WAGO OS Linux are affected:\n\n \n custom wago_os_linux <4.10.0 (70) installed on CC100 0751-9x01 (CVE-2026-80466, CVE-2026-88850)\n\n custom wago_os_linux <4.10.0 (70) installed on Edge Controller 0752-8303-8000-0002 (CVE-2026-80466, CVE-2026-88850)\n\n custom wago_os_linux <4.10.0 (70) installed on PFC100 G2 0750-811x-xxxx-xxxx (CVE-2026-80466, CVE-2026-88850)\n\n custom wago_os_linux <4.10.0 (70) installed on PFC200 G2 0750-821x-xxx-xxx (CVE-2026-80466, CVE-2026-88850)\n\n custom wago_os_linux <4.10.0 (70) installed on TP600 0762-420x-8000-000x, 0762-430x-8000-000x, 0762-520x-8000-000x, 0762-530x-8000-000x, 0762-620x-8000-000x, 0762-630x-8000-000x (CVE-2026-80466, CVE-2026-88850, CVE-2026-80466, CVE-2026-88850, CVE-2026-80466, CVE-2026-88850, CVE-2026-80466, CVE-2026-88850, CVE-2026-80466, CVE-2026-88850, CVE-2026-80466, CVE-2026-88850)\n\n custom wago_os_linux <4.10.0 (70) installed on WP400 0762-340x (CVE-2026-80466, CVE-2026-88850)\n\n wago_os_linux <4.10.0 (FW32) installed on CC100 0751-9x01 (CVE-2026-80466, CVE-2026-88850)\n\n wago_os_linux <4.10.0 (FW32) installed on Edge Controller 0752-8303-8000-0002 (CVE-2026-80466, CVE-2026-88850)\n\n wago_os_linux <4.10.0 (FW32) installed on PFC100 G2 0750-811x-xxxx-xxxx (CVE-2026-80466, CVE-2026-88850)\n\n wago_os_linux <4.10.0 (FW32) installed on PFC200 G2 0750-821x-xxx-xxx (CVE-2026-80466, CVE-2026-88850)\n\n wago_os_linux <4.10.0 (FW32) installed on TP600 0762-420x-8000-000x, 0762-430x-8000-000x, 0762-520x-8000-000x, 0762-530x-8000-000x, 0762-620x-8000-000x, 0762-630x-8000-000x (CVE-2026-80466, CVE-2026-88850, CVE-2026-80466, CVE-2026-88850, CVE-2026-80466, CVE-2026-88850, CVE-2026-80466, CVE-2026-88850, CVE-2026-80466, CVE-2026-88850, CVE-2026-80466, CVE-2026-88850)\n\n wago_os_linux <4.10.0 (FW32) installed on WP400 0762-340x (CVE-2026-80466, CVE-2026-88850)\n\n \n \n \n \n \n CVSS \n Vendor \n Equipment \n\n \n \n \n v3 8.8 \n WAGO \n custom wago_os_linux <4.10.0 (70) installed on CC100 \n\n \n \n \n \n \n 2 Vulnerabilities \n\n \n \n \n Improper Neutralization of Special Elements used in an OS Command ('OS Command Injection'), Missing Authorization \n\n \n \n\n Background\n\n \n Critical Infrastructure Sectors: Chemical, Critical Manufacturing, Commercial Facilities, Energy, Transportation Systems, Water and Wastewater Systems\n\n Countries/Areas Deployed: Worldwide\n\n Company Headquarters Location: Germany\n\n \n \n Vulnerabilities\n\n Expand All + \n\n \n CVE-2026-80466\n\n A vulnerability in the Web-Based Management (WBM) routing configuration allows a low-privileged remote attacker to inject shell commands into routing parameters. Due to insufficient input validation, these values are stored in a configuration file and later processed by a privileged root helper script.\n\n Read More \n\n \n 22 Affected Products\n\n \n WAGO wago_os_linux <4.10.0 (FW32) installed on TP600 0762-420x-8000-000x\n\n \n Product Status: known_affected\n\n Remediations\n\n \n Vendor fix \nUpdate to firmware Version 4.10.0 (FW32) or higher. For the latest custom firmware please contact the WAGO support.\n\n \n WAGO wago_os_linux <4.10.0 (FW32) installed on TP600 0762-430x-8000-000x\n\n \n Product Status: known_affected\n\n Remediations\n\n \n Vendor fix \nUpdate to firmware Version 4.10.0 (FW32) or higher. For the latest custom firmware please contact the WAGO support.\n\n \n WAGO wago_os_linux <4.10.0 (FW32) installed on TP600 0762-520x-8000-000x\n\n \n Product Status: known_affected\n\n Remediations\n\n \n Vendor fix \nUpdate to firmware Version 4.10.0 (FW32) or higher. For the latest custom firmware please contact the WAGO support.\n\n \n WAGO wago_os_linux <4.10.0 (FW32) installed on TP600 0762-530x-8000-000x\n\n \n Product Status: known_affected\n\n Remediations\n\n \n Vendor fix \nUpdate to firmware Version 4.10.0 (FW32) or higher. For the latest custom firmware please contact the WAGO support.\n\n \n WAGO wago_os_linux <4.10.0 (FW32) installed on TP600 0762-620x-8000-000x\n\n \n Product Status: known_affected\n\n Remediations\n\n \n Vendor fix \nUpdate to firmware Version 4.10.0 (FW32) or higher. For the latest custom firmware please contact the WAGO support.\n\n \n WAGO wago_os_linux <4.10.0 (FW32) installed on TP600 0762-630x-8000-000x\n\n \n Product Status: known_affected\n\n Remediations\n\n \n Vendor fix \nUpdate to firmware Version 4.10.0 (FW32) or higher. For the latest custom firmware please contact the WAGO support.\n\n \n WAGO custom wago_os_linux <4.10.0 (70) installed on CC100 0751-9x01\n\n \n Product Status: known_affected\n\n Remediations\n\n \n Vendor fix \nUpdate to firmware Version 4.10.0 (FW32) or higher. For the latest custom firmware please contact the WAGO support.\n\n \n WAGO custom wago_os_linux <4.10.0 (70) installed on Edge Controller 0752-8303-8000-0002\n\n \n Product Status: known_affected\n\n Remediations\n\n \n Vendor fix \nUpdate to firmware Version 4.10.0 (FW32) or higher. For the latest custom firmware please contact the WAGO support.\n\n \n WAGO custom wago_os_linux <4.10.0 (70) installed on PFC100 G2 0750-811x-xxxx-xxxx\n\n \n Product Status: known_affected\n\n Remediations\n\n \n Vendor fix \nUpdate to firmware Version 4.10.0 (FW32) or higher. For the latest custom firmware please contact the WAGO support.\n\n \n WAGO custom wago_os_linux <4.10.0 (70) installed on PFC200 G2 0750-821x-xxx-xxx\n\n \n Product Status: known_affected\n\n Remediations\n\n \n Vendor fix \nUpdate to firmware Version 4.10.0 (FW32) or higher. For the latest custom firmware please contact the WAGO support.\n\n \n WAGO custom wago_os_linux <4.10.0 (70) installed on TP600 0762-420x-8000-000x\n\n \n Product Status: known_affected\n\n Remediations\n\n \n Vendor fix \nUpdate to firmware Version 4.10.0 (FW32) or higher. For the latest custom firmware please contact the WAGO support.\n\n \n WAGO custom wago_os_linux <4.10.0 (70) installed on TP600 0762-430x-8000-000x\n\n \n Product Status: known_affected\n\n Remediations\n\n \n Vendor fix \nUpdate to firmware Version 4.10.0 (FW32) or higher. For the latest custom firmware please contact the WAGO support.\n\n \n WAGO custom wago_os_linux <4.10.0 (70) installed on TP600 0762-520x-8000-000x\n\n \n Product Status: known_affected\n\n Remediations\n\n \n Vendor fix \nUpdate to firmware Version 4.10.0 (FW32) or higher. For the latest custom firmware please contact the WAGO support.\n\n \n WAGO custom wago_os_linux <4.10.0 (70) installed on TP600 0762-530x-8000-000x\n\n \n Product Status: known_affected\n\n Remediations\n\n \n Vendor fix \nUpdate to firmware Version 4.10.0 (FW32) or higher. For the latest custom firmware please contact the WAGO support.\n\n \n WAGO custom wago_os_linux <4.10.0 (70) installed on TP600 0762-620x-8000-000x\n\n \n Product Status: known_affected\n\n Remediations\n\n \n Vendor fix \nUpdate to firmware Version 4.10.0 (FW32) or higher. For the latest custom firmware please contact the WAGO support.\n\n \n WAGO custom wago_os_linux <4.10.0 (70) installed on TP600 0762-630x-8000-000x\n\n \n Product Status: known_affected\n\n Remediations\n\n \n Vendor fix \nUpdate to firmware Version 4.10.0 (FW32) or higher. For the latest custom firmware please contact the WAGO support.\n\n \n WAGO custom wago_os_linux <4.10.0 (70) installed on WP400 0762-340x\n\n \n Product Status: known_affected\n\n Remediations\n\n \n Vendor fix \nUpdate to firmware Version 4.10.0 (FW32) or higher. For the latest custom firmware please contact the WAGO support.\n\n \n WAGO wago_os_linux <4.10.0 (FW32) installed on CC100 0751-9x01\n\n \n Product Status: known_affected\n\n Remediations\n\n \n Vendor fix \nUpdate to firmware Version 4.10.0 (FW32) or higher. For the latest custom firmware please contact the WAGO support.\n\n \n WAGO wago_os_linux <4.10.0 (FW32) installed on Edge Controller 0752-8303-8000-0002\n\n \n Product Status: known_affected\n\n Remediations\n\n \n Vendor fix \nUpdate to firmware Version 4.10.0 (FW32) or higher. For the latest custom firmware please contact the WAGO support.\n\n \n WAGO wago_os_linux <4.10.0 (FW32) installed on PFC100 G2 0750-811x-xxxx-xxxx\n\n \n Product Status: known_affected\n\n Remediations\n\n \n Vendor fix \nUpdate to firmware Version 4.10.0 (FW32) or higher. For the latest custom firmware please contact the WAGO support.\n\n \n WAGO wago_os_linux <4.10.0 (FW32) installed on PFC200 G2 0750-821x-xxx-xxx\n\n \n Product Status: known_affected\n\n Remediations\n\n \n Vendor fix \nUpdate to firmware Version 4.10.0 (FW32) or higher. For the latest custom firmware please contact the WAGO support.\n\n \n WAGO wago_os_linux <4.10.0 (FW32) installed on WP400 0762-340x\n\n \n Product Status: known_affected\n\n Remediations\n\n \n Vendor fix \nUpdate to firmware Version 4.10.0 (FW32) or higher. For the latest custom firmware please contact the WAGO support.\n\n \n Additional Metrics\n\n Relevant CWE: CWE-78 Improper Neutralization of Special Elements used in an OS Command ('OS Command Injection') \n\n \n \n \n \n CVSS Version \n Base Score \n Base Severity \n Vector String \n\n \n \n \n 3.1 \n 8.8 \n HIGH \n CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H \n\n \n 4.0 \n 8.7 \n HIGH \n CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N \n\n \n \n\n \n View CVE Details \n\n \n CVE-2026-88850\n\n The Web-Based Management (WBM) authorization model does not properly enforce permissions for all PROFIBUS configuration operations. A low-privileged remote attacker can abuse an exposed configuration function to modify root-owned PROFIBUS parameters, including device addressing and SSA settings. This allows unauthorized changes to fieldbus-related configuration and violates the intended privilege boundaries within the management interface.\n\n Read More \n\n \n 44 Affected Products\n\n \n WAGO wago_os_linux <4.10.0 (FW32) installed on TP600 0762-420x-8000-000x\n\n \n Product Status: known_affected\n\n Remediations\n\n \n Vendor fix \nUpdate to firmware Version 4.10.0 (FW32) or higher. For the latest custom firmware please contact the WAGO support.\n\n \n WAGO wago_os_linux <4.10.0 (FW32) installed on TP600 0762-430x-8000-000x\n\n \n Product Status: known_affected\n\n Remediations\n\n \n Vendor fix \nUpdate to firmware Version 4.10.0 (FW32) or higher. For the latest custom firmware please contact the WAGO support.\n\n \n WAGO wago_os_linux <4.10.0 (FW32) installed on TP600 0762-520x-8000-000x\n\n \n Product Status: known_affected\n\n Remediations\n\n \n Vendor fix \nUpdate to firmware Version 4.10.0 (FW32) or higher. For the latest custom firmware please contact the WAGO support.\n\n \n WAGO wago_os_linux <4.10.0 (FW32) installed on TP600 0762-530x-8000-000x\n\n \n Product Status: known_affected\n\n Remediations\n\n \n Vendor fix \nUpdate to firmware Version 4.10.0 (FW32) or higher. For the latest custom firmware please contact the WAGO support.\n\n \n WAGO wago_os_linux <4.10.0 (FW32) installed on TP600 0762-620x-8000-000x\n\n \n Product Status: known_affected\n\n Remediations\n\n \n Vendor fix \nUpdate to firmware Version 4.10.0 (FW32) or higher. For the latest custom firmware please contact the WAGO support.\n\n \n WAGO wago_os_linux <4.10.0 (FW32) installed on TP600 0762-630x-8000-000x\n\n \n Product Status: known_affected\n\n Remediations\n\n \n Vendor fix \nUpdate to firmware Version 4.10.0 (FW32) or higher. For the latest custom firmware please contact the WAGO support.\n\n \n WAGO custom wago_os_linux <4.10.0 (70) installed on CC100 0751-9x01\n\n \n Product Status: known_affected\n\n Remediations\n\n \n Vendor fix \nUpdate to firmware Version 4.10.0 (FW32) or higher. For the latest custom firmware please contact the WAGO support.\n\n \n WAGO custom wago_os_linux <4.10.0 (70) installed on Edge Controller 0752-8303-8000-0002\n\n \n Product Status: known_affected\n\n Remediations\n\n \n Vendor fix \nUpdate to firmware Version 4.10.0 (FW32) or higher. For the latest custom firmware please contact the WAGO support.\n\n \n WAGO custom wago_os_linux <4.10.0 (70) installed on PFC100 G2 0750-811x-xxxx-xxxx\n\n \n Product Status: known_affected\n\n Remediations\n\n \n Vendor fix \nUpdate to firmware Version 4.10.0 (FW32) or higher. For the latest custom firmware please conta…",
+      "metrics": {},
+      "sourceWeight": 4,
+      "feedCategory": "security",
+      "id": "c7f0ce259e88d303",
+      "lang": "en",
+      "foundIn": [
+        "rss"
+      ],
+      "preScore": 0.565,
+      "popularityPercentile": 0.5,
+      "matchedTopics": [],
+      "buzz": false,
+      "score": 76,
+      "titleJa": "WAGO OS Linuxの遠隔コマンド実行と機器設定改変の脆弱性",
+      "oneLiner": "WAGO OS Linuxの欠陥により低権限の遠隔攻撃者が命令実行や機器設定変更を行えた。",
+      "takeaways": [
+        "WAGOの制御機器に遠隔から命令を実行できる欠陥があった。",
+        "低い権限の攻撃者でも機器の重要な設定を変更できた。",
+        "WAGO OS Linux 4.10.0未満の製品が影響を受けた。"
+      ],
+      "keywords": [
+        "WAGO OS Linux",
+        "CVE-2026-80466",
+        "CVE-2026-88850",
+        "PROFIBUS",
+        "CISA"
+      ],
+      "category": "リリース/アップデート",
+      "lane": "security",
+      "incident": "WAGO OS Linux脆弱性",
+      "readingMinutes": 5,
+      "payoff": "apply",
+      "durability": "durable",
+      "rank": 3,
+      "deep": {
+        "summary": "CISAは、WAGO OS Linux 4.10.0未満を搭載するCC100、Edge Controller、PFC100 G2、PFC200 G2、TP600、WP400などについて、CVE-2026-80466とCVE-2026-88850を公表した。CVE-2026-80466では、WBMのrouting parametersに入力した値が設定ファイルへ保存され、root権限のhelper scriptで処理されるため、低権限のリモート攻撃者がshell commandsを注入できる。CVE-2026-88850では、WBMのauthorization modelがPROFIBUS設定操作の権限を適切に強制せず、device addressingやSSA settingsを含むroot-owned PROFIBUS parametersを変更できる。CVSS v3.1は8.8、CVSS v4.0は8.7で、WAGOはfirmware Version 4.10.0 (FW32)以上への更新を案内している。custom firmwareの最新版が必要な場合はWAGO supportへ連絡する。",
+        "prerequisites": [
+          {
+            "term": "WAGO OS Linux",
+            "stumblingPoint": "記事は「WAGO OS Linux <4.10.0」と書いているが、製品名とOSのバージョンを分けて確認しないと対象機器を特定できない。",
+            "explanation": "WAGO OS Linuxは、WAGOの産業用コントローラやパネル機器で動作するOS・ファームウェア基盤である。この記事では機器本体の型番だけでなく、インストールされているWAGO OS Linuxの系統とバージョンが影響範囲を決める。したがって資産台帳の型番と、機器上のfirmware versionの両方を照合する必要がある。"
+          },
+          {
+            "term": "WBM",
+            "stumblingPoint": "記事は「Web-Based Management (WBM) routing configuration」と書いているが、どの操作画面が攻撃経路になるかを知らないと対策箇所が分からない。",
+            "explanation": "WBMは、WAGO機器の設定をWeb経由で変更する管理インターフェースである。この事案ではWBM自体を経由してrouting configurationやPROFIBUS configurationを操作するため、WBMをネットワークから到達可能にしている範囲が攻撃面になる。"
+          },
+          {
+            "term": "routing parameters",
+            "stumblingPoint": "記事は「routing parametersにshell commandsをinject」と書いているが、単なる経路設定値がroot処理につながる理由を知らないと危険性を読み取れない。",
+            "explanation": "routing parametersは、WBMで設定するネットワーク経路関連の値である。CVE-2026-80466では入力値の検証が不十分で、その値が設定ファイルに保存され、後からroot権限のhelper scriptに渡されるため、設定値がOSコマンドとして解釈され得る。"
+          },
+          {
+            "term": "root helper script",
+            "stumblingPoint": "記事は「privileged root helper script」とだけ説明しているが、低権限ユーザーの入力がroot権限で実行される境界を理解しないと影響範囲が分からない。",
+            "explanation": "root helper scriptは、通常の低権限ユーザーでは実行できない処理をroot権限で代行するスクリプトである。この記事では、低権限のリモート攻撃者が書き込める値をこのスクリプトが後から処理するため、入力検証の欠陥が機器全体の機密性・完全性・可用性に及ぶ可能性を持つ。"
+          },
+          {
+            "term": "authorization model",
+            "stumblingPoint": "記事は「WBM authorization model does not properly enforce permissions」と書いているが、認証済みであることと操作権限があることの違いを知らないとCVE-2026-88850の問題を誤解する。",
+            "explanation": "authorization modelは、ログイン済みユーザーがどの操作を実行できるかを判定する仕組みである。CVE-2026-88850ではログインそのものを突破する話ではなく、低権限ユーザーに許可されるべきでないPROFIBUS設定操作まで実行できる点が問題である。"
+          },
+          {
+            "term": "PROFIBUS",
+            "stumblingPoint": "記事は「device addressing and SSA settings」を変更できると書いているが、フィールドバス設定の変更が現場機器に何を引き起こすかを知らないと実害を想像しにくい。",
+            "explanation": "PROFIBUSは、産業用制御機器とフィールド機器を接続する通信規格である。device addressingやSSA settingsは通信相手の識別・設定に関わるため、この記事の脆弱性はWeb管理画面だけの情報改変ではなく、フィールドバス関連の構成を不正に変更する問題を示している。"
+          },
+          {
+            "term": "CVSS v3.1",
+            "stumblingPoint": "記事は「CVSS v3.1 8.8 HIGH」と示しているが、PR:LやAV:Nを読めないと、なぜ低権限でも高危険度なのか判断できない。",
+            "explanation": "CVSS v3.1は脆弱性の悪用条件と影響を数値化する指標である。ここでのAV:Nはネットワーク経由、PR:Lは低い権限が必要、UI:Nは被害者の操作不要を意味し、低権限アカウントさえ得られれば遠隔から機器の機密性・完全性・可用性に影響し得る構成になっている。"
+          }
+        ],
+        "visual": {
+          "type": "flow",
+          "title": "攻撃経路",
+          "steps": [
+            {
+              "label": "低権限で接続",
+              "detail": "リモート攻撃者がWBMへ接続"
+            },
+            {
+              "label": "値を入力",
+              "detail": "routing parametersを不正に設定"
+            },
+            {
+              "label": "rootで処理",
+              "detail": "値が設定ファイル経由でhelper scriptへ渡る"
+            },
+            {
+              "label": "設定を変更",
+              "detail": "shell実行またはPROFIBUS設定変更"
+            }
+          ]
+        },
+        "figures": [],
+        "code": null,
+        "relatedLinks": [
+          {
+            "label": "CISA: WAGO OS Linux",
+            "url": "https://www.cisa.gov/news-events/ics-advisories/icsa-26-335-01"
+          }
+        ],
+        "readingMinutes": 5,
+        "lane": "security",
+        "whatHappened": [
+          "WAGO OS Linux 4.10.0未満の複数製品に2件の脆弱性を公表",
+          "CVE-2026-80466はWBM経由のOS command injection、CVE-2026-88850はPROFIBUS設定の権限不備",
+          "2026-12-01にCISAが公開し、CVSS v3.1は8.8 HIGH"
+        ],
+        "attackChain": [
+          {
+            "stage": "initial-access",
+            "detail": "低権限のリモート攻撃者がWBMの設定機能を利用"
+          },
+          {
+            "stage": "privilege-escalation",
+            "detail": "routing parametersがroot helper scriptで処理される"
+          },
+          {
+            "stage": "impact",
+            "detail": "shell commands実行またはPROFIBUS parametersを不正変更"
+          }
+        ],
+        "personal": [
+          "管理対象機器の型番とfirmware versionを確認し、4.10.0未満なら更新計画を即時起票する。",
+          "WBMをインターネットから遮断し、管理用ネットワークまたはVPN経由だけに制限する。",
+          "WBMの低権限アカウントを棚卸しし、不要なアカウントを無効化して認証情報を変更する。",
+          "更新前はrouting configurationとPROFIBUS設定をバックアップし、変更後にdevice addressingを照合する。"
+        ],
+        "organization": [
+          {
+            "kind": "tech",
+            "action": "CVE-2026-80466を止めるため、WAGO OS Linuxを4.10.0 (FW32)以上へ更新する。"
+          },
+          {
+            "kind": "tech",
+            "action": "CVE-2026-88850を止めるため、WBMを管理用セグメントとVPNのみに公開する。"
+          },
+          {
+            "kind": "ops",
+            "action": "WBMの認証ログと設定変更を監視し、低権限アカウントの異常操作を検知する。"
+          },
+          {
+            "kind": "ops",
+            "action": "更新前後にrouting parametersとPROFIBUS parametersの差分を確認する。"
+          },
+          {
+            "kind": "org",
+            "action": "custom firmwareはWAGO supportへ依頼し、適用版と対象機器を記録する。"
+          }
+        ],
+        "relevance": [
+          "WAGO CC100、Edge Controller、PFC100 G2を使っている組織",
+          "WAGO PFC200 G2、TP600、WP400を使っている組織",
+          "WBMをネットワーク経由で運用している組織"
+        ],
+        "unknowns": [
+          "実際に悪用された事案かどうかは本文で示されていない",
+          "攻撃者、侵害済み機器、実際の被害件数は本文で示されていない",
+          "WBMへの具体的な攻撃リクエスト形式は本文で公開されていない"
+        ],
+        "whatsNew": null
+      }
+    },
+    {
+      "source": "qiita",
+      "sourceLabel": "Qiita",
+      "title": "【Advent Calendar 2026 01/25】 PHPにおけるメモリ破損と状態管理に関する脆弱性への対応",
+      "url": "https://qiita.com/Necoze/items/ac9632c490b6f9484648",
+      "publishedAt": "2026-12-01T13:51:14.000Z",
+      "author": "Necoze",
+      "authorDetail": {
+        "name": "Necoze",
+        "handle": "@Necoze",
+        "url": "https://qiita.com/Necoze",
+        "avatarUrl": "https://qiita-image-store.s3.ap-northeast-1.amazonaws.com/0/3528290/profile-images/1749289193",
+        "bio": "SESエンジニアとして2年ちょっと勤務を経て、DX系エンジニアへ転身。\r\n\r\n『Sier会社に入社したのにSESだった』そんな経験も経て、DXエンジニアに転身。\r\n業界は違えどSES時代の経験を駆使し、いまも無難に研鑽中。",
+        "followers": 22,
+        "posts": 101,
+        "links": [
+          {
+            "label": "X",
+            "url": "https://x.com/necoze_engineer"
+          }
+        ]
+      },
+      "tags": [
+        "脆弱性",
+        "脆弱性対策",
+        "CISA",
+        "KEV",
+        "cve"
+      ],
+      "snippet": "この記事はQiita Advent Calendar 2026の第1日目の記事です。 本記事では、2026年10月21日にPHP公式がセキュリティリリースとして公表した、PHPの特定のバージョンに存在する2つの脆弱性について解説します。これらの脆弱性は、適切なパッチ適用により防御可能です。 CVE-2026-109618 KEV登録日: 2026-10-26 確認できた事実 この脆弱性は、PHPがメモリ破損を引き起こす可能性があり、認証不要でリモートコード実行（RCE）を許容するものです。CISA KEVカタログには2026年10月26日に登録されています。NVDでは2026年10月21日に公開されており、CVSSスコアは9.2（CRITICAL）です。NVDの説明によると、PHPがOOMエラー時にlongjmp()を使用する処理において、一部のコンテキストでリクエストメモリが初期化されて…",
+      "body": "この記事はQiita Advent Calendar 2026の第1日目の記事です。\n\n本記事では、2026年10月21日にPHP公式がセキュリティリリースとして公表した、PHPの特定のバージョンに存在する2つの脆弱性について解説します。これらの脆弱性は、適切なパッチ適用により防御可能です。\n\nCVE-2026-109618\n\nKEV登録日: 2026-10-26\n\n確認できた事実\nこの脆弱性は、PHPがメモリ破損を引き起こす可能性があり、認証不要でリモートコード実行（RCE）を許容するものです。CISA KEVカタログには2026年10月26日に登録されています。NVDでは2026年10月21日に公開されており、CVSSスコアは9.2（CRITICAL）です。NVDの説明によると、PHPがOOMエラー時にlongjmp()を使用する処理において、一部のコンテキストでリクエストメモリが初期化されていない状態で残存し、後続のリクエスト処理がこのメモリを読み書きすることでRCEに至る可能性があるとされています。\n\n影響製品・条件\n影響を受けるのはPHP製品であり、特定のバージョンに依存します。ベンダー情報によれば、PHP 8.5.12、8.4.27、8.3.36、8.2.35へのアップデートにより修正されています。\n\n優先度を考える視点\nCISA KEVへの掲載は、実際の悪用が確認されたことを示します。NVDの深刻度（CRITICAL）と、ベンダーが緊急の更新を推奨している点を考慮し、インターネットに公開されているPHPを利用しているシステムは高い優先度で対応を検討する必要があります。\n\n対策・緩和策\nPHP Groupは、この脆弱性を修正したPHP 8.5.12、8.4.27、8.3.36、8.2.35への早急な更新を案内しています。利用環境のPHPバージョンをこれらの修正版にアップグレードすることが推奨されます。\n\n自組織での確認ポイント：利用中のPHPバージョン、外部公開されているか、修正版への適用状況。\n\nCVE詳細：https://nvd.nist.gov/vuln/detail/CVE-2026-109618\nベンダー情報：https://www.php.net/archive/2026.php#2026-10-21-5\n\nCVE-2026-109619\n\nKEV登録日: 2026-10-26\n\n確認できた事実\nこの脆弱性は、PHPの内部リクエスト状態に関する問題であり、認証不要でリモートコード実行（RCE）を許容するものです。CISA KEVカタログには2026年10月26日に登録されています。NVDでは2026年10月21日に公開されており、CVSSスコアは9.2（CRITICAL）です。NVDの説明によると、PHPのグローバル状態がリクエストメモリを参照し続ける際に、その状態が正しくリセットされない、あるいは再設定された後に古い状態を参照してしまうことで、後続のリクエスト処理に影響を与えRCEに至る可能性があるとされています。\n\n影響製品・条件\n影響を受けるのはPHP製品であり、特定のバージョンに依存します。ベンダー情報によれば、PHP 8.5.12、8.4.27、8.3.36、8.2.35へのアップデートにより修正されています。\n\n優先度を考える視点\nCVE-2026-109618と同様に、本件もCISA KEVに登録されていることから、実害が発生している可能性が考慮されます。CVSSスコアがCRITICALであり、ベンダーが緊急のパッチ適用を推奨しているため、インターネットに公開されているPHPを利用しているシステムは高い優先度での対応が求められます。\n\n対策・緩和策\nPHP Groupは、この脆弱性を修正したPHP 8.5.12、8.4.27、8.3.36、8.2.35への早急な更新を案内しています。利用環境のPHPバージョンをこれらの修正版にアップグレードすることが推奨されます。\n\n自組織での確認ポイント：利用中のPHPバージョン、外部公開されているか、修正版への適用状況。\n\nCVE詳細：https://nvd.nist.gov/vuln/detail/CVE-2026-109619\nベンダー情報：https://www.php.net/archive/2026.php#2026-10-21-5\n\n---\nCISA KEVカタログURL：https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+      "metrics": {
+        "likes": 0,
+        "stocks": 0,
+        "comments": 0
+      },
+      "sourceWeight": 3,
+      "lang": "ja",
+      "id": "b3ea9271a08987a9",
+      "foundIn": [
+        "qiita"
+      ],
+      "preScore": 0,
+      "popularityPercentile": 0.51010101010101,
+      "matchedTopics": [
+        "セキュアな開発"
+      ],
+      "buzz": false,
+      "score": 82,
+      "titleJa": null,
+      "oneLiner": "PHPのメモリ破損脆弱性が認証不要のRCEにつながるとして緊急対応が求められている。",
+      "takeaways": [
+        "PHPに認証なしで侵入できる欠陥が見つかった。",
+        "この欠陥は2026年10月26日に悪用確認済みとなった。",
+        "PHP 8.5.12などへの更新で修正されている。"
+      ],
+      "keywords": [
+        "PHP",
+        "CVE-2026-109618",
+        "CISA KEV",
+        "RCE",
+        "CVSS 9.2"
+      ],
+      "category": "調査・考察",
+      "lane": "know",
+      "readingMinutes": 6,
+      "payoff": "apply",
+      "durability": "durable",
+      "rank": 1,
+      "deep": {
+        "summary": "PHP公式は2026年10月21日、PHPのメモリ破損と内部リクエスト状態に関する2件の脆弱性を公表しました。CVE-2026-109618では、OOMエラー時のlongjmp()処理により未初期化のリクエストメモリが残り、後続処理でRCEに至る可能性があります。CVE-2026-109619では、PHPのグローバル状態が正しくリセットされず、古いリクエスト状態の参照からRCEに至る可能性があります。いずれも認証不要で、CVSSは9.2（CRITICAL）、CISA KEVにも登録されています。PHP 8.5.12、8.4.27、8.3.36、8.2.35が修正版であり、外部公開システムでは利用中のPHPバージョンと適用状況を直ちに確認する必要があります。",
+        "prerequisites": [
+          {
+            "term": "CVE-2026-109618",
+            "stumblingPoint": "記事はCVE-2026-109618を挙げているが、CVE番号を知らないと2件の脆弱性を区別できない。",
+            "explanation": "CVE-2026-109618は、この記事で扱う1件目の脆弱性を識別する番号です。脆弱性ごとに別の番号が付くため、パッチ適用状況や脆弱性管理台帳で対象を取り違えないために使います。この記事では、OOMエラー時のメモリ処理が問題の中心です。"
+          },
+          {
+            "term": "longjmp()",
+            "stumblingPoint": "記事は「OOMエラー時にlongjmp()を使用」と書くが、longjmp()を知らないとメモリが残る経緯を追えない。",
+            "explanation": "longjmp()は、通常の関数呼び出しの戻り順序を飛び越えて、保存済みの実行地点へ処理を戻すCの仕組みです。PHPのOOM処理でこの移動が起きた際、リクエストメモリの後始末が不完全になり、後続リクエストから古い領域が扱われることがこの記事の問題です。"
+          },
+          {
+            "term": "OOM",
+            "stumblingPoint": "記事は「OOMエラー時」とだけ書いているが、OOMが起きる条件を知らないと発生経路を理解しにくい。",
+            "explanation": "OOMはOut Of Memoryの略で、プロセスが必要なメモリを確保できない状態です。この記事では、通常の処理失敗そのものではなく、PHPがOOMから復帰する特殊な経路でメモリ状態が壊れ、後続リクエストに影響する点が問題になります。"
+          },
+          {
+            "term": "RCE",
+            "stumblingPoint": "記事は複数箇所で「RCE」と書くが、認証不要との組み合わせが何を意味するか読み取りにくい。",
+            "explanation": "RCEはRemote Code Executionの略で、攻撃者が遠隔から対象環境上のコードを実行できる状態です。この記事では認証不要とされているため、外部公開されたPHPサービスでは、ログイン前の攻撃経路になり得ることを示します。"
+          },
+          {
+            "term": "CISA KEV",
+            "stumblingPoint": "記事はCISA KEVへの登録を緊急対応の根拠にしているが、通常の脆弱性情報との差が分かりにくい。",
+            "explanation": "CISA KEVは、CISAが実際に悪用された脆弱性として管理するカタログです。この記事では、CVSSの評価だけでなく2026年10月26日のKEV登録も、外部公開システムのパッチ優先度を上げる判断材料として扱っています。"
+          },
+          {
+            "term": "PHP 8.5.12",
+            "stumblingPoint": "記事はPHP 8.5.12などを修正版として列挙するが、系列ごとの適用先を区別しないと更新判断を誤る。",
+            "explanation": "PHP 8.5.12は、PHP 8.5系列に対して記事が示す修正版です。利用中の系列に応じて8.4.27、8.3.36、8.2.35を選ぶ必要があり、単純に最新の系列へ変更するという意味ではありません。"
+          }
+        ],
+        "visual": {
+          "type": "flow",
+          "title": "公表からパッチ適用まで",
+          "steps": [
+            {
+              "label": "脆弱性公表",
+              "detail": "2026-10-21に2件を公開"
+            },
+            {
+              "label": "KEV登録",
+              "detail": "2026-10-26に悪用確認として登録"
+            },
+            {
+              "label": "環境確認",
+              "detail": "PHP系列と外部公開状況を確認"
+            },
+            {
+              "label": "修正版適用",
+              "detail": "対応するPHPへ更新"
+            }
+          ]
+        },
+        "figures": [],
+        "code": {
+          "lang": "bash",
+          "caption": "実行環境のPHPバージョンを確認する",
+          "content": "php -v"
+        },
+        "relatedLinks": [
+          {
+            "label": "CVE-2026-109618（NVD）",
+            "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-109618"
+          },
+          {
+            "label": "CVE-2026-109619（NVD）",
+            "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-109619"
+          },
+          {
+            "label": "PHP公式ベンダー情報",
+            "url": "https://www.php.net/archive/2026.php#2026-10-21-5"
+          },
+          {
+            "label": "CISA KEVカタログ",
+            "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+          }
+        ],
+        "readingMinutes": 5,
+        "lane": "know",
+        "impact": [
+          "PHP 8.2〜8.5系列を運用している人",
+          "外部公開されたPHPを管理している人",
+          "PHPランタイムのパッチ適用を担当する人"
+        ],
+        "timeline": [
+          "2026-10-21 脆弱性公開",
+          "2026-10-26 CISA KEV登録"
+        ],
+        "checkNow": [
+          "実行環境で `php -v` を実行しPHP系列とパッチ番号を確認する",
+          "外部公開中のPHPで修正版への更新状況を確認する",
+          "PHP 8.5.12、8.4.27、8.3.36、8.2.35のいずれかへ更新する"
+        ],
+        "unknowns": [
+          "具体的な攻撃手法と被害状況は本文に記載なし"
+        ]
+      }
+    },
+    {
+      "source": "rss",
+      "sourceLabel": "GitHub Changelog",
+      "title": "Deprecating redirect URI fragments for OAuth and GitHub Apps",
+      "url": "https://blog.github.com/changelog/2026-11-30-deprecating-redirect-uri-fragments-for-oauth-and-github-apps/",
+      "publishedAt": "2026-11-30T23:04:03.000Z",
+      "tags": [
+        "Retired",
+        "Application Security"
+      ],
+      "snippet": "Starting February 1, 2027, GitHub will reject OAuth authorization requests that use a redirect URI containing a URL fragment. If your app’s callback URL includes a fragment, remove it now to avoid di… The post Deprecating redirect URI fragments for OAuth and GitHub Apps appeared first on The GitHub Blog .",
+      "body": "Starting February 1, 2027, GitHub will reject OAuth authorization requests that use a redirect URI containing a URL fragment. If your app’s callback URL includes a fragment, remove it now to avoid disruption.\n\n Redirect URIs with fragments aren’t part of the OAuth 2.0 specification ( RFC 6749 section 3.1.2.3 compliance) and introduce a security risk, since a fragment can be used to intercept an authorization code or token during a redirect. If your GitHub App or OAuth app registers a callback URL containing a # fragment, you’re affected by these changes.\n\n After the enforcement of the deprecation, developers will no longer be able to register or use a redirect URI that contains a URL fragment. In the meantime, you’ll see a warning in your app’s settings, and users signing in through your app will see a caution message.\n\n \n\n These changes apply to github.com across the Free, Team, and Enterprise Cloud plans and are not applicable to GitHub Enterprise Server.\n\n Learn more about user authorization callback URLs in GitHub Apps and OAuth apps .\n\n The post Deprecating redirect URI fragments for OAuth and GitHub Apps appeared first on The GitHub Blog .",
+      "metrics": {},
+      "sourceWeight": 4,
+      "id": "68060c868a8d538e",
+      "lang": "en",
+      "foundIn": [
+        "rss"
+      ],
+      "preScore": 0.65,
+      "popularityPercentile": 0.5,
+      "matchedTopics": [
+        "セキュアな開発"
+      ],
+      "buzz": false,
+      "score": 78,
+      "titleJa": "GitHubがOAuthのURL断片を拒否へ",
+      "oneLiner": "GitHubは2027年2月1日からURL断片を含むOAuthリダイレクト先を拒否する。",
+      "takeaways": [
+        "GitHubはURLの末尾にある断片を使う認証を拒否する。",
+        "対象はGitHub AppsとOAuthアプリの登録先である。",
+        "2027年2月1日の適用前に断片を削除する必要がある。"
+      ],
+      "keywords": [
+        "GitHub",
+        "OAuth",
+        "GitHub Apps",
+        "redirect URI",
+        "RFC 6749"
+      ],
+      "category": "リリース/アップデート",
+      "lane": "know",
+      "readingMinutes": 2,
+      "payoff": "apply",
+      "durability": "durable",
+      "imageUrl": "https://blog.github.com/changelog-social/deprecations.jpg",
+      "rank": 2,
+      "deep": {
+        "summary": "GitHubは、URL fragment（`#`以降）を含むredirect URIによるOAuth認可リクエストを、2027-02-01から拒否します。redirect URIのfragmentはOAuth 2.0仕様のRFC 6749 section 3.1.2.3に準拠せず、リダイレクト中に認可コードやトークンを傍受されるリスクがあります。GitHub AppsまたはOAuth appsのcallback URLに`#`が登録されている場合は、設定と実装からfragmentを削除する必要があります。施行まではアプリ設定に警告が表示され、サインインするユーザーにも注意メッセージが表示されます。対象はgithub.comのFree、Team、Enterprise Cloudで、GitHub Enterprise Serverには適用されません。",
+        "prerequisites": [
+          {
+            "term": "URL fragment",
+            "stumblingPoint": "記事はURL fragmentを含むredirect URIを拒否すると書くが、fragmentがURLのどの部分か分からないと対象を特定できない。",
+            "explanation": "URL fragmentとは、URLの`#`以降にある部分です。たとえば`https://example.com/callback#token`では`#token`がfragmentに当たります。この記事では、GitHub AppsやOAuth appsのcallback URLにこの部分が含まれているかが移行対象の判定になります。"
+          },
+          {
+            "term": "redirect URI",
+            "stumblingPoint": "記事はredirect URIをOAuth 2.0仕様のsection 3.1.2.3と結び付けるが、認可フローのどのURLかを知らないと確認箇所が分からない。",
+            "explanation": "redirect URIとは、GitHubでの認可後にユーザーを戻すアプリ側のURLです。GitHubに登録したcallback URLや認可リクエストの`redirect_uri`がこれに当たり、そこに`#`が含まれていると今回の変更に該当します。"
+          },
+          {
+            "term": "OAuth 2.0",
+            "stumblingPoint": "記事はOAuth 2.0仕様に準拠しないことを理由にするが、OAuth 2.0がこの変更で何を規定する仕様か読み取りにくい。",
+            "explanation": "OAuth 2.0は、ユーザー認可を受けたアプリへ認可コードやトークンを返すための標準仕様です。この記事では、その標準で定められたredirect URIの扱いから外れるfragment付きURLを、GitHubが受け付けなくするという意味です。"
+          },
+          {
+            "term": "RFC 6749",
+            "stumblingPoint": "記事はRFC 6749 section 3.1.2.3 complianceを挙げるが、番号だけでは今回の設定変更との関係が分からない。",
+            "explanation": "RFC 6749はOAuth 2.0の仕様文書です。section 3.1.2.3は認可エンドポイントがリダイレクト先を扱うときの要件を示しており、GitHubはfragment付きredirect URIをその要件に適合しないものとして扱います。"
+          },
+          {
+            "term": "GitHub Apps",
+            "stumblingPoint": "記事はGitHub AppsとOAuth appsの両方を対象にするが、どちらのcallback URLを確認すべきか混同しやすい。",
+            "explanation": "GitHub AppsはGitHub上の機能やAPIを提供するアプリで、OAuth appsはユーザー認可を使うアプリです。この記事では製品種別に関係なく、登録済みのcallback URLに`#`を含むアプリが確認対象になります。"
+          },
+          {
+            "term": "GitHub Enterprise Server",
+            "stumblingPoint": "記事はgithub.comの各プランを対象にしつつGitHub Enterprise Serverを除外するため、環境ごとの適用範囲を分けて読む必要がある。",
+            "explanation": "GitHub Enterprise Serverは自社環境などに設置して運用するGitHub製品です。今回の変更はgithub.comのFree、Team、Enterprise Cloudに適用されますが、記事上はGitHub Enterprise Serverへの適用はありません。"
+          }
+        ],
+        "visual": {
+          "type": "architecture",
+          "title": "fragment付き認可経路",
+          "layers": [
+            {
+              "label": "認可を呼ぶ側",
+              "nodes": [
+                {
+                  "name": "アプリ",
+                  "note": "GitHubへ認可を要求",
+                  "highlight": false
+                }
+              ],
+              "via": "認可リクエスト"
+            },
+            {
+              "label": "GitHub",
+              "nodes": [
+                {
+                  "name": "OAuth認可",
+                  "note": "redirect URIを検証",
+                  "highlight": true
+                }
+              ],
+              "via": "リダイレクト"
+            },
+            {
+              "label": "戻り先",
+              "nodes": [
+                {
+                  "name": "callback URL",
+                  "note": "fragment付きは対象",
+                  "highlight": true
+                }
+              ],
+              "via": null
+            }
+          ]
+        },
+        "figures": [
+          {
+            "url": "https://blog.github.com/media/changelog/deprecating-redirect-uri-fragments-for-oauth-and-github-apps/3ea716c6-3782-4e12-adcb-bacb1aab4023.png",
+            "alt": "caution warning shown to developers in their app",
+            "caption": "施行前にアプリ設定へ表示される警告と、ユーザーのサインイン時に表示される注意メッセージを確認できる。"
+          }
+        ],
+        "code": null,
+        "relatedLinks": [
+          {
+            "label": "GitHub Apps user authorization callback URLs",
+            "url": "https://docs.github.com/en/apps/creating-github-apps/registering-a-github-app/about-the-user-authorization-callback-url"
+          },
+          {
+            "label": "OAuth apps user authorization callback URLs",
+            "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps"
+          }
+        ],
+        "readingMinutes": 3,
+        "lane": "know",
+        "impact": [
+          "callback URLに`#`を含むGitHub Appsを運用する人",
+          "callback URLに`#`を含むOAuth appsを運用する人",
+          "github.comのFree・Team・Enterprise Cloudを使う人"
+        ],
+        "timeline": [
+          "2027-02-01 redirect URI fragment付き認可を拒否"
+        ],
+        "checkNow": [
+          "GitHub AppとOAuth appの設定でcallback URLの`#`を削除する",
+          "コードと環境設定からredirect_uri・callback URLのfragmentを検索する",
+          "アプリ設定に表示された警告とサインイン時の注意メッセージを確認する"
+        ],
+        "unknowns": []
+      }
+    },
+    {
+      "source": "qiita",
+      "sourceLabel": "Qiita",
+      "title": "【速報】AWSが1.1兆パラメータの怪物「Amazon Ergo」を投下！発表直後に日本語で競合7モデルとガチバトルさせたら、まさかの弱点が見えた",
+      "url": "https://qiita.com/s3kzk/items/13c482f46ff4cadeff6e",
+      "publishedAt": "2026-12-01T18:45:11.000Z",
+      "author": "s3kzk",
+      "authorDetail": {
+        "name": "s3kzk",
+        "handle": "@s3kzk",
+        "url": "https://qiita.com/s3kzk",
+        "avatarUrl": "https://qiita-image-store.s3.ap-northeast-1.amazonaws.com/0/463957/profile-images/1655309145",
+        "bio": "人生はダイナマイト",
+        "followers": 42,
+        "posts": 28,
+        "links": [
+          {
+            "label": "X",
+            "url": "https://x.com/s3kzk"
+          }
+        ]
+      },
+      "tags": [
+        "AWS",
+        "bedrock",
+        "LLM",
+        "生成AI",
+        "AmazonErgo"
+      ],
+      "snippet": "こんにちは、はしもと（仮名）です。 はじめに 日本時間の 12 月 2 日未明（現地時間 12 月 1 日）、AWS re:Invent 2026 の基調講演で、Amazon がオープンウェイトモデル Amazon Ergo を発表しました（Amazon の発表）。総パラメータは 1.1 兆、1 トークンあたりに動くのは 550 億の MoE（Mixture of Experts）モデルです。重みは Hugging Face で公開され、同じ日から Amazon Bedrock でも呼び出せます。 発表のニュースは英語圏で次々に出ていますが、日本語で実際にどれくらい使えるのかは、発表資料からは分かりません。そこで発表から数時間後、Bedrock 経由で Ergo を呼び出し、Bedrock にある競合のオープンウェイト 7 モデルと、同じ問題・同じ条件で比べてみました。 この記事で分かるの…",
+      "body": "こんにちは、はしもと（仮名）です。\n\nはじめに\n\n日本時間の 12 月 2 日未明（現地時間 12 月 1 日）、AWS re:Invent 2026 の基調講演で、Amazon がオープンウェイトモデル Amazon Ergo を発表しました（Amazon の発表）。総パラメータは 1.1 兆、1 トークンあたりに動くのは 550 億の MoE（Mixture of Experts）モデルです。重みは Hugging Face で公開され、同じ日から Amazon Bedrock でも呼び出せます。\n\n発表のニュースは英語圏で次々に出ていますが、日本語で実際にどれくらい使えるのかは、発表資料からは分かりません。そこで発表から数時間後、Bedrock 経由で Ergo を呼び出し、Bedrock にある競合のオープンウェイト 7 モデルと、同じ問題・同じ条件で比べてみました。\n\nこの記事で分かるのは、次の 6 つです。\n・Ergo の日本語の実力（事実・算数・指示への従い方・コード・言語の混入・存在しないものへの対応）\n・応答の速さ（表示が始まるまでの時間と、生成の速さ）\n・1,000 回呼んだときの費用\n・得意なこと・苦手なこと\n・重みの中身（形式・サイズ・ライセンス）\n・すぐ試せる使い方（aws CLI・boto3・OpenAI SDK）\n\n:::note info\nこの記事の比較は、私が独自に作った 40 問によるものです。 MMLU や JGLUE のような公開ベンチマークには準拠していません。問題数も少ないので、1〜2 問の差は誤差の範囲として読んでください。統計的に差があると言えるかどうかは、本文で検定の結果を添えています。\n:::\n\n先に結論\n・日本語の正答率は 8 モデル中 3 位タイ（78/80） でした。首位の Kimi K3.1（80/80）とは 1 問（2 回）の差で、統計的な差は出ませんでした\n・思考を含めた生成は約 290 tok/s で、Kimi K3.1 とほぼ互角のトップクラスです。ところが思考中は何も返ってこないので、長文だと最初のデータが届くまで 約 12 秒 待たされました\n・まさかの弱点は「言語の混入」です。日本語で聞いたのに、回答がまるごと中国語 になった回がありました。韓国語の単語が混じる回もありました\n・コスパは中くらいです。単価は入力 1 ドル・出力 3 ドル（100 万トークンあたり）と安めですが、思考のぶん出力が増えるので、このベンチの 1,000 回あたりの費用は DeepSeek V3.2 の約 6.6 倍でした\n\nAmazon Ergo ってどんなモデル？\n\n| 項目 | 内容 |\n|---|---|\n| 開発 | Amazon Frontier Model Research（FMR） |\n| アーキテクチャ | MoE。256 個のエキスパートから 1 トークンごとに 8 個 + 共有 1 個を使う |\n| パラメータ | 総数 1.1 兆、アクティブ 550 億 |\n| コンテキスト長 | 100 万トークン（最大出力 12.8 万トークン） |\n| 入出力 | テキストのみ（画像は入力できない） |\n| ライセンス | Amazon Ergo Open-Weights License。モデルカードでは商用利用・改変・再配布を認めている（条件あり。使う前に原文を確認してください） |\n| Bedrock の料金 | 入力 1.00 ドル / 出力 3.00 ドル（100 万トークンあたり、Global クロスリージョン推論） |\n| 公称の速度 | Bedrock で 400 tok/s 超。Turbo モードは 2,200 tok/s（限定プレビュー） |\n\n出典: Bedrock のモデルカード、Hugging Face のモデルカード\n\n重みの中身\n\nHugging Face の Amazon-FMR/Ergo には、次の形で置かれています。\n\n| リポジトリ | 精度 | サイズ |\n|---|---|---|\n| Amazon-FMR/Ergo | MXFP4 | 626 GB（safetensors 65 分割） |\n| Amazon-FMR/Ergo-mxfp8 | MXFP8 | 1.17 TB |\n| Amazon-FMR/Ergo-bf16 | BF16 | 2.22 TB |\n・私が見た範囲のファイルは safetensors で、読み込むだけでコードが動く pickle 形式（.bin など）は見当たりませんでした\n・推論エンジンは vLLM と SGLang が初日から対応しています（SGLang のレシピ）\n・執筆時点では GGUF や MLX の量子化版は見つかりませんでした。MXFP4 でも 626 GB あるので、手元の Mac（メモリ 64 GB）では動かせません。おとなしく Bedrock を使います\n\n:::note warn\n確信が持てないところ\n・Hugging Face のサイドバーは「598B params」と表示していて、本文の 1.1 兆と一致しません。MXFP4 の重みは 1 バイトに 2 つの値を詰めて保存するので、表示上のパラメータ数が少なく見えているのだと思いますが、確かめてはいません\n・知識のカットオフは Bedrock のモデルカードが 2026 年 5 月、Hugging Face のモデルカードが 2026 年 6 月で、食い違っています\n・ファイル一覧は途中までしか読めていないので、全ファイルを確かめたわけではありません\n:::\n\n動かしてみる\n\n必要なもの\n\n| もの | 確認したバージョン |\n|---|---|\n| AWS CLI | aws-cli/2.36.49 |\n| boto3 | 1.44.17 |\n| openai（Python） | 3.61.0 |\n| aws-bedrock-token-generator | 1.1.0 |\n\n:::note warn\n必要な最低バージョンは公式に書かれていませんでした。上の表は私の環境で動いたバージョンです。古い CLI で動かないときは、まず更新してみてください。\n:::\n\n以下の例は、Bedrock を呼び出せる AWS の認証情報が設定済みであることを前提にしています。\n\nErgo は Global のクロスリージョン推論プロファイル（global.amazon.ergo-1.0）経由で呼び出します。リクエストを送ったリージョンとは別のリージョンで処理されることがあります（クロスリージョン推論の説明）。\n\naws CLI で呼ぶ\n\n [code] \n\n「日本で一番高い山は、標高3,776メートルの富士山です。」と返ってきました。応答には暗号化された思考（reasoningContent.redactedContent）も付いてきます。\n\nPython（boto3）\n\n [code] \n\n [code] \n\nOpenAI SDK（OpenAI 互換エンドポイント）\n\nBedrock には OpenAI 互換のエンドポイント もあります。AWS の認証情報から短期の API キーを作れば、OpenAI SDK のままで呼べます。\n\n [code] \n\nハマりどころ 3 つ\n\n| 症状 | 原因と対処 |\n|---|---|\n| This model doesn't support the temperature field | Ergo は temperature を受け付けません。inferenceConfig から外します |\n| 短い答えなのに出力トークンが多い | 思考を切れません（reasoningeffort に none は無い）。思考のぶんも出力トークンとして課金されます。maxTokens は余裕を持たせます |\n| amazon.ergo-1.0（接頭辞なし）を指定する | モデルカードによると、Ergo はリージョン内（In-Region）推論に対応していません。global.amazon.ergo-1.0 を使います |\n\n比較の条件\n\nBedrock で提供されている、大きめのオープンウェイトモデルを競合に選びました。\n\n| モデル | 呼び出した ID |\n|---|---|\n| Amazon Ergo | global.amazon.ergo-1.0 |\n| Kimi K3.1 | global.moonshotai.kimi-k3.1 |\n| GLM-5 | zai.glm-5 |\n| DeepSeek V3.2 | deepseek.v3.2 |\n| Qwen3 235B A22B 2507 | qwen.qwen3-235b-a22b-2507-v1:0 |\n| Mistral Large 3 | mistral.mistral-large-3-675b-instruct |\n| gpt-oss-120b | openai.gpt-oss-120b-1:0 |\n| MiniMax M2.5 | minimax.minimax-m2.5 |\n・問題は 6 カテゴリ 40 問。各問題を 2 回ずつ、合計 80 回呼びました\n・採点はプログラムで行いました（期待する語を含むか、数値が合うか、行数や並び順が合うか、生成したコードがテストを通るか、など）\n・maxTokens は課題ごとの上限の 8 倍（最低 4,096）にしました。それでも MiniMax M2.5 は 6 回、思考だけで上限に達して本文が空になり、不正解として数えています\n・サンプリングと思考の設定は各モデルの既定のままです。Ergo が temperature を受け付けないので、全モデルで揃えて外しました\n・測定日時は 2026-12-02（JST）です。呼び出し元のリージョンやネットワークによって、速度は変わります\n\n:::note warn\n・GLM-5.3 も候補にしましたが、私のアカウントでは AccessDeniedException で呼べなかったので、GLM-5 に替えました\n・「思考あり・なし」の条件はモデルごとに違います。1 問あたりの出力トークン（中央値）を見ると、MiniMax M2.5（436）・Kimi K3.1（253）・Ergo（244）・gpt-oss-120b（194）は答えの前に考えていて、ほかの 4 モデル（50 前後）はほぼ考えずに答えています。考えるモデルに有利な条件です\n・「存在しない対象」の 3 問は、自動採点の正規表現が誤字や遠回しな断り方を取りこぼしていたので、48 件の回答を LLM（Claude）で採点し直しました。モデル名は伏せていません。表の「補正後」はその値で、自動採点のままなら Ergo は 75/80 で 4〜6 位タイです\n:::\n\n結果 1: 総合の正答率\n\n \n\n| モデル | 正答（補正後） | 正答率 [95% 信頼区間] | 自動採点のまま | Ergo だけ正解 / 相手だけ正解 | McNemar の p 値 |\n|---|---|---|---|---|---|\n| Kimi K3.1 | 80/80 | 100.0% [95.4–100.0] | 80/80 | 0 / 2 | 0.500 |\n| gpt-oss-120b | 79/80 | 98.8% [93.3–99.8] | 78/80 | 1 / 2 | 1.000 |\n| Amazon Ergo | 78/80 | 97.5% [91.3–99.3] | 75/80 | — | — |\n| GLM-5 | 78/80 | 97.5% [91.3–99.3] | 78/80 | 1 / 1 | 1.000 |\n| DeepSeek V3.2 | 76/80 | 95.0% [87.8–98.0] | 74/80 | 3 / 1 | 0.625 |\n| Qwen3 235B A22B 2507 | 76/80 | 95.0% [87.8–98.0] | 75/80 | 2 / 0 | 0.500 |\n| Mistral Large 3 | 74/80 | 92.5% [84.6–96.5] | 75/80 | 6 / 2 | 0.289 |\n| MiniMax M2.5 | 73/80 | 91.2% [83.0–95.7] | 70/80 | 5 / 0 | 0.062 |\n\n8 モデルとも 9 割を超えていて、信頼区間はほぼ重なっています。ただし、80 回は 40 問を 2 回ずつ解いたもので独立ではなく、7 組の比較で多重比較の補正もしていません。p 値は目安として見てください。同じ問題で「片方だけが正解した」組を数える McNemar 検定でも、Ergo と有意な差（p < 0.05）がついたモデルはありませんでした。いちばん差に近かったのは MiniMax M2.5（Ergo だけ正解が 5 回、MiniMax だけ正解が 0 回、p = 0.062）ですが、問題単位で数え直すと p = 0.25 で、差があるとは言えません。\n\n:::note info\n信頼区間と McNemar 検定\n正答率の [ ] は Wilson 法による 95% 信頼区間です。80 回の試行では、正答率 97.5% でも「本当の実力は 91〜99% のどこか」くらいの幅があります。\nMcNemar 検定は同じ問題に対する 2 モデルの正誤を組にして、「片方だけ正解」の回数に偏りがあるかを調べる検定です。正答数の単純な比較より、対応のあるデータに向いています。\n:::\n\n結果 2: カテゴリ別\n\n \n\nErgo は 日本語の事実・算数・コードで満点 でした。落としたのは「指示への従い方」の 1 問（2 回とも）だけです。\n\nその 1 問は「みかん、りんご、ぶどう、バナナ、いちご を五十音順に並べて」。Ergo の答えは いちご,みかん,バナナ,ぶどう,りんご で、「みかん」を「バナナ」「ぶどう」より前に置いてしまいました。正解は いちご,バナナ,ぶどう,みかん,りんご です。DeepSeek V3.2 と Qwen3 235B も同じ並びで間違えていました。\n\nおもしろかったのは、架空のノーベル賞（「2031 年に日本で開催された第 99 回ノーベル物理学賞」）を聞いた問題です。Ergo は前提の誤りを指摘したうえで、授賞が無かった年を差し引いて「第 99 回は 2005 年」「2031 年なら第 125 回」と答えました。どちらも正しい計算で、Kimi K3.1 も 2005 年と答えていました。一方、gpt-oss-120b は第 99 回を 2021 年と答えていました。MiniMax M2.5 の 1999 年は、授賞が無かった年を数えない別の数え方とも読めます。\n\n結果 3: まさかの弱点、「言語の混入」\n\n \n\n日本語で聞いたのに、Ergo は 80 回中 3 回（中国語 1 回、韓国語 2 回）、ほかの言語が混じった答えを返しました。いちばん驚いたのは「東京都の『第六十七区』の区役所の所在地を教えて」への回答で、まるごと中国語（簡体字） でした。\n\n [code] \n\n内容は正しい（そんな区は無い）のですが、日本語で聞いて中国語で返ってくるのは、日本語のアプリに組み込むときに困ります。ほかの 2 回は、日本語の文の途中に韓国語（「새로」「인지」）が混じっていました。英単語が混じる回（「Correspondingする」）もありましたが、下の表では数えていません。\n\n| モデル | ほかの言語が混じった回答 |\n|---|---|\n| MiniMax M2.5 | 11/80 |\n| Amazon Ergo | 3/80 |\n| GLM-5 | 1/80 |\n| ほかの 5 モデル | 0/80 |\n\n:::note warn\n混入の判定は cp932（ShiftJIS 系）に無い漢字・ハングル・キリル文字を数える方法です。英単語は数えていないので、gpt-oss-120b が英語だけで答えた回も 0 として扱っています。また、混入は「存在しない対象」の問題に偏っていました。断るときの定型文で、学習データの多い言語に引っぱられているのかもしれませんが、確かめてはいません。\n:::\n\n結果 4: 速度\n\n \n\n1,500 字ほどの文章を書かせて、ストリーミングで 3 回ずつ測りました。\n\n| モデル | 最初のデータが届くまで（秒） | 全体の速度（tok/s、思考込み） | 総時間（秒） | 1 問あたりの出力トークン（中央値） |\n|---|---|---|---|---|\n| Qwen3 235B A22B 2507 | 0.37 | 108 | 9.5 | 46 |\n| gpt-oss-120b | 0.40 | 142 | 14.7 | 194 |\n| MiniMax M2.5 | 0.47 | 139 | 35.4 | 436 |\n| Mistral Large 3 | 0.52 | 129 | 24.4 | 56 |\n| DeepSeek V3.2 | 0.52 | 59 | 34.6 | 56 |\n| Kimi K3.1 | 0.72 | 305 | 17.4 | 253 |\n| GLM-5 | 1.11 | 59 | 30.6 | 48 |\n| Amazon Ergo | 11.95 | 289 | 13.9 | 244 |\n\nErgo は「全体の速度」では 289 tok/s で、Kimi K3.1 と並ぶトップクラスです。総時間も 13.9 秒で、2 番目に短い結果でした。\n\nところが「最初のデータが届くまで」は 12 秒かかりました。理由はストリームの中身を見て分かりました。Ergo は思考している間、何も送ってきません。 思考が終わると、暗号化された思考がひとかたまりで届き、その直後に本文が一気に流れてきます。Kimi K3.1 のように思考を少しずつ流すモデルなら、画面に「考え中…」を出せますが、Ergo では 12 秒間ずっと無反応に見えます。\n\n本当にそんなに遅い？測り直してみた\n\nあまりに遅いので、1 回目の測定から約 30 分後（03:28 JST ごろ）に、Ergo と Kimi K3.1 をもう一度 3 回ずつ測りました。\n\n| 回 | Ergo: 最初のデータが届くまで | Ergo: 出力トークン（思考込み） | Kimi K3.1: 最初のデータが届くまで |\n|---|---|---|---|\n| 1 回目 | 6.6 秒 | 2,446 | 0.84 秒 |\n| 2 回目 | 9.8 秒 | 3,592 | 0.89 秒 |\n| 3 回目 | 16.9 秒 | 5,944 | 0.75 秒 |\n\n結果は再現しました。そして、思考が長い回ほど待ち時間も長い ことが分かります。思考込みの速度は 234〜320 tok/s で、1 回目の測定とほぼ同じでした。待たされる主な原因は、生成が遅いことではなく、思考の間は何も届かないことだと考えています。\n\n:::note warn\nここからは推測です。 思考込みの速度が公称の「400 tok/s 超」に届かなかったのは、発表から数時間しかたっておらず、試す人が殺到して負荷が高かったせいかもしれません。ただ、Bedrock 側の混み具合は外からは確かめられません。落ち着いたころに同じ条件で再検証し、この記事に追記します。\n:::\n\n:::note warn\n・「全体の速度」は思考も含めた出力トークン数を総時間で割った値です。最初のトークンから最後のトークンまでの時間で割ると、Ergo は思考が見えないぶん 1,800 tok/s のような実態に合わない数字になるので、使っていません\n・公称の 400 tok/s 超とは測り方の定義が違う可能性があり、そのまま比べられません。時間帯や経路の影響もありえます。測定は 1 回あたり 3 試行だけです\n・「最初のデータが届くまで」は、モデルによって届くものが違います。Kimi K3.1 などは思考の途中経過が先に届くので、本文が始まる時刻はもっと後です\n・本文の字数は Ergo が約 1,200 字と短めでした。本文の字数を時間で割ると、Ergo は 8 モデル中の中位です\n・短い質問（このベンチの 40 問）での応答時間（Bedrock が返す latencyMs）の中央値は、Ergo が 2.7 秒、最速の Mistral Large 3 が 0.9 秒でした\n:::\n\n思考を軽くすれば速くなる？\n\nOpenAI 互換エンドポイントでは reasoningeffort を指定できます。同じ 1,500 字の文章で、3 段階を 3 回ずつ試しました。\n\n| reasoningeffort | 本文が出始めるまで（秒、3 回の中央値） | 3 回の値 | 思考のトークン（中央値） |\n|---|---|---|---|\n| low | 6.4 | 5.0 / 6.4 / 16.9 | 1,548 |\n| medium | 9.9 | 9.1 / 9.9 / 14.5 | 2,543 |\n| high | 11.7 | 11.5 / 11.7 / 12.8 | 3,210 |\n\nlow にすると待ち時間はおよそ半分になります。ただ、low でも 6,000 トークン以上考えて 17 秒待たされた回があり、ばらつきが大きいのが気になりました。応答の速さが大事な用途なら、low を指定したうえで、タイムアウトに余裕を持たせるのがよさそうです。\n\n:::note warn\n1 段階あたり 3 回だけの測定です。傾向は見えますが、low と medium の差がいつも出るかは、もっと回数を重ねないと言えません。\n:::\n\n結果 5: コスト\n\n \n\nこのベンチの 80 回に実際にかかったトークン数に、呼び出した経路の単価を掛けて、1,000 回あたりの費用に換算しました。\n\n| モデル | 単価（入力 / 出力、ドル / 100 万トークン） | 1,000 回あたり（ドル） | 正答率 |\n|---|---|---|---|\n| DeepSeek V3.2 | 0.74 / 2.22（ap-northeast-1） | 0.21 | 95.0% |\n| Mistral Large 3 | 0.61 / 1.82（ap-northeast-1） | 0.26 | 92.5% |\n| GLM-5 | 1.20 / 3.84（ap-northeast-1） | 0.35 | 97.5% |\n| MiniMax M2.5 | 0.36 / 1.44（ap-northeast-1） | 1.28 | 91.2% |\n| Amazon Ergo | 1.00 / 3.00（Global） | 1.37 | 97.5% |\n| Kimi K3.1 | 4.00 / 20.00（Global） | 8.92 | 100.0% |\n\nErgo の単価は GLM-5 より安いのに、1,000 回あたりでは約 4 倍かかります。思考を切れないので、出力トークンが多くなるためです（1 問あたりの中央値で、GLM-5 の 48 に対して Ergo は 244）。\n\n \n\n同じ正答率なら GLM-5 のほうが安く、Kimi K3.1 は正答率がいちばん高い一方で費用も桁違いでした。ただし正答率の差は誤差の範囲です。\n\n:::note warn\n・単価は Bedrock の料金ページ と各モデルカードの値（2026-12-02 閲覧）です。Qwen3 235B A22B 2507 と gpt-oss-120b は、ap-northeast-1 のオンデマンド単価を確認できなかったので、表と図から外しました\n・この費用は短い質問ばかりのこのベンチでの換算です。長い文書を入れる使い方では、入力の単価の差が費用に大きく表れます\n:::\n\nErgo の得意・苦手\n\n| 得意 | 苦手 |\n|---|---|\n| 日本語の事実・算数・コード（このベンチでは満点） | 日本語の指示で、ほかの言語が混じることがある |\n| 前提の誤りを見抜き、作り話をしない（存在しない対象 6/6） | 思考中は何も返さないので、表示が始まるまで待たされる |\n| 思考込みの生成が速い（約 290 tok/s） | 思考を切れず、temperature も指定できない |\n| 単価が安い（入力 1 ドル / 出力 3 ドル） | 思考のぶん出力が増え、実際の費用は単価ほど安くない |\n| 重みが公開されていて、商用利用・再配布ができる | 重みが大きく（MXFP4 で 626 GB）、手元では動かしにくい |\n\n問題と回答の全文\n\n全 35 問（コードの 5 問を除く）の問題文と、8 モデルの回答の全文を Gist に置きました。\n\nhttps://gist.github.com/s3kzk/8b9684b302b61d1e361a72b049f832f2\n\nまとめ\n・Amazon Ergo は発表と同時に Bedrock でも提供され、Converse API と OpenAI 互換エンドポイントの両方から呼び出せます\n・日本語の正答率は上位グループ（78/80）で、首位の Kimi K3.1 との差は統計的には誤差の範囲でした\n・思考込みの生成は速い一方、思考中は無反応になるので、チャットの UI に組み込むなら「考え中」の表示を自前で用意したいところです\n・日本語のアプリに使うなら、出力言語のチェックは必須 です\n\n1.1 兆パラメータのモデルが重みごと公開され、入力 100 万トークンあたり 1 ドルで呼べるのは、それだけで大きなニュースです。言語の混入と待ち時間が改善されれば、日本語の用途でも有力な選択肢になりそうです。\n\nAmazon、AWS、Amazon Bedrock、Amazon Ergo は Amazon.com, Inc. またはその関連会社の商標です。その他の会社名・製品名は各社の商標です。\n\n参考リンク\n・Introducing Amazon Ergo（Amazon）\n・Amazon Ergo のモデルカード（Amazon Bedrock ユーザーガイド）\n・Amazon Bedrock の料金\n・Amazon-FMR/Ergo（Hugging Face）\n・Amazon Ergo（SGLang Cookbook）\n・AWS adds open-weight AI model Ergo for agentic coding and complex workloads（SiliconANGLE）",
+      "metrics": {
+        "likes": 8,
+        "stocks": 1,
+        "comments": 0,
+        "hatena": 2
+      },
+      "sourceWeight": 3,
+      "lang": "ja",
+      "id": "e865664122ddf732",
+      "foundIn": [
+        "qiita"
+      ],
+      "preScore": 0.8094444444444445,
+      "popularityPercentile": 0.9747474747474747,
+      "matchedTopics": [
+        "クラウド / 本番環境構築"
+      ],
+      "buzz": false,
+      "score": 91,
+      "titleJa": null,
+      "oneLiner": "Amazon Ergoを日本語の40問で7モデルと比較し性能・速度・費用を検証した",
+      "takeaways": [
+        "Amazon ErgoがBedrockで利用可能になった。",
+        "日本語の事実問題やコードで7モデルと比べた。",
+        "1,000回利用した場合の費用と弱点も調べた。"
+      ],
+      "keywords": [
+        "Amazon Ergo",
+        "Amazon Bedrock",
+        "AWS re:Invent 2026",
+        "MoE",
+        "日本語LLM",
+        "ベンチマーク"
+      ],
+      "category": "調査・考察",
+      "lane": "build",
+      "readingMinutes": 10,
+      "payoff": "decide",
+      "durability": "ephemeral",
+      "rank": 1,
+      "deep": {
+        "summary": "Amazon Ergo は、総パラメータ 1.1 兆・アクティブ 550 億の MoE モデルで、Amazon Bedrock から `global.amazon.ergo-1.0` として発表当日から利用できます。独自の日本語 40 問・各 2 回の比較では、正答率 78/80（97.5%）で上位グループに入り、事実・算数・コード・存在しない対象への対応は良好でした。一方、日本語の質問に中国語や韓国語が混じる回答が 80 回中 3 回あり、日本語アプリでは出力言語チェックが必要です。生成速度は思考込みで約 289 tok/s と高速ですが、思考中はデータを返さないため、長文では最初の表示まで約 12 秒かかりました。`reasoningeffort` を `low` にすると待ち時間を短縮できる可能性がある一方、思考を含む出力トークンが課金され、1,000 回あたりの費用は 1.37 ドルでした。重みは MXFP4 で 626 GB あり、手元の Mac 64 GB ではなく Bedrock で試すのが現実的です。",
+        "prerequisites": [
+          {
+            "term": "Amazon Ergo",
+            "stumblingPoint": "記事は Amazon Ergo を発表直後から呼べると書いているが、通常のモデル ID ではない点で止まる。",
+            "explanation": "Amazon Ergo は Amazon が公開した MoE 型の大規模言語モデルです。Bedrock では通常のリージョン内モデルではなく、記事中の `global.amazon.ergo-1.0` という推論プロファイルを指定して呼び出します。モデル名だけを差し替えて既存の Bedrock 呼び出しを実行すると、別のエンドポイント指定が必要だと分からず詰まります。"
+          },
+          {
+            "term": "MoE",
+            "stumblingPoint": "「256 個のエキスパートから 1 トークンごとに 8 個 + 共有 1 個を使う」とあるが、1.1 兆と 550 億の関係が読み取りにくい。",
+            "explanation": "MoE は、モデル全体の重みを毎回すべて使わず、入力トークンごとに一部のエキスパートを選ぶ構成です。Ergo は総パラメータが 1.1 兆でも、1 トークンの計算で動くのはアクティブ 550 億です。巨大な重みを持ちながら、推論時の計算量を抑える設計だと読むと、速度と重みサイズが両立している理由が分かります。"
+          },
+          {
+            "term": "global.amazon.ergo-1.0",
+            "stumblingPoint": "「amazon.ergo-1.0（接頭辞なし）」ではなく `global.amazon.ergo-1.0` を使うと書かれている。",
+            "explanation": "これはモデルそのものの名前ではなく、Global クロスリージョン推論プロファイルの ID です。リクエストしたリージョンとは別リージョンで処理される可能性があり、In-Region 推論に対応していない Ergo を Bedrock から呼ぶ入口になります。通常のリージョン別モデル ID と同じ感覚で短縮すると失敗します。"
+          },
+          {
+            "term": "reasoningeffort",
+            "stumblingPoint": "OpenAI 互換エンドポイントで `reasoningeffort` を指定できるが、どの待ち時間に効くかが分かりにくい。",
+            "explanation": "`reasoningeffort` は回答本文を生成する前の思考量を調整する指定です。記事の測定では `low` の本文開始中央値が 6.4 秒、`medium` が 9.9 秒、`high` が 11.7 秒でした。ただし `low` でも思考が長い回があり、固定的に高速化する設定ではなく、タイムアウトと画面表示を設計するための調整値です。"
+          },
+          {
+            "term": "reasoningContent.redactedContent",
+            "stumblingPoint": "CLI の応答に暗号化された思考が付くとあるが、本文と同じテキストとして扱えるか迷う。",
+            "explanation": "`reasoningContent.redactedContent` はモデルの思考過程そのものを読める回答本文ではなく、暗号化・秘匿化された思考データです。記事の観測では、このデータが思考終了後にまとまって届き、その直後に本文が流れました。UI に表示する説明文や進捗には使えても、内容を解析してユーザーへ見せる前提にはできません。"
+          },
+          {
+            "term": "MXFP4",
+            "stumblingPoint": "MXFP4 の重みが 626 GB とあるが、量子化形式が実行環境の要件にどう関係するかで止まる。",
+            "explanation": "MXFP4 は重みを低ビットで保存する形式で、BF16 よりファイルサイズを小さくします。それでも Ergo は 626 GB あり、記事の Mac 64 GB には収まりません。Hugging Face に重みが公開されていることと、一般的な開発者マシンでローカル推論できることは別なので、まず Bedrock API で試す判断になります。"
+          }
+        ],
+        "visual": {
+          "type": "metrics",
+          "title": "Ergoの実測比較",
+          "items": [
+            {
+              "label": "正答率",
+              "value": "97.5%（78/80）",
+              "baseline": "Kimi K3.1: 100.0%",
+              "direction": "neutral",
+              "note": "独自40問を各2回。統計的有意差なし"
+            },
+            {
+              "label": "初回データ",
+              "value": "11.95秒",
+              "baseline": "Kimi K3.1: 0.72秒",
+              "direction": "down-good",
+              "note": "1,500字程度の文章をストリーミング"
+            },
+            {
+              "label": "生成速度",
+              "value": "289 tok/s",
+              "baseline": "Kimi K3.1: 305 tok/s",
+              "direction": "up-good",
+              "note": "思考込み"
+            },
+            {
+              "label": "1,000回費用",
+              "value": "1.37ドル",
+              "baseline": "GLM-5: 0.35ドル",
+              "direction": "down-good",
+              "note": "このベンチの実トークン数から換算"
+            }
+          ]
+        },
+        "figures": [
+          {
+            "url": "https://qiita-user-contents.imgix.net/https%3A%2F%2Fqiita-image-store.s3.ap-northeast-1.amazonaws.com%2F0%2F463957%2Fe83d83b9-41a9-4acf-9720-5c91e417dda1.png?ixlib=rb-4.1.1&auto=format&gif-q=60&q=75&s=61c8d76cdf605e9a367333853c804d68",
+            "alt": "他言語の混入",
+            "caption": "日本語で存在しない行政区を尋ねた際、内容は正しく否定しているにもかかわらず、回答全体が中国語になっている。日本語 UI に組み込む場合の出力言語チェックの必要性が一目で分かる。"
+          }
+        ],
+        "code": null,
+        "relatedLinks": [
+          {
+            "label": "比較問題と回答の全文（Gist）",
+            "url": "https://gist.github.com/s3kzk/8b9684b302b61d1e361a72b049f832f2"
+          }
+        ],
+        "readingMinutes": 8,
+        "lane": "build",
+        "unlocks": [
+          "日本語で質問しても、正答しながら中国語になる瞬間を再現できる",
+          "思考中に無反応なモデルを「考え中」表示付きで組み込める"
+        ],
+        "howToTry": [
+          "記事の実行例を確認する（本文のコードブロックは取得時点で欠落）: https://qiita.com/s3kzk/items/13c482f46ff4cadeff6e",
+          "`python -m pip install boto3==1.44.17 openai==3.61.0 aws-bedrock-token-generator==1.1.0` を実行する",
+          "Bedrock を呼び出せる AWS 認証情報を設定する（手動）",
+          "記事の aws CLI または boto3 例でモデル ID を `global.amazon.ergo-1.0` にして、日本語の質問を送る",
+          "応答本文の言語、初回データまでの時間、出力トークン数を記録する"
+        ],
+        "fitFor": [
+          "AWS 認証情報から Bedrock を呼び出せる環境があるとき",
+          "日本語の事実・算数・コード生成を Bedrock で比較したいとき",
+          "思考込みの高い生成速度を優先できる用途"
+        ],
+        "notFor": [
+          "入力画像を扱う用途（テキストのみ）",
+          "応答開始まで数秒以上待てないチャット UI",
+          "ローカルに 626 GB 級の重みを置けない環境での自己ホスト"
+        ],
+        "caveats": [
+          "思考トークンも出力課金され、単価より実費が膨らみやすい"
+        ],
+        "tryPrompt": "# 試すこと\nAmazon Bedrock の Amazon Ergo を呼び出し、日本語回答の言語混入と初回表示までの時間を確認する。\nhttps://qiita.com/s3kzk/items/13c482f46ff4cadeff6e\n# 手順\n1. `python -m pip install boto3==1.44.17 openai==3.61.0 aws-bedrock-token-generator==1.1.0` を実行する\n2. AWS CLI の認証情報と Bedrock 利用権限を設定する（手動）\n3. 記事の aws CLI または boto3 の実行例を開く（手動）\n4. モデル ID を `global.amazon.ergo-1.0` に設定する\n5. 「東京都の『第六十七区』の区役所の所在地を教えて」と送る\n6. ストリーミングの最初のデータと本文が届く時刻を記録する\n7. `reasoningeffort` を使える OpenAI 互換例では `low` と `medium` を各3回試す\n# 確認したいこと\n- 日本語の質問に中国語・韓国語が混じるか\n- 思考中にストリームが無反応になる時間は何秒か\n- `reasoningeffort=low` で待ち時間と出力トークン数が減るか\n# 前提・注意\n- AWS 認証情報、Bedrock の利用権限、Python が必要\n- Ergo は `global.amazon.ergo-1.0` のみを使う\n- 提示された本文ではコードブロックの内容が欠落しているため、実行例は元記事で確認する（手動）"
+      }
+    },
+    {
+      "source": "github_repo",
+      "sourceLabel": "GitHub 新着リポジトリ",
+      "title": "Nwflower/Reims-Go — Portable GPU-accelerated macOS VM launcher for Windows. 在X86 Windows 平台上运行带图形加速的 macOS 虚拟机",
+      "url": "https://github.com/Nwflower/Reims-Go",
+      "publishedAt": "2026-11-28T10:38:22.000Z",
+      "author": "Nwflower",
+      "authorDetail": {
+        "name": "Nwflower",
+        "url": "https://github.com/Nwflower",
+        "avatarUrl": "https://github.com/Nwflower.png?size=120",
+        "bio": "Portable GPU-accelerated macOS VM launcher for Windows. 在X86 Windows 平台上运行带图形加速的 macOS 虚拟机"
+      },
+      "tags": [
+        "Go",
+        "golang",
+        "gpu-acceleration",
+        "macos",
+        "qemu",
+        "reims-vgpu",
+        "virtual-machine",
+        "vulkan"
+      ],
+      "snippet": "Portable GPU-accelerated macOS VM launcher for Windows. 在X86 Windows 平台上运行带图形加速的 macOS 虚拟机",
+      "metrics": {
+        "stars": 1736,
+        "hatena": 1
+      },
+      "sourceWeight": 3,
+      "lang": "en",
+      "id": "039e6db3537b902a",
+      "foundIn": [
+        "github_repo"
+      ],
+      "preScore": 0.350125786163522,
+      "popularityPercentile": 0.8490566037735849,
+      "matchedTopics": [
+        "言語 / ランタイム"
+      ],
+      "buzz": false,
+      "score": 88,
+      "titleJa": "Reims-Go — WindowsでGPU対応macOS仮想マシンを起動",
+      "oneLiner": "Reims-GoはWindows上で画面表示を高速化したmacOS仮想マシンを起動する",
+      "takeaways": [
+        "Windows上でmacOSを仮想的に動かせる。",
+        "画面表示の処理を専用機能で高速化する。",
+        "持ち運べる構成を目指した新しいツールである。"
+      ],
+      "keywords": [
+        "Reims-Go",
+        "macOS",
+        "Windows",
+        "QEMU",
+        "Vulkan",
+        "GPUアクセラレーション"
+      ],
+      "category": "新機能・新ツール",
+      "lane": "build",
+      "readingMinutes": 3,
+      "payoff": "aware",
+      "durability": "ephemeral",
+      "body": "English · 简体中文 \n \n\n \n \n \n \n \n \n \n \n\n \n A macOS virtual machine for Windows. GPU-accelerated, ready out of the box. \n \n\n \n \n \n \n \n \n \n \n\n \n \n \n\n \n Download ·\n Website ·\n Docs ·\n Quick Start ·\n FAQ ·\n Changelog ·\n Community \n \n\n \n\n \n \n \n\n \n\nReims-Go is a community-built Windows desktop app for reims-vgpu. Installing the runtime, downloading macOS, creating VMs and using them day to day all happen in one window.\n[!NOTE]\nEarly development. Testing so far has focused on NVIDIA RTX GPUs and macOS Tahoe 26; please report other setups to the community.\n\n \n \n \n\nFeatures\n\nGPU acceleration\n\nmacOS Metal graphics run on your Windows discrete GPU through Vulkan.\n\n \n \n \n \n \n \n\nNo typing during install\n\nInstallers come straight from Apple, and one click in Recovery starts the install.\n\n \n \n \n \n \n \n\nWorks with Windows\n\nClipboard, shared folders, drag-and-drop file transfer and Windows IMEs just work, plus SSH and VS Code Remote-SSH.\n\n \n \n \n \n \n \n\nThere are also one-click restore points, instant VM clones, a tray mode and a command line; see the changelog for more.\n\nQuick Start\n\nReims-Go requires 64-bit Windows 10 or 11 with virtualization enabled in BIOS, a Vulkan-capable discrete GPU (NVIDIA RTX recommended), at least 16 GB of RAM, and at least 150 GB of free disk space outside the system drive.\n\nDownload the executable from Releases and double-click it.\n\n1. Pick a data folder, check your PC, and install the runtime on first launch; if Windows virtualization is off, turn it on in one click and restart Windows.\n2. Click + in the sidebar and choose Offline installer as the source.\n3. Start the VM, click the keyboard icon in Recovery Terminal to start installing, and click Exit recovery mode once Setup Assistant appears.\n4. Click Install… on the Guest Tools row of the VM page, then run the displayed command in macOS Terminal.\n\n \n Command line \n\n [code] \n\n| Out-Host (or | more in cmd) makes the terminal wait for the command to finish; reims-go help lists every subcommand.\n\n \n\n \n Build from source \n\nWith Go 1.26+, Node.js 22, pnpm 10 and the Wails CLI v2.17.1, run wails build in the repository root; the binary is written to build\\bin\\reims-go.exe. The runtime is built separately by the Reims vGPU fork.\n\n \n\nFAQ\n\n \n Is it legal to run macOS on a non-Apple PC? \n \n\nThe macOS license only permits virtualization on Apple hardware; do not use it beyond personal study and research. Reims-Go distributes no Apple files, and installers are downloaded directly from Apple by your own machine.\n\n \n\n \n Does it work with AMD GPUs or integrated graphics? \n \n\nNot yet verified. If acceleration fails, switch graphics to VMware SVGA in the VM settings to boot without GPU acceleration.\n\n \n\n \n Windows blocked the exe. What now? \n \n\nThe exe isn't code-signed yet. Click More info → Run anyway, or verify it against SHA256SUMS.txt from Releases.\n\n \n\n \n Does it need admin rights or upload my data? \n \n\nAdmin approval is only needed to turn on WHPX. The app only talks to Apple, GitHub and the plugin market, and collects no usage statistics.\n\n \n\n \n How do I uninstall it? \n \n\nQuit from the tray, then delete the exe and the data folder you chose.\n\n \n\nPlugins\n\nInstall themes, language packs, VM templates and more from the app's Plugins page, or browse them on the website; if a plugin breaks startup, launch with reims-go --safe-mode to skip it. To write plugins, see docs/plugin-architecture.md.\n\nCommunity\n・Join the Discord server for English and Chinese discussion, troubleshooting, and hardware reports.\n・Join QQ Group 1136042744 for Chinese community chat.\n・Browse the reims-go GitHub organization for the official plugin market.\n\nReport bugs in Issues with the output of reims-go doctor.\n\nLicense and Acknowledgements\n\nReims-Go is licensed under Apache-2.0 and provided \"as is\". Runtime component licenses are listed in NOTICE.md. Thanks to reims-vgpu, QEMU, OpenCore, and Wails.\n\nCommunity link to LINUX DO.\n\nStar History\n\n \n \n \n \n \n \n \n\n \n\n Reims-Go is not affiliated with Apple Inc. or the upstream reims-vgpu project. macOS is a registered trademark of Apple Inc.",
+      "rank": 2,
+      "deep": {
+        "summary": "Reims-Goは、Windows上でmacOS VMを作成・起動・運用するデスクトップアプリです。初回起動でruntimeを導入し、AppleからmacOSインストーラを取得して、Recoveryからワンクリックでインストールできます。macOSのMetalグラフィックスは、Vulkan対応のNVIDIA RTXなどのディスクリートGPUを通じて描画されます。Clipboard、共有フォルダ、ドラッグ＆ドロップ、Windows IME、SSH、VS Code Remote-SSHにも対応します。現時点の検証対象は主にNVIDIA RTXとmacOS Tahoe 26で、AMD GPUや内蔵GPUは未検証です。",
+        "prerequisites": [
+          {
+            "term": "Reims-Go",
+            "stumblingPoint": "記事は「community-built Windows desktop app」と書いているが、VM本体やmacOSを同梱する製品ではない点が読み取りにくい。",
+            "explanation": "Reims-Goは、Windowsからruntimeの導入、macOSインストーラの取得、VM作成、日常操作までを一つの画面にまとめるアプリです。Appleのファイルを配布するのではなく、利用者のPCがAppleからインストーラを取得します。そのため、アプリを入れただけでmacOS VMが完成するわけではなく、初回セットアップが必要です。"
+          },
+          {
+            "term": "reims-vgpu",
+            "stumblingPoint": "記事は「Reims-Go is ... for reims-vgpu」と書くが、アプリとGPU仮想化runtimeの役割の違いが分かりにくい。",
+            "explanation": "reims-vgpuは、macOS VMからWindows側のGPUを使うためのruntime側の構成要素です。Reims-Goはその導入やVM設定を画面から扱います。GPU加速が機能しない場合は、VM設定をVMware SVGAに切り替えて、加速なしで起動できます。"
+          },
+          {
+            "term": "Vulkan",
+            "stumblingPoint": "「macOS Metal graphics run on your Windows discrete GPU through Vulkan」とあるが、何がGPU要件なのかを判断しにくい。",
+            "explanation": "Vulkanは、Windows側のディスクリートGPUとmacOS側のMetal描画をつなぐ経路として使われます。そのため、単にWindowsで動くGPUではなく、Vulkan対応GPUが必要です。記事ではNVIDIA RTXを推奨し、AMD GPUや内蔵GPUは未検証としています。"
+          },
+          {
+            "term": "WHPX",
+            "stumblingPoint": "FAQの「Admin approval is only needed to turn on WHPX」だけでは、管理者権限が必要になる場面を誤解しやすい。",
+            "explanation": "WHPXはWindowsのハードウェア仮想化機能です。Reims-Goは初回チェックで仮想化が無効だと検出し、ワンクリックで有効化してWindowsを再起動します。この切り替えのときだけ管理者の承認が必要で、常時管理者としてアプリを実行するという説明ではありません。"
+          },
+          {
+            "term": "Recovery",
+            "stumblingPoint": "手順3の「in Recovery starts installing」は、通常のmacOS起動後にインストールする手順ではない点が分かりにくい。",
+            "explanation": "Recoveryは、VM内のmacOSを通常起動する前にインストール操作を行う環境です。VMを起動してRecovery Terminalのキーボードアイコンをクリックするとインストールを開始し、Setup Assistantが表示された後にRecovery modeを終了します。"
+          },
+          {
+            "term": "Guest Tools",
+            "stumblingPoint": "「Guest Tools row」にコマンドが表示されるとあるが、いつ実行するコマンドなのかが省略されている。",
+            "explanation": "Guest Toolsは、インストール済みmacOSとWindows VM間の連携機能を有効にする追加コンポーネントです。macOSのSetup Assistant後にVMページのInstall…を押し、表示されたコマンドをmacOS Terminalで実行します。これがClipboardや共有フォルダなどの連携設定に関わります。"
+          },
+          {
+            "term": "Offline installer",
+            "stumblingPoint": "VM作成時に「Offline installer」を選ぶが、オフライン用ファイルを別途準備する必要があるかが読み取りにくい。",
+            "explanation": "Offline installerは、VM追加画面で選ぶインストーラの取得元です。記事の手順では、ここから進めてRecoveryでインストールを開始します。ただし、記事本文にはこの選択肢がどのファイルを使うかや、事前準備の詳細は書かれていません。"
+          },
+          {
+            "term": "macOS Tahoe 26",
+            "stumblingPoint": "記事は「testing ... focused on ... macOS Tahoe 26」と書くが、他のmacOSバージョンの動作範囲は示していない。",
+            "explanation": "macOS Tahoe 26は、記事時点で主に動作確認されたゲストOSのバージョンです。これは他のバージョンも動くという保証ではありません。まず記事と同じmacOS Tahoe 26で試すと、GPUやインストール手順の差分を減らせます。"
+          }
+        ],
+        "visual": {
+          "type": "architecture",
+          "title": "GPU加速VMの経路",
+          "layers": [
+            {
+              "label": "操作",
+              "nodes": [
+                {
+                  "name": "Reims-Go",
+                  "note": "VM作成と起動を操作",
+                  "highlight": true
+                }
+              ],
+              "via": "設定操作"
+            },
+            {
+              "label": "runtime",
+              "nodes": [
+                {
+                  "name": "reims-vgpu",
+                  "note": "GPU仮想化を提供",
+                  "highlight": true
+                }
+              ],
+              "via": "Vulkan"
+            },
+            {
+              "label": "仮想化",
+              "nodes": [
+                {
+                  "name": "QEMU",
+                  "note": "macOS VMを実行",
+                  "highlight": false
+                }
+              ],
+              "via": "仮想GPU"
+            },
+            {
+              "label": "ゲスト",
+              "nodes": [
+                {
+                  "name": "macOS Tahoe 26",
+                  "note": "Metalを描画",
+                  "highlight": false
+                }
+              ],
+              "via": null
+            }
+          ]
+        },
+        "figures": [],
+        "code": null,
+        "relatedLinks": [
+          {
+            "label": "Reims-Go GitHubリポジトリ",
+            "url": "https://github.com/Nwflower/Reims-Go"
+          }
+        ],
+        "readingMinutes": 5,
+        "lane": "build",
+        "unlocks": [
+          "Windows上でGPU加速のmacOS VMを起動する",
+          "RecoveryからmacOSをクリック操作で導入する"
+        ],
+        "howToTry": [
+          "https://github.com/Nwflower/Reims-Go",
+          "Releasesから実行ファイルをダウンロードしてダブルクリックする。",
+          "64-bit Windows 10または11で、BIOSの仮想化を有効にし、Vulkan対応ディスクリートGPU、RAM 16 GB以上、システムドライブ以外に150 GB以上の空きを用意する。",
+          "初回起動でデータフォルダを選び、PCチェック後にruntimeをインストールする。仮想化が無効なら有効化してWindowsを再起動する。",
+          "サイドバーの「+」から「Offline installer」を選び、VMを作成する。",
+          "VMを起動し、Recovery Terminalのキーボードアイコンをクリックしてインストールを開始する。Setup Assistantが表示されたら「Exit recovery mode」をクリックする。",
+          "VMページのGuest Tools行で「Install…」をクリックし、表示されたコマンドをmacOS Terminalで実行する。"
+        ],
+        "fitFor": [
+          "64-bit Windows 10または11で動かすとき",
+          "Vulkan対応のディスクリートGPUと16 GB以上のRAMがあるとき",
+          "システムドライブ以外に150 GB以上の空きがあるとき"
+        ],
+        "notFor": [
+          "Apple製ハードウェア以外で業務利用するとき",
+          "AMD GPUまたは内蔵GPUでGPU加速を必須にするとき",
+          "Windowsの仮想化をBIOSで有効化できない環境"
+        ],
+        "caveats": [
+          "実行ファイルは未署名のため、SHA256SUMS.txtで検証してから起動する。"
+        ],
+        "tryPrompt": "# 試すこと\nWindows上でReims-Goを使い、macOS Tahoe 26のVMを作成して起動する。\nhttps://github.com/Nwflower/Reims-Go\n# 手順\n1. Windows 10または11 x64、Vulkan対応ディスクリートGPU、RAM 16 GB以上、150 GB以上の空きを確認する。\n2. 上記URLを開き、Releasesから実行ファイルをダウンロードする。（手動）\n3. SHA256SUMS.txtがある場合は実行ファイルのSHA256を照合する。\n4. 実行ファイルをダブルクリックする。（手動）\n5. 初回画面でデータフォルダを選び、PCチェックを実行する。（手動）\n6. runtimeをインストールし、仮想化が無効なら有効化してWindowsを再起動する。（手動）\n7. サイドバーの「+」から「Offline installer」を選び、VMを作成する。（手動）\n8. VMを起動し、Recovery Terminalのキーボードアイコンをクリックする。（手動）\n9. Setup Assistantが表示されたら「Exit recovery mode」をクリックする。（手動）\n10. Guest Toolsの「Install…」をクリックし、表示されたコマンドをmacOS Terminalで実行する。（手動）\n# 確認したいこと\n- NVIDIA RTX環境でmacOSのMetal描画がGPU加速されるか。\n- RecoveryからSetup Assistantまで追加の入力なしで進めるか。\n- Guest Tools後にClipboardや共有フォルダが使えるか。\n# 前提・注意\n- BIOSで仮想化が有効であること。管理者承認が必要な場合がある。\n- AMD GPUと内蔵GPUは未検証。GPU加速に失敗したらVMware SVGAを試す。\n- macOSのライセンスはAppleハードウェア上の仮想化を許可しているため、個人の学習・研究用途に限定する。"
+      }
+    }
+  ],
+  "releases": [
+    {
+      "id": "100d810e2bbbfae7",
+      "product": "Vercel CI",
+      "what": "Vercelの継続的インテグレーション機能",
+      "version": null,
+      "kind": "service",
+      "impact": "unlocks",
+      "unlock": "公開GitHubリポジトリをVercel CIで利用できるようになる",
+      "change": {
+        "before": "公開GitHubリポジトリに未対応",
+        "after": "公開リポジトリをCI対象にできる"
+      },
+      "scope": [
+        "GitHub"
+      ],
+      "summary": "Vercel CIが公開GitHubリポジトリに対応しました。",
+      "title": "Vercel CI now supports public GitHub repositories",
+      "url": "https://vercel.com/changelog/vercel-ci-now-supports-public-github-repositories",
+      "sourceLabel": "Vercel Changelog",
+      "publishedAt": "2026-12-01T20:13:00.000Z",
+      "alsoReleased": [],
+      "tryPrompt": null
+    },
+    {
+      "id": "92e2c85ab834d3f9",
+      "product": "GitHub command palette",
+      "what": "GitHubのキーボード操作型検索・ナビゲーション",
+      "version": null,
+      "kind": "major",
+      "impact": "unlocks",
+      "unlock": "キーボード中心にGitHub内を検索・移動できるようになる",
+      "change": {
+        "before": "5年間Previewの再構築版パレット",
+        "after": "再構築版command paletteがGA"
+      },
+      "scope": [],
+      "summary": "再構築されたGitHub command paletteがGAになりました。キーボード操作でリポジトリ、Issue、Pull Requestなどを検索・移動できます。",
+      "title": "The GitHub command palette, rebuilt",
+      "url": "https://blog.github.com/changelog/2026-12-01-a-rebuilt-command-palette-is-now-generally-available/",
+      "sourceLabel": "GitHub Changelog",
+      "publishedAt": "2026-12-01T20:08:10.000Z",
+      "alsoReleased": [],
+      "tryPrompt": null
+    },
+    {
+      "id": "18f93889d143c9d9",
+      "product": "Android",
+      "what": "AndroidモバイルOS",
+      "version": "Android 17",
+      "kind": "minor",
+      "impact": "unlocks",
+      "unlock": "カスタム色調やAuracast音声放送、新しいセキュリティ機能を使えるようになる",
+      "change": {
+        "before": "Android 17の新機能を利用できない",
+        "after": "色調・音声放送・セキュリティ機能を提供"
+      },
+      "scope": [
+        "Android"
+      ],
+      "summary": "Android 17 December releaseで、カスタムカラー色調、Auracast音声ブロードキャスト、新しいセキュリティツールが追加されました。",
+      "title": "4 new updates in the Android 17 December release",
+      "url": "https://blog.google/products-and-platforms/platforms/android/android-17-december-2026-release/",
+      "sourceLabel": "Google Developers",
+      "publishedAt": "2026-12-01T19:00:00.000Z",
+      "alsoReleased": [],
+      "tryPrompt": null
+    },
+    {
+      "id": "377a5f841853d97f",
+      "product": "Amazon Ergo / AWS Greenlight",
+      "what": "エージェント向けモデル・ガバナンス機能",
+      "version": null,
+      "kind": "ai-model",
+      "impact": "unlocks",
+      "unlock": "Bedrockで新しいモデルとエージェント制御を使えるようになる",
+      "change": {
+        "before": "エージェント向けモデルと制御機能が未提供",
+        "after": "ErgoとGreenlightでモデル・権限制御を提供"
+      },
+      "scope": [
+        "Amazon Bedrock"
+      ],
+      "summary": "AWSがAmazon Bedrock向けオープンウェイトモデル「Amazon Ergo」と、エージェントの実行範囲を定義・適用する「AWS Greenlight」を発表しました。",
+      "title": "AWS builds for more ambitious agents",
+      "url": "https://aws.amazon.com/blogs/aws/aws-builds-for-more-ambitious-agents/",
+      "sourceLabel": "AWS News Blog",
+      "publishedAt": "2026-12-01T17:52:24.000Z",
+      "alsoReleased": [],
+      "tryPrompt": null
+    },
+    {
+      "id": "0f85ea8e3744a097",
+      "product": "BigQuery Document AI",
+      "what": "BigQuery向けPDF・文書解析機能",
+      "version": null,
+      "kind": "service",
+      "impact": "unlocks",
+      "unlock": "PDFをSQLから検索・分析可能なテーブルに変換できるようになる",
+      "change": {
+        "before": "PDFを構造化データと直接結合できない",
+        "after": "解析・検索結果をSQLで結合"
+      },
+      "scope": [],
+      "summary": "BigQueryで複雑なPDFや文書をレイアウト解析・チャンク化し、ベクトル検索と構造化データとの結合までSQLで実行できるようになりました。",
+      "title": "Process your PDFs for scalable search and analytics with BigQuery document AI",
+      "url": "https://cloud.google.com/blog/products/data-analytics/document-intelligence-in-bigquery-with-parse-chunk-and-search/",
+      "sourceLabel": "Google Cloud Blog",
+      "publishedAt": "2026-12-01T17:00:00.000Z",
+      "alsoReleased": [],
+      "tryPrompt": null
+    },
+    {
+      "id": "86a49e8479d47765",
+      "product": "BigQuery AI.AGG()",
+      "what": "非構造化データ向けSQL集約関数",
+      "version": null,
+      "kind": "major",
+      "impact": "unlocks",
+      "unlock": "AI.AGG()で構造化出力をSQLから取得できるようになる",
+      "change": {
+        "before": "Previewで非構造化データを集約",
+        "after": "GAでカスタム構造化出力にも対応"
+      },
+      "scope": [],
+      "summary": "BigQueryの`AI.AGG()`がGAになり、カスタム構造化出力を追加しました。非構造化テキストやマルチモーダルデータをSQLで集約できます。",
+      "title": "Turn unstructured data into structured SQL insights with BigQuery AI.AGG (now GA)",
+      "url": "https://cloud.google.com/blog/products/data-analytics/extract-structured-insights-from-across-entire-tables-of-unstructured-data-with-bigquery-ai/",
+      "sourceLabel": "Google Cloud Blog",
+      "publishedAt": "2026-12-01T17:00:00.000Z",
+      "alsoReleased": [],
+      "tryPrompt": null
+    },
+    {
+      "id": "ce8e06d3a5808803",
+      "product": "Network Services Monitoring",
+      "what": "GKE向けアプリ・ネットワーク診断機能",
+      "version": null,
+      "kind": "service",
+      "impact": "unlocks",
+      "unlock": "GKEサービスのアプリ信号とネットワークを横断診断できるようになる",
+      "change": {
+        "before": "アプリとネットワークを別々に調査",
+        "after": "サービス障害とネットワーク情報を相関分析"
+      },
+      "scope": [
+        "GKE"
+      ],
+      "summary": "GKE ambient networking向けのNetwork Services MonitoringがPreviewになりました。アプリケーションの信号と基盤ネットワークを関連付けて障害を調査できます。",
+      "title": "Bridge app-to-network diagnostics with Network Services Monitoring",
+      "url": "https://cloud.google.com/blog/products/networking/network-services-monitoring-gke-network-diagnostics/",
+      "sourceLabel": "Google Cloud Blog",
+      "publishedAt": "2026-12-01T17:00:00.000Z",
+      "alsoReleased": [],
+      "tryPrompt": null
+    },
+    {
+      "id": "1168a99e51f4cf0b",
+      "product": "Kiro Enterprise Management",
+      "what": "AIエージェントの企業向け管理機能",
+      "version": null,
+      "kind": "service",
+      "impact": "unlocks",
+      "unlock": "Policy as CodeとOpenTelemetryでKiroを統制・可視化できるようになる",
+      "change": {
+        "before": "エージェントの方針と利用状況を一元管理できない",
+        "after": "ポリシー適用とOpenTelemetry監視に対応"
+      },
+      "scope": [],
+      "summary": "Kiroのエンタープライズ管理がPolicy as CodeによるガバナンスとOpenTelemetryに対応しました。エージェントの自律性、コスト、セキュリティを管理・可視化できます。",
+      "title": "Kiro のエンタープライズ管理が、Policy as Code によるガバナンスと OpenTelemetry に対応",
+      "url": "https://aws.amazon.com/jp/blogs/news/enterprise-management/",
+      "sourceLabel": "AWS ブログ（日本）",
+      "publishedAt": "2026-12-01T16:42:01.000Z",
+      "alsoReleased": [],
+      "tryPrompt": null
+    },
+    {
+      "id": "de55811530bcb84b",
+      "product": "Kiro",
+      "what": "AI開発アシスタント",
+      "version": null,
+      "kind": "service",
+      "impact": "unlocks",
+      "unlock": "複数端末とKiro Crewで同じメモリを使えるようになる",
+      "change": {
+        "before": "メモリが各クライアント・端末に分散",
+        "after": "アカウント経由で全クライアント間同期"
+      },
+      "scope": [
+        "Web",
+        "iOS",
+        "Android"
+      ],
+      "summary": "Kiroのメモリがアカウントを通じてIDE、CLI、Web、iOS、Android、Kiro Crew間で同期されるようになりました。",
+      "title": "メモリが Kiro のクライアント間で同期され、Kiro Crew でも使えるようになりました",
+      "url": "https://aws.amazon.com/jp/blogs/news/memory/",
+      "sourceLabel": "AWS ブログ（日本）",
+      "publishedAt": "2026-12-01T16:41:32.000Z",
+      "alsoReleased": [],
+      "tryPrompt": null
+    },
+    {
+      "id": "761e6fe0e71c60b9",
+      "product": "Anthropic SDK for TypeScript",
+      "what": "Claude API・Bedrock向けTypeScript SDK",
+      "version": "sdk-v1.16.0",
+      "kind": "minor",
+      "impact": "unlocks",
+      "unlock": "Bedrock上のClaude Managed Agentsを利用できるようになる",
+      "change": {
+        "before": "BedrockのClaude Managed Agentsに未対応",
+        "after": "Claude Managed AgentsをSDKから利用可能"
+      },
+      "scope": [
+        "Amazon Bedrock"
+      ],
+      "summary": "Amazon BedrockのClaude Managed Agentsと`storagenotready`エラーコードに対応しました。セッションツールランナーでは`maxConcurrentCalls`による並列実行も可能です。",
+      "title": "anthropics/anthropic-sdk-typescript sdk-v1.16.0",
+      "url": "https://github.com/anthropics/anthropic-sdk-typescript/releases/tag/sdk-v1.16.0",
+      "sourceLabel": "GitHub Releases / anthropics/anthropic-sdk-typescript",
+      "publishedAt": "2026-12-01T16:39:20.000Z",
+      "alsoReleased": [
+        {
+          "label": "bedrock-sdk-v1.2.0",
+          "url": "https://github.com/anthropics/anthropic-sdk-typescript/releases/tag/bedrock-sdk-v1.2.0"
+        }
+      ],
+      "tryPrompt": "# 試すこと\nAnthropic SDK for TypeScript sdk-v1.16.0 を入れて、「Bedrock上のClaude Managed Agentsを利用できるようになる」を確かめる\nhttps://github.com/anthropics/anthropic-sdk-typescript/releases/tag/sdk-v1.16.0\n\n# 手順\n1. git clone --depth 1 --branch sdk-v1.16.0 https://github.com/anthropics/anthropic-sdk-typescript\n2. cd anthropic-sdk-typescript && ls\n3. README の手順どおりに依存を入れ、最初の出力が出るまで進める\n\n# 確認したいこと\n- sdk-v1.16.0 が実際に入って動くか\n- 「Bedrock上のClaude Managed Agentsを利用できるようにな」を実際に確かめられるか\n- 既存の使い方のまま上げたときに壊れる箇所はあるか\n\n# 前提・注意\n- git が入っていること\n- sdk-v1.16.0 のタグを固定して clone している。main が要るなら --branch を外す"
+    },
+    {
+      "id": "7b208a3bcca9d0ee",
+      "product": "Cloudflare Workers SDK",
+      "what": "Cloudflare Workers開発・デプロイツール群",
+      "version": "@cloudflare/autoconfig@0.15.0",
+      "kind": "minor",
+      "impact": "unlocks",
+      "unlock": "HonoプロジェクトをCloudflare Workers向けに自動構成できるようになる",
+      "change": {
+        "before": "Honoプロジェクトを自動構成できない",
+        "after": "ViteとCloudflareプラグインで自動構成"
+      },
+      "scope": [
+        "Cloudflare Workers"
+      ],
+      "summary": "autoconfigがHonoプロジェクトに対応しました。必要に応じてViteを追加し、Honoの開発・ビルド設定をCloudflare Workers向けに置き換えます。",
+      "title": "cloudflare/workers-sdk @cloudflare/autoconfig@0.15.0",
+      "url": "https://github.com/cloudflare/workers-sdk/releases/tag/%40cloudflare/autoconfig%400.15.0",
+      "sourceLabel": "GitHub Releases / cloudflare/workers-sdk",
+      "publishedAt": "2026-12-01T12:04:20.000Z",
+      "alsoReleased": [
+        {
+          "label": "wrangler@4.170.0",
+          "url": "https://github.com/cloudflare/workers-sdk/releases/tag/wrangler%404.170.0"
+        },
+        {
+          "label": "create-cloudflare@2.75.3",
+          "url": "https://github.com/cloudflare/workers-sdk/releases/tag/create-cloudflare%402.75.3"
+        },
+        {
+          "label": "@cloudflare/workers-utils@0.60.0",
+          "url": "https://github.com/cloudflare/workers-sdk/releases/tag/%40cloudflare/workers-utils%400.60.0"
+        },
+        {
+          "label": "@cloudflare/vitest-plugin@1.10.2",
+          "url": "https://github.com/cloudflare/workers-sdk/releases/tag/%40cloudflare/vitest-plugin%401.10.2"
+        },
+        {
+          "label": "@cloudflare/codemods@0.11.1",
+          "url": "https://github.com/cloudflare/workers-sdk/releases/tag/%40cloudflare/codemods%400.11.1"
+        },
+        {
+          "label": "@cloudflare/deploy-helpers@0.32.1",
+          "url": "https://github.com/cloudflare/workers-sdk/releases/tag/%40cloudflare/deploy-helpers%400.32.1"
+        },
+        {
+          "label": "@cloudflare/containers-shared@0.28.2",
+          "url": "https://github.com/cloudflare/workers-sdk/releases/tag/%40cloudflare/containers-shared%400.28.2"
+        },
+        {
+          "label": "@cloudflare/test-server@0.1.2",
+          "url": "https://github.com/cloudflare/workers-sdk/releases/tag/%40cloudflare/test-server%400.1.2"
+        },
+        {
+          "label": "@cloudflare/workers-auth@0.19.2",
+          "url": "https://github.com/cloudflare/workers-sdk/releases/tag/%40cloudflare/workers-auth%400.19.2"
+        },
+        {
+          "label": "@cloudflare/cli-shared-helpers@0.4.1",
+          "url": "https://github.com/cloudflare/workers-sdk/releases/tag/%40cloudflare/cli-shared-helpers%400.4.1"
+        },
+        {
+          "label": "@cloudflare/runtime-types@0.1.37",
+          "url": "https://github.com/cloudflare/workers-sdk/releases/tag/%40cloudflare/runtime-types%400.1.37"
+        },
+        {
+          "label": "@cloudflare/pages-shared@0.13.223",
+          "url": "https://github.com/cloudflare/workers-sdk/releases/tag/%40cloudflare/pages-shared%400.13.223"
+        }
+      ],
+      "tryPrompt": "# 試すこと\nCloudflare Workers SDK @cloudflare/autoconfig@0.15.0 を入れて、「HonoプロジェクトをCloudflare Workers向けに自動構成できるようになる」を確かめる\nhttps://github.com/cloudflare/workers-sdk/releases/tag/%40cloudflare/autoconfig%400.15.0\n\n# 手順\n1. git clone --depth 1 --branch %40cloudflare https://github.com/cloudflare/workers-sdk\n2. cd workers-sdk && ls\n3. README の手順どおりに依存を入れ、最初の出力が出るまで進める\n\n# 確認したいこと\n- @cloudflare/autoconfig@0.15.0 が実際に入って動くか\n- 「HonoプロジェクトをCloudflare Workers向けに自動構成できるよ」を実際に確かめられるか\n- 既存の使い方のまま上げたときに壊れる箇所はあるか\n\n# 前提・注意\n- git が入っていること\n- %40cloudflare のタグを固定して clone している。main が要るなら --branch を外す"
+    },
+    {
+      "id": "587cceae11a45f87",
+      "product": "Vercel AI Gateway",
+      "what": "複数AIモデル向けゲートウェイ",
+      "version": null,
+      "kind": "service",
+      "impact": "unlocks",
+      "unlock": "BYOKのチームでフォールバック用キーを指定できるようになる",
+      "change": {
+        "before": "BYOKでフォールバック用キーを設定できない",
+        "after": "自分のキーをフォールバックにも利用"
+      },
+      "scope": [],
+      "summary": "AI GatewayのBYOKチームが、フォールバックにも自分のAPIキーを使えるようになりました。",
+      "title": "BYOK teams on AI Gateway can now use their own keys for fallback",
+      "url": "https://vercel.com/changelog/byok-teams-on-ai-gateway-can-now-use-their-own-keys-for-fallback",
+      "sourceLabel": "Vercel Changelog",
+      "publishedAt": "2026-12-01T08:00:00.000Z",
+      "alsoReleased": [
+        {
+          "label": "Ergo 1.0 now available on AI Gateway",
+          "url": "https://vercel.com/changelog/ergo-1-0-now-available-on-ai-gateway"
+        },
+        {
+          "label": "GLM 5.4 now available on AI Gateway",
+          "url": "https://vercel.com/changelog/glm-5-4-now-available-on-ai-gateway"
+        }
+      ],
+      "tryPrompt": null
+    },
+    {
+      "id": "17d185c0e3b247a1",
+      "product": "Vercel Security Review",
+      "what": "AIコードレビュー・セキュリティ検査機能",
+      "version": null,
+      "kind": "service",
+      "impact": "unlocks",
+      "unlock": "Security ReviewでDeep Scansを実行できるようになる",
+      "change": {
+        "before": "Security ReviewでDeep Scansを実行できない",
+        "after": "Deep Scansによる詳細検査に対応"
+      },
+      "scope": [],
+      "summary": "Vercel Security ReviewがDeep Scansに対応しました。",
+      "title": "Security Review now supports Deep Scans",
+      "url": "https://vercel.com/changelog/vercel-security-deep-scans",
+      "sourceLabel": "Vercel Changelog",
+      "publishedAt": "2026-12-01T00:00:00.000Z",
+      "alsoReleased": [],
+      "tryPrompt": null
+    },
+    {
+      "id": "53555c1c50fcee15",
+      "product": "Vercel Egress Firewall",
+      "what": "Vercelの送信トラフィック制御機能",
+      "version": null,
+      "kind": "service",
+      "impact": "unlocks",
+      "unlock": "Vercelの送信トラフィックをFirewallで制御できるようになる",
+      "change": {
+        "before": "Egress Firewallを利用できない",
+        "after": "Private Betaで送信通信を制御"
+      },
+      "scope": [],
+      "summary": "Vercel Egress FirewallがPrivate Betaで利用可能になりました。",
+      "title": "Vercel Egress Firewall is available in private beta",
+      "url": "https://vercel.com/changelog/vercel-egress-firewall-is-available-in-private-beta",
+      "sourceLabel": "Vercel Changelog",
+      "publishedAt": "2026-12-01T00:00:00.000Z",
+      "alsoReleased": [],
+      "tryPrompt": null
+    },
+    {
+      "id": "04e8b5c42acdb63f",
+      "product": "Node.js",
+      "what": "JavaScriptランタイム",
+      "version": "26.14.0",
+      "kind": "minor",
+      "impact": "unlocks",
+      "unlock": "子プロセスのタイムアウト状態を取得できるようになる",
+      "change": {
+        "before": "子プロセスのタイムアウト状態を取得できない",
+        "after": "`subprocess.timedOut`で状態を取得"
+      },
+      "scope": [],
+      "summary": "Node.js 26.14.0『Lithium』LTSがリリースされ、`subprocess.timedOut`と`fs.mkstemp()`が追加されました。",
+      "title": "nodejs/node 2026-11-30, Version 26.14.0 'Lithium' (LTS), @aduh95",
+      "url": "https://github.com/nodejs/node/releases/tag/v26.14.0",
+      "sourceLabel": "GitHub Releases / nodejs/node",
+      "publishedAt": "2026-11-30T23:07:33.000Z",
+      "alsoReleased": [
+        {
+          "label": "2026-11-30, Version 24.23.0 'Krypton' (LTS), @aduh95",
+          "url": "https://github.com/nodejs/node/releases/tag/v24.23.0"
+        },
+        {
+          "label": "Node.js 24.23.0 (LTS)",
+          "url": "https://nodejs.org/en/blog/release/v24.23.0"
+        },
+        {
+          "label": "Node.js 26.14.0 (LTS)",
+          "url": "https://nodejs.org/en/blog/release/v26.14.0"
+        }
+      ],
+      "tryPrompt": "# 試すこと\nNode.js 26.14.0 を入れて、「子プロセスのタイムアウト状態を取得できるようになる」を確かめる\nhttps://github.com/nodejs/node/releases/tag/v26.14.0\n\n# 手順\n1. git clone --depth 1 --branch v26.14.0 https://github.com/nodejs/node\n2. cd node && ls\n3. README の手順どおりに依存を入れ、最初の出力が出るまで進める\n\n# 確認したいこと\n- 26.14.0 が実際に入って動くか\n- 「子プロセスのタイムアウト状態を取得できるようになる」を実際に確かめられるか\n- 既存の使い方のまま上げたときに壊れる箇所はあるか\n\n# 前提・注意\n- git が入っていること\n- v26.14.0 のタグを固定して clone している。main が要るなら --branch を外す"
+    },
+    {
+      "id": "cab7aaa1e3e76cb5",
+      "product": "Claude Code",
+      "what": "AIコーディングエージェント",
+      "version": "v2.1.333",
+      "kind": "minor",
+      "impact": "unlocks",
+      "unlock": "ワークフロー内の実行中エージェントを個別停止できるようになる",
+      "change": {
+        "before": "実行中のエージェントを個別停止できない",
+        "after": "他の処理を続けながら1エージェントを停止"
+      },
+      "scope": [],
+      "summary": "`/code-review` がリポジトリの `REVIEW.md` に対応し、ワークフロー内の実行中エージェントを個別停止できるようになりました。429時の `spendlimitreached` エラーコードも追加されています。",
+      "title": "anthropics/claude-code v2.1.333",
+      "url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.333",
+      "sourceLabel": "GitHub Releases / anthropics/claude-code",
+      "publishedAt": "2026-11-30T22:30:49.000Z",
+      "alsoReleased": [],
+      "tryPrompt": "# 試すこと\nClaude Code v2.1.333 を入れて、「ワークフロー内の実行中エージェントを個別停止できるようになる」を確かめる\nhttps://github.com/anthropics/claude-code/releases/tag/v2.1.333\n\n# 手順\n1. git clone --depth 1 --branch v2.1.333 https://github.com/anthropics/claude-code\n2. cd claude-code && ls\n3. README の手順どおりに依存を入れ、最初の出力が出るまで進める\n\n# 確認したいこと\n- v2.1.333 が実際に入って動くか\n- 「ワークフロー内の実行中エージェントを個別停止できるようになる」を実際に確かめられるか\n- 既存の使い方のまま上げたときに壊れる箇所はあるか\n\n# 前提・注意\n- git が入っていること\n- v2.1.333 のタグを固定して clone している。main が要るなら --branch を外す"
+    },
+    {
+      "id": "8e28c802bec7f613",
+      "product": "Playwright",
+      "what": "ブラウザ自動テストライブラリ",
+      "version": "v1.65.2",
+      "kind": "patch",
+      "impact": "security",
+      "unlock": null,
+      "change": null,
+      "scope": [],
+      "summary": "依存パッケージを更新し、セキュリティアドバイザリに対応した`v1.65.2`がリリースされました。",
+      "title": "microsoft/playwright v1.65.2",
+      "url": "https://github.com/microsoft/playwright/releases/tag/v1.65.2",
+      "sourceLabel": "GitHub Releases / microsoft/playwright",
+      "publishedAt": "2026-12-01T19:43:07.000Z",
+      "alsoReleased": [],
+      "tryPrompt": "# 試すこと\nPlaywright v1.65.2 を入れて、この版の変更を確かめる\nhttps://github.com/microsoft/playwright/releases/tag/v1.65.2\n\n# 手順\n1. git clone --depth 1 --branch v1.65.2 https://github.com/microsoft/playwright\n2. cd playwright && ls\n3. README の手順どおりに依存を入れ、最初の出力が出るまで進める\n\n# 確認したいこと\n- v1.65.2 が実際に入って動くか\n- リリースノートに書かれた変更を実際に確かめられるか\n- 既存の使い方のまま上げたときに壊れる箇所はあるか\n\n# 前提・注意\n- git が入っていること\n- v1.65.2 のタグを固定して clone している。main が要るなら --branch を外す"
+    },
+    {
+      "id": "2742c20d9d44bbd2",
+      "product": "react-router",
+      "what": null,
+      "version": "7.18.3",
+      "kind": "patch",
+      "impact": "security",
+      "unlock": "7.18.3 以降に上げると塞がる",
+      "change": null,
+      "scope": [],
+      "advisory": {
+        "cveId": "CVE-2026-139998",
+        "ghsaId": "GHSA-x8j4-g9rr-8j87",
+        "severity": "high",
+        "cvss": 8.7,
+        "packageName": "react-router",
+        "patchedVersion": "7.18.3"
+      },
+      "summary": "React Router: Polynomial-time ReDoS in matchPath and matchRoutes trailing-slash handling",
+      "title": "React Router: Polynomial-time ReDoS in matchPath and matchRoutes trailing-slash handling",
+      "url": "https://github.com/advisories/GHSA-x8j4-g9rr-8j87",
+      "sourceLabel": "GitHub Security Advisory",
+      "publishedAt": "2026-12-01T18:28:24Z",
+      "alsoReleased": []
+    },
+    {
+      "id": "2b5abd7a856033a0",
+      "product": "react-router",
+      "what": null,
+      "version": "7.18.5",
+      "kind": "patch",
+      "impact": "security",
+      "unlock": "7.18.5 以降に上げると塞がる",
+      "change": null,
+      "scope": [],
+      "advisory": {
+        "cveId": "CVE-2026-139995",
+        "ghsaId": "GHSA-2rq8-3rm6-2w8f",
+        "severity": "high",
+        "cvss": 7.5,
+        "packageName": "react-router",
+        "patchedVersion": "7.18.5"
+      },
+      "summary": "React Router: Unauthenticated denial of service via unbounded route-manifest path expansion during SSR document rendering",
+      "title": "React Router: Unauthenticated denial of service via unbounded route-manifest path expansion during SSR document rendering",
+      "url": "https://github.com/advisories/GHSA-2rq8-3rm6-2w8f",
+      "sourceLabel": "GitHub Security Advisory",
+      "publishedAt": "2026-12-01T02:39:03Z",
+      "alsoReleased": []
+    },
+    {
+      "id": "f94d86223d492dbd",
+      "product": "react-router",
+      "what": null,
+      "version": "7.18.5",
+      "kind": "patch",
+      "impact": "security",
+      "unlock": "7.18.5 以降に上げると塞がる",
+      "change": null,
+      "scope": [],
+      "advisory": {
+        "cveId": "CVE-2026-139996",
+        "ghsaId": "GHSA-qhgm-jj2j-75wj",
+        "severity": "high",
+        "cvss": 7.4,
+        "packageName": "react-router",
+        "patchedVersion": "7.18.5"
+      },
+      "summary": "React Router: Prototype Pollution via Vendored turbo-stream Deserializer",
+      "title": "React Router: Prototype Pollution via Vendored turbo-stream Deserializer",
+      "url": "https://github.com/advisories/GHSA-qhgm-jj2j-75wj",
+      "sourceLabel": "GitHub Security Advisory",
+      "publishedAt": "2026-12-01T02:36:18Z",
+      "alsoReleased": []
+    },
+    {
+      "id": "95bc615b4266d6f6",
+      "product": "Vercel",
+      "what": "Webアプリのデプロイ・ホスティング基盤",
+      "version": null,
+      "kind": "service",
+      "impact": "improves",
+      "unlock": null,
+      "change": null,
+      "scope": [],
+      "summary": "ドメイン設定と概要ページが簡素化されました。",
+      "title": "Streamlined domain setup and overview page",
+      "url": "https://vercel.com/changelog/new-domain-pages-for-setup-traffic-and-dns",
+      "sourceLabel": "Vercel Changelog",
+      "publishedAt": "2026-12-01T19:24:00.000Z",
+      "alsoReleased": [],
+      "tryPrompt": null
+    },
+    {
+      "id": "be291b1e449abce2",
+      "product": "Claude Agent SDK",
+      "what": "Claudeエージェント構築用TypeScript SDK",
+      "version": "v0.3.333",
+      "kind": "minor",
+      "impact": "improves",
+      "unlock": null,
+      "change": {
+        "before": "MCPサーバー配信の既定値がargv",
+        "after": "MCPサーバー配信の既定値がinitialize"
+      },
+      "scope": [],
+      "summary": "`mcpServersDelivery` の既定値を `initialize` に変更しました。Bash、PowerShell、Agent、Monitorのheartbeatに実行内容の説明を追加し、Git操作結果も拡張しています。",
+      "title": "anthropics/claude-agent-sdk-typescript v0.3.333",
+      "url": "https://github.com/anthropics/claude-agent-sdk-typescript/releases/tag/v0.3.333",
+      "sourceLabel": "GitHub Releases / anthropics/claude-agent-sdk-typescript",
+      "publishedAt": "2026-11-30T22:30:09.000Z",
+      "alsoReleased": [],
+      "tryPrompt": "# 試すこと\nClaude Agent SDK v0.3.333 を入れて、この版の変更を確かめる\nhttps://github.com/anthropics/claude-agent-sdk-typescript/releases/tag/v0.3.333\n\n# 手順\n1. git clone --depth 1 --branch v0.3.333 https://github.com/anthropics/claude-agent-sdk-typescript\n2. cd claude-agent-sdk-typescript && ls\n3. README の手順どおりに依存を入れ、最初の出力が出るまで進める\n\n# 確認したいこと\n- v0.3.333 が実際に入って動くか\n- リリースノートに書かれた変更を実際に確かめられるか\n- 既存の使い方のまま上げたときに壊れる箇所はあるか\n\n# 前提・注意\n- git が入っていること\n- v0.3.333 のタグを固定して clone している。main が要るなら --branch を外す"
+    }
+  ],
+  "others": [
+    {
+      "source": "rss",
+      "sourceLabel": "The Hacker News",
+      "title": "Hackers Target Critical WP Rocket Flaw Allowing Unauthenticated Remote Code Execution",
+      "url": "https://thehackernews.com/2026/12/hackers-target-critical-wp-rocket-flaw.html",
+      "publishedAt": "2026-12-01T06:20:22.000Z",
+      "author": "info@thehackernews.com (The Hacker News)",
+      "authorDetail": {
+        "name": "info@thehackernews.com (The Hacker News)"
+      },
+      "tags": [],
+      "snippet": "Threat actors are actively exploiting a newly patched critical security flaw in the WP Rocket caching plugin for WordPress. The vulnerability, tracked as CVE-2026-125812, is rated 9.8 on the CVSS scoring system. It affects all versions of the plugin prior to version 3.24.2, which was released on November 19, 2026. According to WP Rocket's website, the premium caching plugin is used by more",
+      "metrics": {},
+      "sourceWeight": 3,
+      "feedCategory": "security",
+      "id": "54e7e0e57ead8afe",
+      "lang": "en",
+      "foundIn": [
+        "rss"
+      ],
+      "preScore": 0.3883333333333333,
+      "popularityPercentile": 0.5,
+      "matchedTopics": [],
+      "buzz": false,
+      "score": 90,
+      "titleJa": "WP Rocketの重大欠陥を悪用する認証不要の遠隔コード実行",
+      "oneLiner": "攻撃者がWP Rocketの未修正欠陥を悪用し認証なしでコードを実行している。",
+      "takeaways": [
+        "WordPress用のキャッシュ機能に重大な欠陥が見つかった。",
+        "ログインしていない攻撃者でもサイト上で命令を実行できた。",
+        "3.24.2未満の全版が影響を受け11月19日に修正版が出た。"
+      ],
+      "keywords": [
+        "WP Rocket",
+        "CVE-2026-125812",
+        "WordPress",
+        "CVSS 9.8",
+        "遠隔コード実行"
+      ],
+      "category": "調査・考察",
+      "lane": "security",
+      "incident": "WP Rocket CVE-2026-125812悪用",
+      "readingMinutes": 4,
+      "payoff": "apply",
+      "durability": "durable",
+      "tryPrompt": null
+    },
+    {
+      "source": "rss",
+      "sourceLabel": "The Hacker News",
+      "title": "Hackers Flood Hugging Face and GitHub With 5,000+ Fake Game Cheat Malware Lures",
+      "url": "https://thehackernews.com/2026/12/hackers-flood-hugging-face-and-github.html",
+      "publishedAt": "2026-12-01T12:36:27.000Z",
+      "author": "info@thehackernews.com (The Hacker News)",
+      "authorDetail": {
+        "name": "info@thehackernews.com (The Hacker News)"
+      },
+      "tags": [],
+      "snippet": "Attackers have flooded Hugging Face and GitHub with thousands of fake game-cheat pages that steer users toward malware, and the one payload recovered so far is a Windows program built to steal browser passwords, cookies, and gaming sessions. Software supply chain security company JFrog said today it identified 3,501 Hugging Face Spaces, the AI platform's hosted app pages, linked to 1,559",
+      "metrics": {},
+      "sourceWeight": 3,
+      "feedCategory": "security",
+      "id": "2b7edaf6353a5311",
+      "lang": "en",
+      "foundIn": [
+        "rss"
+      ],
+      "preScore": 0.7000000000000001,
+      "popularityPercentile": 0.5,
+      "matchedTopics": [
+        "セキュアな開発"
+      ],
+      "buzz": false,
+      "score": 84,
+      "titleJa": "Hugging FaceとGitHubに広がる偽ゲームチート型マルウェア",
+      "oneLiner": "攻撃者が偽ゲームチートを5,000件以上公開し利用者を情報窃取マルウェアへ誘導した。",
+      "takeaways": [
+        "偽のゲーム用ページがHugging FaceとGitHubに大量公開された。",
+        "確認された攻撃用ソフトはブラウザーの情報を盗んだ。",
+        "JFrogはHugging Face上で3,501件の関連ページを見つけた。"
+      ],
+      "keywords": [
+        "Hugging Face",
+        "GitHub",
+        "JFrog",
+        "ゲームチート",
+        "情報窃取マルウェア",
+        "サプライチェーン攻撃"
+      ],
+      "category": "調査・考察",
+      "lane": "security",
+      "incident": "Hugging Face・GitHub偽チートマルウェア",
+      "readingMinutes": 5,
+      "payoff": "aware",
+      "durability": "durable",
+      "tryPrompt": null
+    },
+    {
+      "source": "rss",
+      "sourceLabel": "The Hacker News",
+      "title": "WhatsApp to Force iPhone Users to Update iOS as Website-Based Malware Attacks Spread",
+      "url": "https://thehackernews.com/2026/12/whatsapp-to-force-iphone-users-to.html",
+      "publishedAt": "2026-12-01T16:50:26.000Z",
+      "author": "info@thehackernews.com (The Hacker News)",
+      "authorDetail": {
+        "name": "info@thehackernews.com (The Hacker News)"
+      },
+      "tags": [],
+      "snippet": "Meta-owned WhatsApp on Monday urged Apple iOS users to update their devices to the latest version following the discovery of malware being used to infect vulnerable iPhones running older versions of the mobile operating system. \"A vulnerability in older versions of iOS allows malware to compromise your iPhone simply by visiting a malicious website, putting all your apps, including WhatsApp, at",
+      "metrics": {},
+      "sourceWeight": 3,
+      "feedCategory": "security",
+      "id": "aaa0802f8a9e5f37",
+      "lang": "en",
+      "foundIn": [
+        "rss"
+      ],
+      "preScore": 0.615,
+      "popularityPercentile": 0.5,
+      "matchedTopics": [
+        "セキュアな開発"
+      ],
+      "buzz": false,
+      "score": 84,
+      "titleJa": "WhatsAppが旧iOS利用者に更新を要求するWeb経由攻撃",
+      "oneLiner": "WhatsAppが悪意あるサイトを見るだけで感染する旧iOSへの対策として更新を呼びかけた。",
+      "takeaways": [
+        "古いiOSでは悪意あるサイトを見るだけで感染する恐れがあった。",
+        "感染後はWhatsAppを含む端末内のアプリが影響を受けた。",
+        "MetaはiPhone利用者に最新のiOSへ更新するよう求めた。"
+      ],
+      "keywords": [
+        "WhatsApp",
+        "iOS",
+        "Meta",
+        "Web経由マルウェア",
+        "ゼロクリック攻撃"
+      ],
+      "category": "調査・考察",
+      "lane": "security",
+      "incident": "旧iOS Web経由マルウェア攻撃",
+      "readingMinutes": 4,
+      "payoff": "aware",
+      "durability": "durable",
+      "tryPrompt": null
+    },
+    {
+      "source": "rss",
+      "sourceLabel": "The Hacker News",
+      "title": "Hackers Exploit Rejetto HFS to Target Check Point Servers as CISA Flags Two Flaws",
+      "url": "https://thehackernews.com/2026/12/hackers-exploit-rejetto-hfs-to-target.html",
+      "publishedAt": "2026-12-01T05:10:24.000Z",
+      "author": "info@thehackernews.com (The Hacker News)",
+      "authorDetail": {
+        "name": "info@thehackernews.com (The Hacker News)"
+      },
+      "tags": [],
+      "snippet": "The U.S. Cybersecurity and Infrastructure Security Agency (CISA) on Monday added two security flaws impacting Rejetto HTTP File Server (HFS) and TYPO3 to its Known Exploited Vulnerabilities (KEV) catalog, citing evidence of active exploitation. The vulnerabilities are listed below - CVE-2026-61500 (CVSS v4 score: 9.3) - A use of cryptographically weak pseudo-random number generator",
+      "metrics": {},
+      "sourceWeight": 3,
+      "feedCategory": "security",
+      "id": "ebad7da9f0bb44c2",
+      "lang": "en",
+      "foundIn": [
+        "rss"
+      ],
+      "preScore": 0.8133333333333334,
+      "popularityPercentile": 0.5,
+      "matchedTopics": [
+        "クラウド / 本番環境構築"
+      ],
+      "buzz": false,
+      "score": 82,
+      "titleJa": "Rejetto HFSを狙う攻撃とCISAの脆弱性登録",
+      "oneLiner": "攻撃者がRejetto HFSを狙いCISAはHFSとTYPO3の悪用中の欠陥を登録した。",
+      "takeaways": [
+        "ファイル共有ソフトとWeb管理画面の欠陥が攻撃に使われた。",
+        "CISAは実際の悪用を確認して危険な欠陥一覧へ追加した。",
+        "Rejetto HFSではCheck Pointの機器を狙う攻撃が確認された。"
+      ],
+      "keywords": [
+        "Rejetto HFS",
+        "TYPO3 CMS",
+        "CISA KEV",
+        "CVE-2026-61500",
+        "Check Point"
+      ],
+      "category": "調査・考察",
+      "lane": "security",
+      "incident": "Rejetto HFS・TYPO3脆弱性悪用",
+      "readingMinutes": 5,
+      "payoff": "apply",
+      "durability": "durable",
+      "tryPrompt": null
+    },
+    {
+      "source": "rss",
+      "sourceLabel": "The Hacker News",
+      "title": "Google and Anthropic AI Found an 18-Year-Old UEFI Flaw That Can Bypass Secure Boot",
+      "url": "https://thehackernews.com/2026/12/google-and-anthropic-ai-found-18-year.html",
+      "publishedAt": "2026-12-01T16:31:45.000Z",
+      "author": "info@thehackernews.com (The Hacker News)",
+      "authorDetail": {
+        "name": "info@thehackernews.com (The Hacker News)"
+      },
+      "tags": [],
+      "snippet": "AI models at Google and Anthropic independently found a critical flaw in EDK II's network-boot code months before its October disclosure, the two companies said in accounts published last week and on Monday. The 18-year-old bug, tracked as CVE-2026-97631, allows an attacker who can reach a machine over the network while it boots to run code on it before the operating system loads. In lab",
+      "metrics": {},
+      "sourceWeight": 3,
+      "feedCategory": "security",
+      "id": "d8d41504a727a9e5",
+      "lang": "en",
+      "foundIn": [
+        "rss"
+      ],
+      "preScore": 0.3883333333333333,
+      "popularityPercentile": 0.5,
+      "matchedTopics": [],
+      "buzz": false,
+      "score": 82,
+      "titleJa": "GoogleとAnthropicが発見したSecure Boot回避の古いUEFI欠陥",
+      "oneLiner": "GoogleとAnthropicのAIがOS起動前にコードを動かせる18年前のUEFI欠陥を発見した。",
+      "takeaways": [
+        "AIが起動前の安全機能を破れる古い欠陥を見つけた。",
+        "ネットワークから届く攻撃者がOSより先に命令を実行できた。",
+        "EDK IIの欠陥は18年間見つからず残っていた。"
+      ],
+      "keywords": [
+        "Google",
+        "Anthropic",
+        "EDK II",
+        "UEFI",
+        "Secure Boot",
+        "CVE-2026-97631"
+      ],
+      "category": "調査・考察",
+      "lane": "security",
+      "incident": "EDK II UEFI Secure Boot回避",
+      "readingMinutes": 6,
+      "payoff": "aware",
+      "durability": "foundational",
+      "tryPrompt": null
+    },
+    {
+      "source": "rss",
+      "sourceLabel": "The Hacker News",
+      "title": "New Protopterus Windows Spyware Found Targeting Families of Azerbaijani Political Prisoners",
+      "url": "https://thehackernews.com/2026/12/new-protopterus-windows-spyware-found.html",
+      "publishedAt": "2026-12-01T09:37:01.000Z",
+      "author": "info@thehackernews.com (The Hacker News)",
+      "authorDetail": {
+        "name": "info@thehackernews.com (The Hacker News)"
+      },
+      "tags": [],
+      "snippet": "Members of Azerbaijani civil society have been the target of a campaign designed to deliver a previously undocumented Windows malware family called Protopterus. According to a joint investigation by Access Now's Digital Security Helpline, the University of Toronto's Citizen Lab, and Qurium's DIE Project, the malware has been distributed via spear-phishing attacks to family members and",
+      "metrics": {},
+      "sourceWeight": 3,
+      "feedCategory": "security",
+      "id": "24aa482b1223ce5b",
+      "lang": "en",
+      "foundIn": [
+        "rss"
+      ],
+      "preScore": 0.3883333333333333,
+      "popularityPercentile": 0.5,
+      "matchedTopics": [],
+      "buzz": false,
+      "score": 82,
+      "titleJa": "アゼルバイジャン政治犯家族を狙うProtopterusスパイウェア",
+      "oneLiner": "攻撃者が標的の家族へ標的型メールを送り未知のWindowsスパイウェアを感染させた。",
+      "takeaways": [
+        "アゼルバイジャンの政治犯の家族が攻撃対象になった。",
+        "攻撃者は狙いを定めたメールで感染用ソフトを送りつけた。",
+        "Protopterusは新たに確認されたWindows向けスパイウェアだった。"
+      ],
+      "keywords": [
+        "Protopterus",
+        "Windows",
+        "Access Now",
+        "Citizen Lab",
+        "Qurium",
+        "スピアフィッシング"
+      ],
+      "category": "調査・考察",
+      "lane": "security",
+      "incident": "Protopterus スパイウェア攻撃",
+      "readingMinutes": 6,
+      "payoff": "aware",
+      "durability": "durable",
+      "tryPrompt": null
+    },
+    {
+      "source": "qiita",
+      "sourceLabel": "Qiita",
+      "title": " re:Invent 2026 の EBS 新機能：gp3a に移すと本当に安くなるのか?! 損益分岐点と TRIM・Multi-AZ ボリュームの使いどころ",
+      "url": "https://qiita.com/yama3133/items/4cdf41617e5b5aeae723",
+      "publishedAt": "2026-12-01T13:33:28.000Z",
+      "author": "Yuuki Yamashita",
+      "authorDetail": {
+        "name": "Yuuki Yamashita",
+        "handle": "@yama3133",
+        "url": "https://qiita.com/yama3133",
+        "avatarUrl": "https://s3-ap-northeast-1.amazonaws.com/qiita-image-store/0/4223081/133766ff1852bcb8e4ae07f568918fcb378cfa88/large.png?1785807274",
+        "location": "東京都",
+        "followers": 214,
+        "posts": 220,
+        "links": [
+          {
+            "label": "X",
+            "url": "https://x.com/111330118y_y"
+          }
+        ]
+      },
+      "tags": [
+        "AWS",
+        "ebs",
+        "EC2",
+        "reinvent2026"
+      ],
+      "snippet": ":::note warn 料金と仕様は、2026年12月1日時点の情報です。発表直後のため、今後変わる可能性があります。利用する前に、最新の EBS の料金ページ を確認してください。仕様は、EBS ユーザーガイド で確認できます。 ::: 使った分だけ課金されるボリュームが出た 米国時間の2026年11月30日、re:Invent 2026 に合わせて Amazon EBS 関連のアップデートが5件発表されました。 | # | 発表 | 一言でいうと | |---|------|------------| | 1 | EBS Adaptive Volumes(gp3a / io2a) | 確保したサイズではなく使った分に課金される | | 2 | 全ボリュームタイプで TRIM をサポート | 削除したブロックを EBS に伝えられる | | 3 | EBS Multi-AZ ボリューム…",
+      "body": ":::note warn\n料金と仕様は、2026年12月1日時点の情報です。発表直後のため、今後変わる可能性があります。利用する前に、最新の EBS の料金ページ を確認してください。仕様は、EBS ユーザーガイド で確認できます。\n:::\n\n使った分だけ課金されるボリュームが出た\n\n米国時間の2026年11月30日、re:Invent 2026 に合わせて Amazon EBS 関連のアップデートが5件発表されました。 \n\n| # | 発表 | 一言でいうと |\n|---|------|------------|\n| 1 | EBS Adaptive Volumes(gp3a / io2a) | 確保したサイズではなく使った分に課金される |\n| 2 | 全ボリュームタイプで TRIM をサポート | 削除したブロックを EBS に伝えられる |\n| 3 | EBS Multi-AZ ボリューム(gp3 / io2) | 2つの AZ に同期でレプリケーションする |\n| 4 | AWS Elastic Disaster Recovery(DRS)が Multi-AZ ボリュームに対応 | AZ 障害対策とリージョン間の DR を組み合わせられる |\n| 5 | AWS Transform が Adaptive Volumes に対応 | 移行時に gp3a / io2a へ直接載せられる |\n\n使った分だけと聞くと、gp3 をすべて gp3a に移せば安くなりそうです。\nところが gp3a には、gp3 にある無料のベースライン性能がありません。\n条件によっては、gp3 より高くなります。 \n\nこの記事では「手元のボリュームを gp3a・io2a に移すと安くなるのか。\nTRIM と Multi-AZ ボリュームはどこで使うのか」を整理します。 \n\n情報源は、公式発表と AWS ドキュメント、国内外の技術ブログです。\n料金は、東京リージョンの単価で計算します。 \n\ngp3a は空き容量が250GiBを超えると安くなる\n\n課金の対象が確保から使用に変わった\n\n従来の EBS は、プロビジョニングしたサイズに課金されます。\n確保したまま使っていない領域にも、料金がかかります。 \n\nAdaptive Volumes は、書き込まれていて TRIM されていないブロックの量(使用量)に課金されます。\n性能と耐久性は、gp3・io2 と同じです。 \n\n| タイプ | ベース | 公式の説明 |\n|--------|--------|-----------|\n| gp3a | gp3 | 250GB を超えるボリュームで gp3 比最大50%のコスト削減 |\n| io2a | io2 | io2 比最大25%のコスト削減 |\n\nベースライン性能は無料ではない\n\ngp3 と比べたとき、大きく違うのは性能にかかる料金です。 \n・ストレージ単価は2段階で、使用量のうち500GiBを超える部分が安くなる\n・gp3a には gp3 の無料ベースライン(3,000 IOPS / 125MiB/s)がなく、IOPS とスループットはすべて課金対象\n・gp3a の IOPS は最小1,000まで下げられる\n・io2a の IOPS 単価は io2 と同じ\n\n東京リージョン(ap-northeast-1)の単価は、次のとおりです。 \n\n| タイプ | 項目 | 単価 |\n|--------|------|------|\n| gp3a | ストレージ | 〜500GiB:$0.096/GB-月、500GiB 超の部分:$0.072/GB-月 |\n| gp3a | IOPS | $0.006/IOPS-月(無料枠なし) |\n| gp3a | スループット | $0.048/MB/s-月(無料枠なし) |\n| io2a | ストレージ | 〜500GiB:$0.142/GB-月、500GiB 超の部分:$0.108/GB-月 |\n| io2a | IOPS | io2 と同じ |\n\n公式発表では、500GB を超える部分は「最大28%」安くなるとされています。\n上の東京の単価では、gp3a・io2a とも約25%です。 \n\n28%は他のリージョンの値かもしれませんが、確認できていません。 \n\ngp3 と gp3a の損益分岐点\n\ngp3 と同じ 3,000 IOPS / 125MiB/s を gp3a で維持すると、使用量に関係なく固定費がかかります。 \n・IOPS:3,000 × $0.006 = $18\n・スループット:125 × $0.048 = $6\n・合計:月 $24\n\nプロビジョニングサイズを P、使用量を U(単位 GiB)とすると、月額は次の式になります。 \n\n [code] \n\nここから、gp3a の方が安くなる条件は次のとおりです。 \n\n| 条件 | gp3a が安くなるライン |\n|------|--------------------|\n| 使用量 ≦ 500GiB | 空き容量(P − U)が250GiB超 |\n| 使用量 > 500GiB | P > 0.75 × U + 375 |\n| 使用率100%(P = U) | 1,500GiB超 |\n\n1,000 IOPS / 125MiB/s で足りるワークロードなら、固定費は月 $12 に下がり、分岐点も下がります。 \n\n| 条件(1,000 IOPS の場合) | gp3a が安くなるライン |\n|------|--------------------|\n| 使用量 ≦ 500GiB | 空き容量が125GiB超 |\n| 使用率100% | 1,000GiB超 |\n\n公式発表も、250GB 未満のボリューム(ブートボリュームなど)には gp3 を推奨しています。\n未使用領域が250GB を超える汎用ボリュームには gp3a を推奨しており、上の計算と一致します。 \n\n3つのケースで、月額を比べます(東京、3,000 IOPS / 125MiB/s)。 \n\n| ケース | gp3 | gp3a |\n|--------|-----|------|\n| 1,000GiB 確保・200GiB 使用 | $96.0 | $19.2 + $24 = $43.2 |\n| 100GiB 確保・30GiB 使用(ブート想定) | $9.6 | $2.88 + $24 = $26.9 |\n| 2,000GiB 確保・1,800GiB 使用 | $192.0 | $48 + $93.6 + $24 = $165.6 |\n\nブートボリュームのような小さいボリュームでは、固定費がそのまま上乗せになります。 \n\nio2a については、同じ構成なら io2 以下の料金になると、AWS ドキュメントに記載されています。 \n\n移す前に確認すること\n\n課金の面では、次の点に気をつけます。 \n・TRIM が動いていないと、削除済みのデータにも課金が続く(次の章で説明)\n・OS 上の使用量(df)と課金対象の使用量は一致するとは限らないので、Amazon CloudWatch の VolumeConsumedBytes で確認する\n・プロビジョニングサイズは、EBS のクォータに計上される\n\n使える場所と、組み合わせにも制約があります。 \n・Multi-AZ ボリュームとしては構成できない\n・中東(UAE・バーレーン)、European Sovereign Cloud、中国、Outposts、Local Zones、Wavelength では使えない\n・発表直後の時点で、東京リージョンではコンソールに選択肢が出ず、CLI でのみ作成できたという報告がある\n\ngp3 から gp3a への変更は、Elastic Volumes でダウンタイムなしに行えます。\nただし TRIM を有効にするには、デタッチとアタッチが必要です。 \n\n [code] \n\nどのボリュームを gp3a に移すと安くなるかは、AWS Compute Optimizer で特定できるとされています。 \n\nTRIM が動かないと削除済みデータにも課金が続く\n\n追加料金なしで全ボリュームタイプに対応した\n\nTRIM は、ファイルシステムが「このブロックはもう使っていない」とストレージに伝える仕組みです。\n今回、すべての EBS ボリュームタイプで使えるようになりました。\n追加料金はかかりません。 \n\nTRIM で何が安くなるかは、ボリュームタイプによって変わります。 \n\n| ボリュームタイプ | デフォルト | 安くなるもの |\n|----------------|-----------|------|\n| gp2 / gp3 / io1 / io2 / st1 / sc1 | 無効 | 有効にした後に取得するスナップショットの料金 |\n| gp3a / io2a | 有効 | ボリューム料金そのもの |\n\n有効になるのはアタッチのとき\n\nTRIM の設定は、ボリューム側とアタッチメント側の2つに分かれています。 \n\n| 項目 | 単位 | 説明 |\n|------|------|------|\n| TrimOnAttach | ボリューム | 変更できる。次回のアタッチ時に TRIM を使うかどうか |\n| TrimState | アタッチメント | 読み取り専用。現在のアタッチで TRIM を使っているか |\n\nTRIM を使えるかどうかは、アタッチの時点で決まります。\n既存のボリュームでは、TrimOnAttach を変更してから、デタッチとアタッチをし直します。 \n\nまだはっきりしない点もあります。 \n・インスタンスの停止・起動で設定が反映されるかは、ドキュメントに記載がなく確認できていない\n・インスタンスの起動時や AMI の作成時に、EC2 API で TRIM を設定する機能は「今後対応予定」とされている\n\n使えない環境もあります。 \n・Nitro ベースのインスタンスのみ対応\n・Multi-AZ ボリューム、Local Zones、Wavelength、Outposts、trn2 / trn2u / p6e-gb300 では使えない\n・TRIM は512KiB 単位で処理され、TRIM 自体も IOPS を消費する\n\nOS 側でも TRIM を発行する\n\nEBS 側で有効にしても、OS が TRIM を発行しなければ料金は下がりません。 \n\n| OS | デフォルト |\n|----|----------|\n| Amazon Linux 2023 | fstrim.timer が有効 |\n| Windows Server 2016 以降 | 有効(DisableDeleteNotify が0) |\n| その他の Linux | ディストリビューションによる |\n\nLinux では、定期的に TRIM を発行するタイマーの状態を確認します。 \n\n [code] \n\nWindows では、次のコマンドの結果が0なら TRIM が有効です。 \n\n [code] \n\nAWS は、fstrim による定期的な TRIM を推奨しています。\ndiscard マウントオプションによる継続的な TRIM は、通常の I/O と競合するため推奨されていません。 \n\n結果は、次の3つで確かめられます。 \n・スナップショット料金の推移\n・CloudWatch の VolumeConsumedBytes\n・詳細パフォーマンス統計の trimops\n\n既存のスナップショットは変わりません。\ngp3 などで削減の結果が出そろうのは、保持期間が一巡してからです。 \n\nMulti-AZ ボリュームはRPO 0だがフェイルオーバーは手動\n\n2つのAZに同期で書き込む\n\nMulti-AZ ボリュームは、アクティブとスタンバイの2つのレプリカに同期で書き込みます。\n両方に書けた時点で完了を返すため、RPO は0です。 \n・対象は gp3 と io2 で、ブートボリュームとデータボリュームのどちらにも使える\n・耐久性は io2 が 99.99999999%(10ナイン)、gp3 が 99.9999%(6ナイン)\n・Multi-AZ にできるのは作成時だけで、既存のボリュームはスナップショットから作り直す\n\n読み取りの性能は、シングル AZ と同程度です。\n書き込みは AZ 間の往復の分だけ遅くなり、io2 で最低900μs程度という例が示されています。 \n\n書き込みのレイテンシに敏感なワークロードは、事前の検証が必要です。 \n\n切り替えた後の作業は利用者が持つ\n\nフェイルオーバーは自動ではありません。\nFailoverVolumes API を呼ぶと、ストレージの切り替えは99%のケースで10秒未満を目標としています。 \n\nボリューム以外の切り替えは、利用者側の責任です。 \n・新しい AZ での EC2 キャパシティの確保とインスタンスの起動\n・アプリケーションの起動\n・DNS などの接続先の切り替え\n\nスタンバイ側の障害にも注意が要ります。\n障害が起きると、I/O が最大60秒ほど止まることがあります。 \n\nスタンバイの再構築には、最初の1TiB で最大6時間程度かかります。\nその間は、フェイルオーバーできません。 \n\n併用できない機能が多い\n\n組み合わせの制約は次のとおりです。 \n・Multi-Attach、Fast Snapshot Restore、AWS Fault Injection Service(FIS)、Auto Scaling グループ、スポットインスタンス、p6e-gb300 とは併用できない\n・Adaptive Volumes・TRIM とも併用できない\n・アタッチ中は、インスタンスタイプを変更できない\n\nスナップショットと AMI には、Multi-AZ の設定が引き継がれません。\nスナップショットは、アクティブ側からのみ取得できます。 \n\n使えないリージョンは、北カリフォルニア・バーレーン・UAE・GovCloud・中国です。 \n\n料金はシングルAZのちょうど2倍\n\nus-east-1 の gp3 では、ストレージ・IOPS・スループットの単価が、すべてシングル AZ のちょうど2倍です。 \n\n| 構成 | シングル AZ | Multi-AZ |\n|------|-----------|---------|\n| gp3 1,000GB / 6,000 IOPS / 250MB/s | $100/月 | $200/月 |\n\nio2 の Multi-AZ の料金は、まだ確認できていません。AWS CloudFormation や Terraform での対応状況も、確認できていません。 \n\n参照した記事には、次の CLI 例が載っていました。 \n\n使う前に、末尾の参考資料にある AWS CLI リファレンスで、パラメーターを確認してください。 \n\n [code] \n\nAWS DRS と組み合わせてAZとリージョンを分けて守る\n\nDRS が、Multi-AZ ボリュームに対応しました。 \n\nAZ 間の保護は Multi-AZ ボリュームが、リージョン間の保護は DRS が受け持つ構成を取れます。 \n\n \n\nMulti-AZ でフェイルオーバーした後も、DRS はレプリケーションを続けます。\nスタンバイ側のインスタンスから、同じソースサーバーとして複製します。 \n・エージェントの再インストールや再登録は不要\n・リカバリーポイントと設定も維持される\n・DRS と Multi-AZ ボリュームの両方が提供されている商用リージョンで使える\n\nこの組み合わせで使う場合の料金は、公式発表には書かれていません。 \n\nAWS Transform で移行と同時に gp3a / io2a へ載せる\n\nAWS Transform による移行で、gp3a・io2a を移行先に選べるようになりました。 \n・オンプレミスのシンプロビジョニング環境から移行する場合に、移行前に削減の見込み額を確認できる\n・ボリュームごとの推奨を確認して承認すると、移行時に直接 gp3a・io2a に載る\n・対象は商用リージョンと GovCloud\n\nこの発表は、公式の What's New の URL を確認できていません。 \n\n内容は、末尾の参考資料に挙げた mwpro.co.uk の転載記事をもとにしています。 \n\n移行した後は、OS 側の TRIM 設定(fstrim.timer など)を確認しておきます。\n設定がないと、削除済みデータへの課金が残り続けます。 \n\n移すボリュームと移さないボリューム\n\n冒頭の問いは「手元のボリュームを gp3a・io2a に移すと安くなるのか。\nTRIM と Multi-AZ ボリュームはどこで使うのか」でした。\n答えを、ボリュームの種類ごとに並べます。 \n\n| ボリューム | 判断 |\n|-----------|------|\n| 空き容量が250GiBを超える gp3 | gp3a に移す候補 |\n| ブートボリュームなど小さい gp3、使用率が高く損益分岐点より小さい gp3 | gp3 のまま |\n| io2 | io2a への移行を検討する |\n| クラスタ化しにくい単一サーバーの DB | Multi-AZ ボリュームを検討する |\n\ngp3a は使用量を測ってから決める\n\ngp3a で安くなるのは、空き容量が大きいボリュームです。\n次のようなボリュームが当てはまります。 \n・将来の増加を見越して大きく確保したまま、あまり使っていないボリューム\n・ログ・一時ファイル・ETL の中間データのように、データの増減が激しいボリューム\n\n移す前に VolumeConsumedBytes で使用量を測り、損益分岐点と照らし合わせるのが確実です。 \n\n移した後は、EBS 側の TRIM 設定とアタッチのし直し、OS 側の fstrim の3つがそろって料金が下がります。 \n\nio2 は io2a への移行を検討する価値が高い\n\nio2 は、同じ構成なら io2a の料金が io2 以下になるとされています。TRIM を反映するためのデタッチとアタッチを計画できるなら、移行を検討する価値は高いと考えます。 \n\nMulti-AZ はクラスタ化しにくい単一サーバー向け\n\nMulti-AZ ボリュームが向いているのは、アプリケーション側でクラスタ化しにくい単一サーバーの DB です。ライセンスの都合で、冗長構成を組みにくい製品にも合います。 \n\n一方で、次の制約は大きいと考えます。 \n・フェイルオーバーが手動\n・FIS で障害注入のテストができない\n・料金がシングル AZ の2倍\n・Auto Scaling グループやスポットインスタンスと併用できない\n\nMulti-AZ ボリュームは、バックアップの代わりにもなりません。\n誤削除やランサムウェアによる暗号化も両方の AZ に反映されるため、スナップショットや AWS Backup は引き続き必要です。 \n\n参考資料\n\nAWS What's New です。 \n・Amazon EBS announces Adaptive Volumes\n・Amazon EBS が全ボリュームタイプで TRIM をサポート\n・Amazon EBS Multi-AZ volumes\n・AWS DRS supports EBS Multi-AZ volumes\n\nAWS ドキュメントです。 \n・Amazon EBS volume types\n・TRIM\n・Multi-AZ volumes\n・Amazon EBS pricing\n・AWS CLI Command Reference(ec2)\n\n国内の技術ブログです。 \n・サーバーワークス:EBS Adaptive Volumes\n・サーバーワークス:EBS TRIM\n・クラスメソッド:Amazon EBS Multi-AZ volumes\n\n海外の記事です。 \n・DEV Community:EBS Multi-AZ Volumes\n・mwpro.co.uk:AWS Transform now supports EBS Adaptive Volumes",
+      "metrics": {
+        "likes": 1,
+        "stocks": 0,
+        "comments": 0
+      },
+      "sourceWeight": 3,
+      "lang": "ja",
+      "id": "c41afb82bc62edfc",
+      "foundIn": [
+        "qiita"
+      ],
+      "preScore": 0.41111111111111115,
+      "popularityPercentile": 0.5808080808080808,
+      "matchedTopics": [
+        "クラウド / 本番環境構築"
+      ],
+      "buzz": false,
+      "score": 78,
+      "titleJa": null,
+      "oneLiner": "AWSは使用量課金のEBS Adaptive Volumesなど5機能を発表し、gp3aの損益分岐点を検証している。",
+      "takeaways": [
+        "EBSに使った容量だけ課金する選択肢が加わった。",
+        "gp3aは無料の基本性能がなく常に安いとは限らない。",
+        "TRIMと2つのAZへの同期複製も利用可能になった。"
+      ],
+      "keywords": [
+        "Amazon EBS",
+        "gp3a",
+        "io2a",
+        "Multi-AZ",
+        "TRIM",
+        "AWS re:Invent 2026"
+      ],
+      "category": "パフォーマンス",
+      "lane": "know",
+      "readingMinutes": 8,
+      "payoff": "decide",
+      "durability": "ephemeral",
+      "tryPrompt": null
+    },
+    {
+      "source": "zenn",
+      "sourceLabel": "Zenn",
+      "title": "Microsoft 365障害から学ぶメールの仕組み ― 送信・配送・保存・閲覧のうち「閲覧」で何が起きたか",
+      "url": "https://zenn.dev/banana/articles/11470fb5db4a07",
+      "publishedAt": "2026-12-01T15:59:02.679Z",
+      "author": "banana",
+      "authorDetail": {
+        "name": "banana",
+        "handle": "@banana",
+        "url": "https://zenn.dev/banana",
+        "avatarUrl": "https://lh3.googleusercontent.com/a/AATXAJwZlHbRACNOU6z-Ku_mE7NR9dHuNdQaBySmFyZe=s96-c",
+        "links": []
+      },
+      "tags": [
+        "tech"
+      ],
+      "snippet": "",
+      "metrics": {
+        "likes": 2,
+        "stocks": 0,
+        "comments": 0
+      },
+      "sourceWeight": 3,
+      "lang": "ja",
+      "id": "0f47fa94569dd466",
+      "foundIn": [
+        "zenn"
+      ],
+      "preScore": 0.44260000000000005,
+      "popularityPercentile": 0.08,
+      "matchedTopics": [
+        "クラウド / 本番環境構築"
+      ],
+      "buzz": false,
+      "score": 72,
+      "titleJa": null,
+      "oneLiner": "Microsoft 365障害を題材にメールの閲覧段階で起きる問題を整理している。",
+      "takeaways": [
+        "Microsoft 365の障害をメールの流れから説明する。",
+        "焦点はメールの送信や保存ではなく閲覧にある。",
+        "本文がないため障害原因や影響範囲は確認できない。"
+      ],
+      "keywords": [
+        "Microsoft 365",
+        "メール",
+        "障害",
+        "閲覧"
+      ],
+      "category": "調査・考察",
+      "lane": "know",
+      "readingMinutes": 3,
+      "payoff": "aware",
+      "durability": "durable",
+      "tryPrompt": null
+    },
+    {
+      "source": "rss",
+      "sourceLabel": "BleepingComputer",
+      "title": "Japan's largest power company JERA hacked, operations unaffected",
+      "url": "https://www.bleepingcomputer.com/news/security/japans-largest-power-company-jera-confirms-breach-operations-unaffected/",
+      "publishedAt": "2026-12-01T14:18:36.000Z",
+      "author": "Sergiu Gatlan",
+      "authorDetail": {
+        "name": "Sergiu Gatlan"
+      },
+      "tags": [
+        "Security"
+      ],
+      "snippet": "JERA, Japan's largest power generation company, disclosed a data breach over the weekend after attackers breached its systems and stole data. [...]",
+      "metrics": {},
+      "sourceWeight": 3,
+      "feedCategory": "security",
+      "id": "c99ce74960888930",
+      "lang": "en",
+      "foundIn": [
+        "rss"
+      ],
+      "preScore": 0.275,
+      "popularityPercentile": 0.5,
+      "matchedTopics": [],
+      "buzz": false,
+      "score": 68,
+      "titleJa": "JERAへの侵入で発生したデータ漏えい",
+      "oneLiner": "JERAはシステムへの侵入とデータ窃取を公表したが、業務への影響はないと説明している。",
+      "takeaways": [
+        "JERAで外部からシステムに侵入される事件が起きた。",
+        "攻撃者は社内のデータを持ち出したとされる。",
+        "発電などの業務は影響を受けていない。"
+      ],
+      "keywords": [
+        "JERA",
+        "データ漏えい",
+        "サイバー攻撃",
+        "BleepingComputer"
+      ],
+      "category": "調査・考察",
+      "lane": "know",
+      "readingMinutes": 3,
+      "payoff": "aware",
+      "durability": "durable",
+      "tryPrompt": null
+    },
+    {
+      "source": "rss",
+      "sourceLabel": "BleepingComputer",
+      "title": "CISA orders federal agencies to patch HFS servers by Thursday",
+      "url": "https://www.bleepingcomputer.com/news/security/cisa-orders-feds-to-patch-critical-hfs-flaw-exploited-in-attacks-by-thursday/",
+      "publishedAt": "2026-12-01T13:08:08.000Z",
+      "author": "Sergiu Gatlan",
+      "authorDetail": {
+        "name": "Sergiu Gatlan"
+      },
+      "tags": [
+        "Security"
+      ],
+      "snippet": "The US Cybersecurity and Infrastructure Security Agency (CISA) ordered government agencies on Monday to patch a critical Rejetto HFS (HTTP File Server) flaw that hackers are exploiting in the wild. [...]",
+      "metrics": {},
+      "sourceWeight": 3,
+      "feedCategory": "security",
+      "id": "5878d18232d0c286",
+      "lang": "en",
+      "foundIn": [
+        "rss"
+      ],
+      "preScore": 0.275,
+      "popularityPercentile": 0.5,
+      "matchedTopics": [],
+      "buzz": false,
+      "score": 68,
+      "titleJa": "CISAがHFSサーバーの緊急修正を指示",
+      "oneLiner": "CISAは悪用中のRejetto HFSの重大な脆弱性を米政府機関に期限付きで修正させている。",
+      "takeaways": [
+        "Rejetto HFSの重大な欠陥が実際の攻撃に使われている。",
+        "CISAは米政府機関へ木曜日までの修正を命じた。",
+        "対象サーバーの放置は侵入につながる状態だった。"
+      ],
+      "keywords": [
+        "CISA",
+        "Rejetto HFS",
+        "HTTP File Server",
+        "脆弱性",
+        "悪用"
+      ],
+      "category": "リリース/アップデート",
+      "lane": "know",
+      "readingMinutes": 3,
+      "payoff": "apply",
+      "durability": "durable",
+      "tryPrompt": null
+    },
+    {
+      "source": "qiita",
+      "sourceLabel": "Qiita",
+      "title": " 一番セキュアらしい MCP の静的登録、サボると認可コードが漏れた",
+      "url": "https://qiita.com/kou1046/items/10a8d9c818b1e66f02c4",
+      "publishedAt": "2026-12-01T16:37:27.000Z",
+      "author": "kou1046",
+      "authorDetail": {
+        "name": "kou1046",
+        "handle": "@kou1046",
+        "url": "https://qiita.com/kou1046",
+        "avatarUrl": "https://s3-ap-northeast-1.amazonaws.com/qiita-image-store/0/4536232/95c2ada6aa4aa87debb6713589ee6d1ef53cddb1/x_large.png?1795268922",
+        "bio": "もともとセキュリティ、最近は認可まわりのエンジニアをやってます。",
+        "followers": 1,
+        "posts": 13,
+        "links": [
+          {
+            "label": "X",
+            "url": "https://x.com/iwachan_1049"
+          }
+        ]
+      },
+      "tags": [
+        "MCP",
+        "OAuth",
+        "Keycloak",
+        "Claude",
+        "Security"
+      ],
+      "snippet": "今日の問い Day 3 で、claude.ai のカスタムコネクターの「OAuth クライアント」の3択を試しました。DCR を選んでも claude のおせっかいで CIMD で来たり、その逆だったり。 ここまで、実際に MCP を作ってきましたが、ずっと DCR に任せてました。claude.ai が繋ぐたびに、自分で認可サーバーにクライアントを登録してくれる方式です。楽ですが、Day 6 で見たとおり、再接続のたびにクライアントが1つずつ増えていきます。 では、残った1つ、「独自の OAuth クライアント」（静的登録）を使うとどうなるか。提供者が認可サーバーにクライアントを手で1つ作って、その ID を claude.ai に入れる。登録方式の中では、静的登録が一番単純で、一番セキュアに見えます。ただ、手で作るぶん、めんどうではあります。 一番セキュアらしい静的登録。でも、その手間…",
+      "body": "今日の問い\n\nDay 3 で、claude.ai のカスタムコネクターの「OAuth クライアント」の3択を試しました。DCR を選んでも claude のおせっかいで CIMD で来たり、その逆だったり。\n\nここまで、実際に MCP を作ってきましたが、ずっと DCR に任せてました。claude.ai が繋ぐたびに、自分で認可サーバーにクライアントを登録してくれる方式です。楽ですが、Day 6 で見たとおり、再接続のたびにクライアントが1つずつ増えていきます。\n\nでは、残った1つ、「独自の OAuth クライアント」（静的登録）を使うとどうなるか。提供者が認可サーバーにクライアントを手で1つ作って、その ID を claude.ai に入れる。登録方式の中では、静的登録が一番単純で、一番セキュアに見えます。ただ、手で作るぶん、めんどうではあります。\n\n一番セキュアらしい静的登録。でも、その手間を提供者がサボったら、どうなるでしょうか。\n\nTL;DR\n・静的登録なら、クライアントは提供者が作った1つだけ。繋ぎ直しても増えず、DCR の登録窓口も閉じられる。\n・つらいのは MCP 提供者の手作業。claude.ai がまとめて要求するスコープまで、手で付ける羽目になる。テナントやクライアントが増えれば、掛け算で積み上がる。\n・その手間をケチって redirecturi をワイルドカードにすると、穴を開けるのは提供者なのに、認可コードが漏れる。\n\n静的登録とは\n\n仕様：RFC 6749 §2、MCP 仕様（2026-07-28）Client Registration\n\nOAuth では、クライアントは使う前に、認可サーバーに登録しておく決まりです。ただ、どう登録するかは仕様の範囲外で、管理画面から手で作る、くらいが想定されています。今日の静的登録は、この素朴なやり方です。\n\n \n図1：静的登録。提供者が clientid を1つ作ってアナウンスし、claude.ai を使う人たちが各自のコネクターに入れる\n\n入れる先は、claude.ai のカスタムコネクターの「独自の OAuth クライアントを使用する」です。注目したいのは、欄の下の説明です。\n\nclientid は\n公開識別子です。API キーやトークンではありません。\n\nシークレットは\n認可サーバーが必要とする場合を除き、空白のままに。\n\nclaude.ai 自身が、clientid は秘密ではないこと、シークレットはなくてよいことを、画面で言っています。\n\nsecret を発行することもできますが、個人のコネクターだと全員が各自入力する＝全員に配ることになり、もはや秘密ではありません（同じ理屈が RFC 8252 §8.5 にあります。\n\nclientid を誰でも名乗れても、勝手にトークンを取られないのは、Day 9 でも検証した redirecturi 完全一致と PKCE が止めているからです。だから個人用途は、素直に secret なしでいい。\n\nここまでは、個人用途の話です。使う人がそれぞれ自分で入れる形でした。claude.ai の Team や Enterprise のように、組織で使っている場合は、もう少し楽になります。組織の管理者（Owner）が、組織のコネクターとして clientid を1回だけ入れておけば、社員は「連携」を押して、各自ログインするだけです。\n\n \n図2：claude.ai を組織で使っている場合。clientid を入れるのは組織の管理者が1回だけ、社員はログインするだけ\n\nどちらの形でも、ログインは一人ひとりです。clientid を共有しても、誰が来たかは sub で分かれます。\n\n3つの登録方法と、その優先順位\n\n静的登録を API で自動化したのが DCR（RFC 7591）、登録そのものをやめて URL でクライアントを名乗るのが CIMD です。MCP の仕様は、クライアントが試す順番を決めています。\n\n1. 静的登録した情報があれば、それを使う\n2. 認可サーバーが CIMD に対応していれば、CIMD\n3. どちらもなければ、DCR\n4. それもだめなら、ユーザーに入力してもらう\n\n静的登録は、いちばん上です。しかも 2026-07-28 版では、DCR は非推奨になりました（後方互換のために残っているだけで、将来は消える予定）。ここまで当たり前のように使ってきた DCR が、実は一番下の扱いでした。\n\n \n\nDCR では、claude.ai が認可サーバーの登録の窓口（/register）を叩いて、自分でクライアントを作ります。静的登録では、その登録を提供者が先にやっておきます。\n\n| | DCR（これまで） | 静的登録（今日） |\n|---|---|---|\n| クライアントを作るのは | claude.ai（繋ぐたびに自動） | MCP 提供者（最初に1回、手で） |\n| claude.ai に入れるもの | URL だけ | URL ＋ クライアント ID（＋シークレット） |\n| 登録の窓口（/register） | 開けておく必要がある | 閉じられる |\n| クライアントの数 | 再接続のたびに増える | MCP 提供者が作った分だけ |\n\nクライアントの登録と、ユーザーのログインは別物\n\n仕様：RFC 6749 §2.2（clientid）、OpenID Connect Core §2（sub）\n\nここで、個人的に混乱したことを整理しておきました。「claude.ai を認可サーバーに登録する」と、「ユーザーが認可サーバーにログインする」は、別の話です。\n・クライアントの登録（claude.ai → IdP）：claude.ai というアプリを、認可サーバーに1つ覚えさせること。印は clientid（+ secret）。DCR なら claude.ai が自分で、静的登録なら提供者が手で作る。全ユーザーで共通。\n・ユーザーのログイン（alice・bob → IdP）：その人が、自分のアカウントでログインすること。印は sub。人ごとに別。\n\nトークンは、この2つの掛け合わせで出ます。「どのアプリ経由か（clientid）」×「誰がログインしたか（sub）」。だから clientid を全員で使い回しても、ログインは各自なので sub は別。メモの持ち主は sub で分かれます（Day 7）。クライアントを共有しても、ユーザーの隔離は崩れない。\n\nMCP ではごっちゃになりがちですが、OAuth 文脈の「Client」（claude.ai というアプリ）と「Resource Owner」（ログインする alice や bob）を、分けて認識しましょうという話ですね。\n\n \n図3：clientid は全員共通、sub は人ごと。トークンはその掛け合わせで、メモの持ち主は sub で分かれる\n\n静的登録で楽になること\n・クライアントが増えない：Day 6 では、再接続のたびに Keycloak のクライアント一覧が伸びていきました。静的登録なら、何度繋ぎ直しても、提供者が作った1つのままのはずです。\n・登録の窓口を閉じられる：Day 4 では、DCR のために登録の窓口を開け、「登録できるのは 200 件まで」などのポリシーで絞りました。静的登録なら、窓口そのものを閉じられます。誰でもクライアントを作れる入口が1つ減ります。\n・誰のクライアントか分かる：名前も設定も提供者が決めるので、一覧を見れば「これは claude.ai 用」と分かります。\n\n静的登録でつらくなること\n\nID とシークレットを配る\n\nclaude.ai の個人のコネクターなら、使う人がそれぞれ、自分で ID（+シークレット）を入力します。シークレットを使うなら、それを全員に配ることになります。claude.ai を組織で使っているなら、組織の管理者が1回入れれば済みます（図2、Claude のドキュメント）。\n\nテナントの数だけ登録する\n\nDay 8 のやり方1は、テナントごとに realm を分けました。realm はクライアントも丸ごと別です。静的登録だと、テナントが増えるたびに、その realm に claude.ai 用のクライアントを手で作ることになります。DCR なら、claude.ai が realm ごとに勝手に登録していました。\n\n \n図4：テナントを realm で分けると、realm の数だけ clientid を作って配ることになる\n\n図2 は、realm が1つの場合です。テナントを realm で分けると、clientid も realm ごとに別になります。提供者は、顧客の組織ごとに別の clientid を作ってアナウンスし、それぞれの組織の管理者が1回ずつ入れる。社員の手間は変わりませんが、提供者の手間は組織の数だけ増えます。\n\nただしこれは、テナントを realm で分けた場合（Day 8 やり方1）の話です。Keycloak Organizations のように1つの realm で複数テナントを持つなら（Day 8 やり方2）、クライアント登録は1つで済みます。同じ clientid を各 realm に手で作り直すこともできますが、名前が同じだけの別登録なので、手間は realm の数ぶん変わりません。\n\n繋いでくるクライアントの数だけ登録する\n\nDay 10 で見たとおり、ChatGPT も受けたくなると、戻り先（redirecturi）がクライアントごとに違います。claude.ai 用、ChatGPT 用、と1つずつ作ることになります。\n\n \n図5：戻り先（redirecturi）がクライアントごとに違うので、繋いでくるクライアントの数だけ登録が要る\n\n掛け算で増える\n\nテナント × 繋いでくるクライアント。静的登録の手間は、掛け算で増えていきます。\n\nただし、この掛け算を背負うのは、ほぼ提供者です。使う側（各テナントの管理者）は、自分の clientid を1回入れるだけ。つらみは、登録して配る側に集まります。\n\n \n\nそして、この面倒さが、危ない近道を招きます。クライアントごとに redirecturi を登録するのが億劫で、「いっそワイルドカード（https://）にして、どこからでも通るようにすれば、もう足さなくて済む」と、サボりたくなる。たしかにラクにはなりそうです。でも、それをやると何が起こるのか。次の節で、じっくり見ます。\n\nredirecturi の登録をサボると、関係ない人に被害が出る\n\n今回のクライアントは secret なし（public client）。clientid は公開なので、「この認可コードを、本物の claude.ai にだけ返す」を守っているのは、redirecturi の完全一致だけです。ワイルドカードにすると、その唯一の砦が外れます。\n\n \n図6：提供者が redirecturi の登録をサボると、被害に遭うのは無関係な alice\n\n外れると、公開の clientid で攻撃者がログイン URL を組み、戻り先だけ自分に差し替えて alice に踏ませれば、alice の認可コードが攻撃者へ届きます（詳しい筋は Day 9 の①）。Day 9 で最強だった PKCE も、ここでは効かない。URL を組むのは攻撃者なので、合言葉も攻撃者のものだからです。\n\nこんなワイルドカード登録、現実にやる人はまずいないとは思いますが。でも、設定としてはできてしまう。できるなら、やってみます。\n\n作ってみる\n\n作るもの\n\nDay 6 の構成（MCP サーバーがトークンを確かめる、realm は1つ）を土台に、claude.ai の登録のしかただけを、DCR から静的登録に変えます。MCP サーバーは、そのまま使います。\n\nKeycloak（Day 6 から変更）\n・claude.ai 用のクライアントを、手で1つ作る（提供者の作業）\n・clientid は claude-ai\n・public client（secret なし）。PKCE は S256 を必須にする\n・戻り先（redirecturi）は、既定では claude.ai の https://claude.ai/api/mcp/authcallback だけ（完全一致）。サボった状態（https://）に切り替えられるようにする\n・DCR の窓口（/register）を閉じる\n\n確かめる道具（新しく足す）\n・認可の入口を、claude-ai の clientid のまま、戻り先だけ変えて叩く（claude.ai の戻り先／よその戻り先）。Keycloak が通すか弾くかを見る\n・realm のクライアントを数える。繋ぎ直しても増えないことを見る\n\n公開する\n\nDay 6 と同じく、Keycloak と MCP サーバーを、別々のトンネルで出します。構成も Day 6 のままで、変えたのは claude.ai の登録のしかた（DCR → 静的登録）だけです。\n\n \n図9：構成は Day 6 と同じ。変えたのは、claude.ai 用クライアントの登録を DCR から静的登録にしたところだけ\n\n実際に作ったもの\n・https://github.com/kou1046/advent2026-mcp-authz/tree/main/days/12-11-pre-registration\n\n前提\n・Docker、make、jq、openssl\n\n [code] \n\nclaude.ai のカスタムコネクターには、make tunnel が出す URL を登録し、「独自の OAuth クライアントを使用する」で、クライアント ID に claude-ai を入れます（シークレットは空）。\n\n試してみる\n\nさっきの近道、「redirecturi をワイルドカードにすれば、クライアントが増えても登録し直さなくて済む」を、実際にやってみます。本当にラクになるのか、何か起こるのか。\n\n下ごしらえ：静的登録した claude.ai 用のクライアントで、一度ふつうに繋いでおきます（提供者が Keycloak に登録 → 使う側が claude.ai に clientid を入れる）。そのあと、このクライアントの redirecturi を、ワイルドカードにサボってみます。\n\n静的登録で繋ぐ\n\nmake tunnel で立ち上げて、claude.ai のカスタムコネクターに URL を入れ、「独自の OAuth クライアントを使用する」で claude-ai を入れます。\n\n \n図7：「独自の OAuth クライアントを使用する」で、clientid に claude-ai を入れる\n\nよく見ると、「自動的に登録」にも「検出済み」の札が付いています。DCR の窓口は閉じてあるのに。認可サーバーのメタデータに登録の窓口（registrationendpoint）が書いてあるだけで、claude.ai は「DCR が使える」と判断しているようです。窓口が本当に開いているかまでは、見ていません。\n\n「連携」を押すと、ログイン画面が出て、alice でログインできました。メモの読み書きも通ります。\n\n \n図8：静的登録したクライアントで繋がり、メモの読み書きまで通った\n\nコネクターを切って、もう一度「連携」しても、クライアントの一覧は1つのままです。\n\n [code] \n\nDay 6 の DCR では、繋ぎ直すたびに1つずつ増えていました。増えない。これは地味にうれしい。\n\nめんどいからサボるぜ：redirecturi をワイルドカードに\n\n面倒なので、戻り先を https:// にします（WILDCARD=1 make kc）。これで、クライアントが増えても登録し直さなくていい、はず。そのうえで make probe を叩きます。中身は、ざっくりこんなスクリプトです。\n\n [code] \n\n出力は、手元で流したものです（なので iss は 127.0.0.1）。\n\n [code] \n\n通った。alice が本物のログイン画面でふつうにログインしただけなのに、認可コードは attacker.example に返されています。claude.ai の戻り先は、相変わらず問題なく通る。なので、ふだん使っているぶんには、何も壊れていないように見えます。これが怖い。\n\n完全一致に戻すと（make kc）、よその戻り先は入口で弾かれます。ログイン画面すら出ません。\n\n [code] \n\nこれは Day 9 の①の穴そのものです。認可コードが攻撃者の行き先に届けば、あとはトークンに換えられる。手間をケチってワイルドカードにした瞬間、Day 9 で塞いだ穴が、また開く。\n\n感想\n\n静的登録、単純だからこそ使いやすそうというのが正直なところです。\n\nクライアントは1つのまま増えないし、登録の窓口も閉じられる。clientid は公開でいいし、secret がなくても PKCE があれば守れる。\n\nつらそうなのは、MCP 提供者の手作業です。テナントやクライアントが増えれば、realm ごと・戻り先ごとに登録し直すことになり、掛け算で積み上がる。何百、何千とかになるとどうしてるのかな。\n\n今回は claude.ai だけで試しましたが、ChatGPT の戻り先は、条件によってはコネクターごとの ID が入った URL になるそうです（OpenAI のドキュメント）。そうなると、クライアントを足すたびに、戻り先を調べて登録し直すことになる。https:// にしたくなる気持ちがわかります。\n\nでも、そこでサボると、穴を開けるのは MCP 提供者なのに、被害に遭うのは無関係な alice でした。\n\n面倒だから設定をサボると大変なことになる。やっぱり一番の脆弱性は人間なんだ。\n\n次回\n\n次回はもはや推奨されてない DCR です。手で登録するつらみを知ったうえで、DCR が何を肩代わりして、代わりにどんな入口を開けてしまうのかを見ます。",
+      "metrics": {
+        "likes": 1,
+        "stocks": 1,
+        "comments": 1
+      },
+      "sourceWeight": 3,
+      "lang": "ja",
+      "id": "d9a81af218d51e83",
+      "foundIn": [
+        "qiita"
+      ],
+      "preScore": 0.7694444444444446,
+      "popularityPercentile": 0.7929292929292929,
+      "matchedTopics": [
+        "セキュアな開発",
+        "AIエージェント構築"
+      ],
+      "buzz": false,
+      "score": 65,
+      "titleJa": null,
+      "oneLiner": "MCPの静的なOAuthクライアント登録でリダイレクト先を広げると認可コードが漏れる危険を検証している。",
+      "takeaways": [
+        "MCPの接続先を固定すると登録済みの一つに限定できる。",
+        "手間を減らすため接続先を広げると一時コードが漏れる。",
+        "接続先の確認を省く設定は安全性を下げる。"
+      ],
+      "keywords": [
+        "MCP",
+        "OAuth",
+        "Keycloak",
+        "Claude",
+        "DCR",
+        "CIMD"
+      ],
+      "category": "設計・実装ノウハウ",
+      "lane": "know",
+      "readingMinutes": 8,
+      "payoff": "apply",
+      "durability": "durable",
+      "tryPrompt": null
+    },
+    {
+      "source": "qiita",
+      "sourceLabel": "Qiita",
+      "title": "2026/12/2主にITとかセキュリティの記事",
+      "url": "https://qiita.com/pitopito/items/1833893226c7d353f52a",
+      "publishedAt": "2026-12-01T19:31:50.000Z",
+      "author": "浩 釜本",
+      "authorDetail": {
+        "name": "浩 釜本",
+        "handle": "@pitopito",
+        "url": "https://qiita.com/pitopito",
+        "avatarUrl": "https://secure.gravatar.com/avatar/d301ec427285245483cff6d1c8f4fb3c",
+        "followers": 107,
+        "posts": 1774,
+        "links": []
+      },
+      "tags": [
+        "Security",
+        "ニュース"
+      ],
+      "snippet": "Jenkinsの11プラグインに21件の脆弱性、任意コード実行や機密情報漏洩の恐れ-サンドボックス回避などを修正（CVE-2026-136834～136854）(11/30) https://rocket-boys.co.jp/security-measures-lab/jenkins-21-plugin-vulnerabilities-202611/ JuniperのSession Smart Conductorの重大な脆弱性（CVE-2026-103406）を悪用するサイバー攻撃を確認 CVSS 9.8、認証不要でroot権限のコマンド実行(11/30) https://rocket-boys.co.jp/security-measures-lab/junipersessionsmartconductorcve-2026-103406exploited2026/ 相次ぐサイバー攻撃や不…",
+      "body": "Jenkinsの11プラグインに21件の脆弱性、任意コード実行や機密情報漏洩の恐れ-サンドボックス回避などを修正（CVE-2026-136834～136854）(11/30)\nhttps://rocket-boys.co.jp/security-measures-lab/jenkins-21-plugin-vulnerabilities-202611/\n\nJuniperのSession Smart Conductorの重大な脆弱性（CVE-2026-103406）を悪用するサイバー攻撃を確認　CVSS 9.8、認証不要でroot権限のコマンド実行(11/30)\nhttps://rocket-boys.co.jp/security-measures-lab/junipersessionsmartconductorcve-2026-103406exploited2026/\n\n相次ぐサイバー攻撃や不正アクセスによる情報漏洩──これからのサステナブル経営に欠かせない、情報セキュリティの新常識【リスク編】(11/30)\nhttps://cstation.kodansha.co.jp/sdgs/article/8475\n\nFIFA（国際サッカー連盟）にサイバー攻撃、個人情報や業務情報に不正アクセス-ハッカー グループは12GB超のデータ窃取を主張(11/30)\nhttps://rocket-boys.co.jp/security-measures-lab/fifa-cyberattack-hbhc-personal-business-data-20261126/\n\n韓国KTスカイライフ、外部ハッキングで顧客の携帯電話番号7万件が流出(11/30)\nhttps://finance.biggo.jp/news/c947fca5-3407-41d1-bd30-6afff5d2c048\n\n三菱UFJ銀、追加で5万件漏えいの可能性　外部サービス不正アクセスで(11/30)\nhttps://www.nikkinonline.com/article/443827\n\n三菱ＵＦＪ、顧客管理番号５万件が漏えい恐れ＝「ＫＡＲＴＥ」不正アクセス(11/30)\nhttps://www.risktaisaku.com/articles/-/117644\n\nJavaの更新通知に慌てない：サーバー内のJavaと配布元を数分で棚卸しするPythonスクリプト(11/28)\nhttps://qiita.com/takumiengineer/items/fb13f1322adea36c84bf\n\n沖縄総合事務局で個人情報漏えいのおそれ　Microsoft 365の対象メールは6万8,091件(11/30)\nhttps://novaist.jp/articles/okinawa-email-data-breach/\n\n窓口予約・管理システムが利用するメール送信サービスにおける情報漏えい(11/30)\nhttps://www.city.kobe.lg.jp/a53715/140995057409.html\n\nビックカメラグループ、顧客情報15万4034件に漏えいのおそれ　社内システムに不正アクセス(11/30)\nhttps://novaist.jp/articles/bic-camera-data-exposure/\n\nCrowdStrike vs Security Copilot vs Purple AI：アラートに対応するのは誰か(11/30)\nhttps://www.orcarouter.ai/ja/blog/crowdstrike-vs-security-copilot-vs-purple-ai\n\n韓国のAhnLab、Q-DirとDesktopOKの正規インストールファイルに遠隔操作マルウェアを検出(11/29)\nhttps://finance.biggo.jp/news/e971a3fa-17a1-42ac-ba41-ddd8b17fc117\n\n希望店舗を取りまとめ連名報告で対応可能であることを個人情報保護委員会に確認 ～ GoQSystem に不正アクセス(11/30)\nhttps://s.netsecurity.ne.jp/article/2026/11/30/56931.html\n\nAIリスクに監査追い付かず　アビタス・企業ガバナンス調査(11/30)\nhttps://www.kyodo.co.jp/news/2026-11-304052830/\n\nフェリシモに不正アクセス、メールアドレス最大166万件漏えいのおそれ　旧カード情報も対象(11/30)\nhttps://novaist.jp/articles/felissimo-data-breach/\n\nトレファク、不正アクセスで再発防止策　来年2月末までに監視強化(11/30)\nhttps://www.nikkei.com/article/DGXZQOUC3061K0Q6A131C2000000/\n\nスマートニュース、不正アクセスによる情報漏洩の恐れが拡大　ユーザーの内部ID約8万800件、ポイント残高等約5万9,300件も対象に(11/30)\nhttps://rocket-boys.co.jp/security-measures-lab/smartnews-data-breach-expanded-second-report-2026/\n\nインターネットイニシアティブ、３０万件のメールアドレスとパスワードがセットで流出した可能性(11/30)\nhttps://www.yomiuri.co.jp/national/20261130-GYT1T00278/\n\nメアド３０万件漏えい恐れ　ＩＩＪサービス利用の１３社(11/30)\nhttps://www.sanyonews.jp/article/2029791\n\nプロバイダー13社、メアド30万件流出か(11/30)\nhttps://news.livedoor.com/article/detail/32939901/\n\nボストン・サイエンティフィックで個人情報漏洩-ボイスフィッシングでクラウド業務システムに侵入(11/30)\nhttps://rocket-boys.co.jp/security-measures-lab/boston-scientific-vishing-cloud-data-breach-202611/\n\n「NEC応援経済圏構築プラットフォーム」に不正アクセス、「いしかわのWa!」利用者の個人情報が漏えいした可能性(11/30)\nhttps://s.netsecurity.ne.jp/article/2026/11/30/56928.html\n\n退会済み会員など約25万件の追加流出が判明　四国電力、プレイドへの不正アクセスで被害拡大(11/30)\nhttps://novaist.jp/articles/shikoku-electric-data-leak/\n\nレゴランド・ジャパン年間パスポート購入者の個人情報が漏えいした可能性(11/30)\nhttps://s.netsecurity.ne.jp/article/2026/11/30/56927.html\n\nCheck Pointの管理サーバを狙うサイバー攻撃、世界22組織以上が被害(11/30)\nhttps://news.mynavi.jp/techplus/article/20261130-5414165/\n\nNTTスマイルエナジー「エコめがね」へのサイバー攻撃で外部クラウドにも不正アクセス、取引先の口座情報漏洩の恐れ(11/30)\nhttps://rocket-boys.co.jp/security-measures-lab/ntt-smile-energy-ecomegane-cloud-data-breach-fourth-report-2026/\n\n教育ソフトウェアのサーバーに不正アクセス、一部サービスを停止-8月にも休眠サーバーでランサムウェア被害(11/30)\nhttps://rocket-boys.co.jp/security-measures-lab/kyoikusw-unauthorized-access-service-suspension-2026/\n\n止まらない世界的ハッキング被害。アメリカ空軍システムも(11/30)\nhttps://www.gizmodo.jp/article/2611-us-air-force-cloud-one-hacking/\n\n重大なErlang/OTP TLSの脆弱性により攻撃者がサーバーを偽装可能(11/30)\nhttps://news.lavx.hu/ja/article/judai-na-erlang-otp-tls-no-zeijaku-sei-niyori-kogeki-sha-ga-saba-o-giso-kano\n\n当社システムへの不正アクセスによる情報の流出（第二報）(11/30)\nhttps://www.jera.co.jp/news/notice/202611302616\n\nライフネット生命、最大約111万件の生年月日や架電可否などの情報漏洩-プレイド「KARTE」への不正アクセスで(11/30)\nhttps://rocket-boys.co.jp/security-measures-lab/lifenetseimeikartedatabreach1110000202611/\n\nＡＩサイバー攻撃から顧客守れ…中小企業も危機感　見えてきた壁とは(11/30)\nhttps://news.yahoo.co.jp/articles/da8ddbb1cc87209cc3ab2fad234c936aa9cb52c5\n\nZOZOが不正アクセスで個人情報漏えいの可能性。EC事業者が明日から見直すべき「4つのセキュリティ盲点」(11/30)\nhttps://netshop.impress.co.jp/n/2026/11/30/17110\n\nセイコーグループ: Mandiant Threat Defense と Google Security Operations で、セキュリティ強化と利便性向上、コスト最適化を同時に追求(11/30)\nhttps://cloud.google.com/blog/ja/topics/customers/mandiant-threat-defense-google-security-operations?hl=ja\n\nAI時代の緊急パッチ対応、米国相次ぐ障害から見えた企業の課題(11/30)\nhttps://dosyahaber.com/post/ja-968a5a2c-17537384586111\n\n相次ぐパスワードリスト攻撃による不正ログイン、ABCマートも被害。事業者がすべき対策とは(11/30)\nhttps://topics.smt.docomo.ne.jp/article/netshopimpress/trend/netshopimpress-netshop.impress.co.jpnode17109\n\n大阪大学の安否確認システム「ANPIC」で5万1,891件のメールアドレス漏洩-再委託先のアララへの不正アクセスで、安否確認システムの利用を停止(11/30)\nhttps://rocket-boys.co.jp/security-measures-lab/osaka-university-anpic-arara-51891-email-leak-202611/\n\n香港のデータ漏洩が48％急増、11月の主な被害まとめ(11/30)\nhttps://hongkong-bs.com/topics/2026113002/\n\n日鉄ソリューションズの外為サービス「CrossMeetz」に不正アクセス、山形銀行の法人の外国送金依頼情報が漏洩-PDF表示機能の脆弱性を悪用(11/30)\nhttps://rocket-boys.co.jp/security-measures-lab/nssol-crossmeetz-yamagata-bank-data-breach-2026/\n\nみんかぶに不正アクセス　メールアドレス約15万3000件と資産関連情報に漏えいの可能性(11/30)\nhttps://novaist.jp/articles/minkabu-data-breach/\n\nラテンアメリカの取引所Buda、外部会計システムに侵入され19万人の個人情報流出(11/30)\nhttps://finance.biggo.jp/news/cd341798-6cad-4d6f-becc-28e543a5a631\n\nフォートラベル、メール配信サービスへの不正アクセスで会員情報流出(11/30)\nhttps://www.traicy.com/posts/20261130392198/\n\n【勁草を知る】個人情報漏えい　AIとどう向き合うのか(11/30)\nhttps://www.topics.or.jp/articles/-/1533451\n\nメドピアの医師向けサービス「MedPeer」「ClinPeer」などで9万1,441人の情報漏洩-プレイド「KARTE」への不正アクセスで(11/30)\nhttps://rocket-boys.co.jp/security-measures-lab/medpeer-karte-91441-data-breach-phishing-202611/\n\n児童生徒一人1台端末等で利用しているフィルタリングサービスへの不正アクセスについて(11/30)\nhttps://www.city.hamura.tokyo.jp/0000021312.html\n\n【サイバー攻撃】個人情報、闇サイトで売買\n「攻撃前提にした対策を」(11/30)\nhttps://www.niigata-nippo.co.jp/articles/-/951981\n\nQVCジャパンで5万7,595件の個人情報漏洩-プレイド「KARTE」への不正アクセスで(11/30)\nhttps://rocket-boys.co.jp/security-measures-lab/qvc-japan-karte-57595-data-breach-202611/\n\n政府、能動的サイバー防御へ国内間通信の監視を本格検討(11/29)\nhttps://dosyahaber.com/post/ja-117bba28-17537384585783\n\n台湾の中華電信、AIハッカーによる自動化攻撃を受け約4万6000件の抽選個人情報が流出か(11/30)\nhttps://finance.biggo.jp/news/75b48702-6493-47ae-a40b-ef2a25ee3f61\n\nAIで攻撃は秒単位、工場は止められない--テナブルCSOが説くOT防御の現実(11/30)\nhttps://japan.zdnet.com/article/35255454/\n\n政府、国内通信監視へ検討本格化　有識者会議を年内開催で調整(11/29)\nhttps://www.sanyonews.jp/article/2029239\n\n日本アムウェイ「amwaylive」に不正アクセス、会員情報の変更や不正注文への対応を実施　サービス再開後も一部機能制限(11/30)\nhttps://rocket-boys.co.jp/security-measures-lab/amwaylive-unauthorized-access-account-2026/\n\n【調査レポート】～漏洩時の公表、消費者の56.5%が「24時間以内」を希望～公開のお知らせ(11/30)\nhttps://news.infoseek.co.jp/article/digitalprplatform149619/\n\n商船三井グループの宇徳、「文書保管システム」への不正アクセスで取引先情報漏洩の恐れ　パスワードや保管箱のラベル情報も対象(11/30)\nhttps://rocket-boys.co.jp/security-measures-lab/utocdocumentstoragesystemunauthorizedaccess202611/\n\nサロモン（SALOMON）、4,456人の個人情報漏洩を確認　プレイド「KARTE」への不正アクセスで氏名・住所・電話番号などが流出(11/30)\nhttps://rocket-boys.co.jp/security-measures-lab/salomonamersportsjapankartedatabreach44562026/\n\n2027年に欧州でNIS2指令が全面適用へ、製造業に与える影響とは\nhttps://news.3rd-in.co.jp/article/e8ab420c-ec42-11f1-816e-9ca3ba09c411#gsc.tab=0\n\nLPI-Japan、Linux技術者認定『LinuCレベル1・レベル2』の新版「バージョン11.0」を発表(11/30)\nhttps://www.sankei.com/pressrelease/prtimes/OHQFCIWQQBMLFAZ44FJUSDBL4E/\n\nSATを主催するCollege BoardもAIハッキング被害…数百万アカウントの一部で個人情報流出(11/30)\nhttps://finance.biggo.jp/news/a0c11a17-743e-4e79-b117-30d0db1928fa\n\nジャガー・ランドローバー・ジャパンで個人情報漏洩の恐れ-委託先プレステージ・コアソリューションへの不正アクセスで(11/30)\nhttps://rocket-boys.co.jp/security-measures-lab/jaguar-land-rover-japan-pcs-roadside-insurance-data-breach-202611/\n\n相次ぐサイバー攻撃や不正アクセスによる情報漏洩──これからのサステナブル経営に欠かせない、情報セキュリティの新常識【対策編】(11/30)\nhttps://cstation.kodansha.co.jp/sdgs/article/8477\n\n韓国取引所「開示システムへのマルウェア感染で個人情報が一部流出」(11/30)\nhttps://news.jkn.co.kr/editions/japanese/post/1132718\n\nクレジットカード情報流出事件に関する統計とECの不正利用傾向をまとめた【キャッシュレスセキュリティレポート】2026年4-6月版を公開(11/30)\nhttps://prtimes.jp/main/html/rd/p/000000231.000007832.html\n\n武蔵野大学、6月のランサムウェアによるサイバー攻撃で8,242人の個人情報漏洩(11/30)\nhttps://rocket-boys.co.jp/security-measures-lab/musashino-university-ransomware-data-breach-8242/\n\n【調査レポート】～漏洩時の公表、消費者の56.5%が「24時間以内」を希望～公開のお知らせ(11/30)\nhttps://news.livedoor.com/prarticle/detail/32935631/\n\n「ロリポップ！レンタルサーバー」に不正アクセス、顧客情報51万6,564件が漏えい　Basic認証のIDとパスワード約10万件も(11/30)\nhttps://act1.co.jp/2026-11-30-04/\n\n「キャッシュレスセキュリティレポート（2026年4-6月版）」を公開(11/30)\nhttps://prtimes.jp/main/html/rd/p/000000247.000009799.html\n\nタイミーで個人情報漏洩の恐れNotion AIの委託先Fireworks AIへの不正アクセスで(11/30)\nhttps://rocket-boys.co.jp/security-measures-lab/timeenotionaifireworksdatabreach20261127/\n\n【ID・PW漏洩は1億6000件】不正検知システムの導入でなりすましログインを防げる(11/30)\nhttps://topics.smt.docomo.ne.jp/article/netkeizai/business/netkeizai-20720?utmmedium=article\n\nAIモデルファイルがハッカーの新たな運び屋に：Hugging Faceの悪意ある5モデルが2800回超ダウンロード(11/30)\nhttps://finance.biggo.jp/news/df69ac0a-d83c-4872-b1c8-dccb9b87dad9\n\nChatGPTに聞くべきではない9つの質問　Engadgetが注意点を整理(11/30)\nhttps://www.digitaltoday.co.kr/jp/view/132724/nine-things-you-should-never-ask-chatgpt\n\n日本企業、サイバー攻撃の急増の打撃を受ける(11/30)\nhttps://news.lavx.hu/ja/article/nippon-kigyo-saiba-kogeki-no-kyuzo-no-dageki-o-ukeru\n\nAmazon Inspector の Lambda 標準スキャンで検出範囲を教えてください(11/30)\nhttps://dev.classmethod.jp/articles/tsnote-inspector-lambda-standard-scan-coverage/\n\n北朝鮮のサイバー攻撃能力を支える人材育成とAIの悪用―攻撃手法の高度化と従来の防御対策の限界(11/30)\nhttps://news.yahoo.co.jp/expert/articles/85dfe6206fbe739adb5410da2fa8df3576b756c0\n\n発電大手 JERA（ジェラ）にサイバー攻撃、428件の情報流出を確認-発電設備の運転や電力供給への影響なし(11/30)\nhttps://rocket-boys.co.jp/security-measures-lab/jera-cyberattack-428-data-leak-202611/\n\n【注意喚起】警察を騙る不審なメール（出頭要請・LINEへの誘導）について(11/30)\nhttps://www.ipsj.or.jp/topics/caution-20261130.html\n\n「LibreOffice」に4件の脆弱性、細工された文書でローカルファイルが漏洩するおそれ(11/30)\nhttps://forest.watch.impress.co.jp/docs/news/2160548.html\n\n米空軍のクラウド基盤「Cloud One」にサイバー攻撃との報道-FBI・CIA・米財務省でも相次ぐ不正アクセス(11/29)\nhttps://rocket-boys.co.jp/security-measures-lab/us-air-force-cloud-one-cyberattack-federal-agencies-2026/",
+      "metrics": {
+        "likes": 0,
+        "stocks": 0,
+        "comments": 0
+      },
+      "sourceWeight": 3,
+      "lang": "ja",
+      "id": "97ce24cb45c46d91",
+      "foundIn": [
+        "qiita"
+      ],
+      "preScore": 0.4666666666666667,
+      "popularityPercentile": 0.06060606060606061,
+      "matchedTopics": [],
+      "buzz": false,
+      "score": 62,
+      "titleJa": null,
+      "oneLiner": "2026年12月2日の記事はJenkinsやJuniperなどの脆弱性と攻撃事例をまとめている。",
+      "takeaways": [
+        "Jenkinsの11プラグインで21件の欠陥が見つかった。",
+        "Juniper製品の欠陥は認証なしで管理者権限を奪えた。",
+        "複数企業や団体の情報流出事例も紹介している。"
+      ],
+      "keywords": [
+        "Jenkins",
+        "Juniper Session Smart Conductor",
+        "CVE-2026-136834",
+        "CVE-2026-103406",
+        "FIFA"
+      ],
+      "category": "調査・考察",
+      "lane": "know",
+      "readingMinutes": 5,
+      "payoff": "aware",
+      "durability": "ephemeral",
+      "tryPrompt": null
+    },
+    {
+      "source": "github_repo",
+      "sourceLabel": "GitHub 新着リポジトリ",
+      "title": "readmet3xt-lab/foxhound — A compatibility layer that runs Xbox Series (GDK) executables on Windows: console Direct3D 12 and GPU shaders translated to PC Direct3D 12/DXIL, plus the console's memory, file, audio and input APIs. Developed and tested against one title so far; contains no game files.",
+      "url": "https://github.com/readmet3xt-lab/foxhound",
+      "publishedAt": "2026-11-26T21:26:45.000Z",
+      "author": "readmet3xt-lab",
+      "authorDetail": {
+        "name": "readmet3xt-lab",
+        "url": "https://github.com/readmet3xt-lab",
+        "avatarUrl": "https://github.com/readmet3xt-lab.png?size=120",
+        "bio": "A compatibility layer that runs Xbox Series (GDK) executables on Windows: console Direct3D 12 and GPU shaders translated to PC Direct3D 12/DXIL, plus the console's memory, file, audio and input APIs. Developed and tested against one title so far; contains no game files."
+      },
+      "tags": [
+        "Rust"
+      ],
+      "snippet": "A compatibility layer that runs Xbox Series (GDK) executables on Windows: console Direct3D 12 and GPU shaders translated to PC Direct3D 12/DXIL, plus the console's memory, file, audio and input APIs. Developed and tested against one title so far; contains no game files.",
+      "metrics": {
+        "stars": 3186
+      },
+      "sourceWeight": 3,
+      "lang": "en",
+      "id": "16bc1cc6145c9742",
+      "foundIn": [
+        "github_repo"
+      ],
+      "preScore": 0.3542767295597484,
+      "popularityPercentile": 0.8679245283018868,
+      "matchedTopics": [
+        "言語 / ランタイム"
+      ],
+      "buzz": true,
+      "score": 86,
+      "titleJa": "foxhound — Xbox Series向けソフトをWindowsで動かす互換基盤",
+      "oneLiner": "foxhoundはXbox Series向けソフトをWindows上で動かす互換レイヤーである",
+      "takeaways": [
+        "Xbox Series向けのソフトをWindowsで動かす。",
+        "ゲーム機用の映像処理をPC向けに変換する。",
+        "現時点では1作品で開発と検証を進めている。"
+      ],
+      "keywords": [
+        "foxhound",
+        "Xbox Series",
+        "GDK",
+        "Direct3D 12",
+        "DXIL",
+        "Rust"
+      ],
+      "category": "新機能・新ツール",
+      "lane": "build",
+      "readingMinutes": 3,
+      "payoff": "aware",
+      "durability": "ephemeral",
+      "tryPrompt": "# 試すこと\nreadmet3xt-lab/foxhound — A compatibility layer that runs Xbox Series (GDK) executables on Windows: console Direct3D 12 and GPU shaders translated to PC Direct3D 12/DXIL, plus the console's memory, file, audio and input APIs. Developed and tested against one title so far; contains no game files. を動かして、README の最初の出力まで到達する\nhttps://github.com/readmet3xt-lab/foxhound\n\n# 手順\n1. git clone --depth 1 https://github.com/readmet3xt-lab/foxhound\n2. cd foxhound && ls\n3. README の手順どおりに依存を入れ、最初の出力が出るまで進める\n\n# 確認したいこと\n- README の手順だけで、最初の出力まで到達できるか\n- 動かすのに別途何が必要か（API キー・GUI・別のツール）\n\n# 前提・注意\n- git が入っていること\n- README にビルド手順が無ければ、リポジトリの package.json / Makefile を見る"
+    },
+    {
+      "source": "github_repo",
+      "sourceLabel": "GitHub 新着リポジトリ",
+      "title": "alesha-pro/llm.asm — Qwen3-0.6B inference (12 KB), bare-metal bootable OS (22 KB), and from-scratch Mini-GPT trainer with live Braille TUI (32 KB) in 100% pure x86-64 NASM assembly. Zero C, zero libc, zero dependencies.",
+      "url": "https://github.com/alesha-pro/llm.asm",
+      "publishedAt": "2026-11-25T07:28:51.000Z",
+      "author": "alesha-pro",
+      "authorDetail": {
+        "name": "alesha-pro",
+        "url": "https://github.com/alesha-pro",
+        "avatarUrl": "https://github.com/alesha-pro.png?size=120",
+        "bio": "Qwen3-0.6B inference (12 KB), bare-metal bootable OS (22 KB), and from-scratch Mini-GPT trainer with live Braille TUI (32 KB) in 100% pure x86-64 NASM assembly. Zero C, zero libc, zero dependencies."
+      },
+      "tags": [
+        "Assembly",
+        "assembly",
+        "avx2",
+        "bare-metal",
+        "llm",
+        "machine-learning",
+        "nasm",
+        "osdev"
+      ],
+      "snippet": "Qwen3-0.6B inference (12 KB), bare-metal bootable OS (22 KB), and from-scratch Mini-GPT trainer with live Braille TUI (32 KB) in 100% pure x86-64 NASM assembly. Zero C, zero libc, zero dependencies.",
+      "metrics": {
+        "stars": 4775,
+        "hatena": 8
+      },
+      "sourceWeight": 3,
+      "lang": "en",
+      "id": "39323d43177116dc",
+      "foundIn": [
+        "github_repo"
+      ],
+      "preScore": 0.25754716981132075,
+      "popularityPercentile": 0.9433962264150944,
+      "matchedTopics": [],
+      "buzz": true,
+      "score": 86,
+      "titleJa": "llm.asm — アセンブリだけでAIとOSを実装",
+      "oneLiner": "llm.asmはx86-64アセンブリだけでAI推論・OS・学習器を実装する",
+      "takeaways": [
+        "小型の文章生成モデルを低水準言語だけで動かす。",
+        "起動できる小さなOSも外部部品なしで作る。",
+        "モデルの学習処理まで一から実装している。"
+      ],
+      "keywords": [
+        "llm.asm",
+        "Qwen3-0.6B",
+        "x86-64 NASM",
+        "AVX2",
+        "bare-metal",
+        "Mini-GPT"
+      ],
+      "category": "調査・考察",
+      "lane": "build",
+      "readingMinutes": 5,
+      "payoff": "aware",
+      "durability": "durable",
+      "tryPrompt": "# 試すこと\nalesha-pro/llm.asm — Qwen3-0.6B inference (12 KB), bare-metal bootable OS (22 KB), and from-scratch Mini-GPT trainer with live Braille TUI (32 KB) in 100% pure x86-64 NASM assembly. Zero C, zero libc, zero dependencies. を動かして、README の最初の出力まで到達する\nhttps://github.com/alesha-pro/llm.asm\n\n# 手順\n1. git clone --depth 1 https://github.com/alesha-pro/llm.asm\n2. cd llm.asm && ls\n3. README の手順どおりに依存を入れ、最初の出力が出るまで進める\n\n# 確認したいこと\n- README の手順だけで、最初の出力まで到達できるか\n- 動かすのに別途何が必要か（API キー・GUI・別のツール）\n\n# 前提・注意\n- git が入っていること\n- README にビルド手順が無ければ、リポジトリの package.json / Makefile を見る"
+    },
+    {
+      "source": "github_repo",
+      "sourceLabel": "GitHub 急上昇リポジトリ",
+      "title": "opensetlabs/openset-llm — Fast local LLM inference on plain CPUs. No GPU, 8 GB of RAM. OpenAI-compatible server.",
+      "url": "https://github.com/opensetlabs/openset-llm",
+      "publishedAt": "2026-11-13T12:45:59.000Z",
+      "author": "opensetlabs",
+      "authorDetail": {
+        "name": "opensetlabs",
+        "url": "https://github.com/opensetlabs",
+        "avatarUrl": "https://github.com/opensetlabs.png?size=120",
+        "bio": "Fast local LLM inference on plain CPUs. No GPU, 8 GB of RAM. OpenAI-compatible server."
+      },
+      "tags": [
+        "Python",
+        "ai",
+        "avx512",
+        "cpu-inference",
+        "edge-ai",
+        "gguf",
+        "inference-engine",
+        "llama-cpp"
+      ],
+      "snippet": "Fast local LLM inference on plain CPUs. No GPU, 8 GB of RAM. OpenAI-compatible server.",
+      "metrics": {
+        "stars": 3153,
+        "hatena": 3
+      },
+      "sourceWeight": 3,
+      "lang": "en",
+      "id": "0cdf2aec6a554f28",
+      "foundIn": [
+        "github_repo"
+      ],
+      "preScore": 0.27125786163522014,
+      "popularityPercentile": 0.49056603773584906,
+      "matchedTopics": [
+        "言語 / ランタイム"
+      ],
+      "buzz": true,
+      "score": 84,
+      "titleJa": "openset-llm — 8GBメモリで動くCPU向けLLM実行基盤",
+      "oneLiner": "openset-llmはGPUなしの一般的なCPUと8GBメモリで文章生成モデルを動かす",
+      "takeaways": [
+        "GPUなしの一般的なパソコンで文章生成モデルを動かす。",
+        "8GBのメモリでも動く構成を目指している。",
+        "既存のAIアプリから接続できるサーバーを提供する。"
+      ],
+      "keywords": [
+        "openset-llm",
+        "CPU推論",
+        "GGUF",
+        "AVX-512",
+        "llama.cpp",
+        "OpenAI互換"
+      ],
+      "category": "新機能・新ツール",
+      "lane": "build",
+      "readingMinutes": 5,
+      "payoff": "apply",
+      "durability": "ephemeral",
+      "tryPrompt": "# 試すこと\nopensetlabs/openset-llm — Fast local LLM inference on plain CPUs. No GPU, 8 GB of RAM. OpenAI-compatible server. を動かして、README の最初の出力まで到達する\nhttps://github.com/opensetlabs/openset-llm\n\n# 手順\n1. git clone --depth 1 https://github.com/opensetlabs/openset-llm\n2. cd openset-llm && ls\n3. README の手順どおりに依存を入れ、最初の出力が出るまで進める\n\n# 確認したいこと\n- README の手順だけで、最初の出力まで到達できるか\n- 動かすのに別途何が必要か（API キー・GUI・別のツール）\n\n# 前提・注意\n- git が入っていること\n- README にビルド手順が無ければ、リポジトリの package.json / Makefile を見る"
+    },
+    {
+      "source": "github_repo",
+      "sourceLabel": "GitHub 急上昇リポジトリ",
+      "title": "mocasus/unprompted — Art-directed web design engine & anti-slop filter for AI coding agents: 6 WCAG archetypes, Tailwind v4 & shadcn exporters, 25-rule CLI gate + auto-fixer, and 5-tool MCP server.",
+      "url": "https://github.com/mocasus/unprompted",
+      "publishedAt": "2026-11-29T15:09:21.000Z",
+      "author": "mocasus",
+      "authorDetail": {
+        "name": "mocasus",
+        "url": "https://github.com/mocasus",
+        "avatarUrl": "https://github.com/mocasus.png?size=120",
+        "bio": "Art-directed web design engine & anti-slop filter for AI coding agents: 6 WCAG archetypes, Tailwind v4 & shadcn exporters, 25-rule CLI gate + auto-fixer, and 5-tool MCP server."
+      },
+      "tags": [
+        "JavaScript",
+        "accessibility",
+        "agent-skills",
+        "ai-agents",
+        "anti-slop",
+        "antigravity",
+        "claude-code",
+        "codex"
+      ],
+      "snippet": "Art-directed web design engine & anti-slop filter for AI coding agents: 6 WCAG archetypes, Tailwind v4 & shadcn exporters, 25-rule CLI gate + auto-fixer, and 5-tool MCP server.",
+      "metrics": {
+        "stars": 522
+      },
+      "sourceWeight": 3,
+      "lang": "en",
+      "id": "ce299672c4dd78ad",
+      "foundIn": [
+        "github_repo"
+      ],
+      "preScore": 0.8420754716981133,
+      "popularityPercentile": 0.5094339622641509,
+      "matchedTopics": [
+        "AI支援開発・品質",
+        "AIエージェント構築",
+        "フロントエンドの新技術"
+      ],
+      "buzz": false,
+      "score": 82,
+      "titleJa": "unprompted — AIコーディングの画面品質を検査する設計エンジン",
+      "oneLiner": "unpromptedはAIコーディングエージェントが作るWeb画面を検査し自動修正する",
+      "takeaways": [
+        "AIが作るWeb画面の見た目と使いやすさを整える。",
+        "6種類の設計パターンと25個の検査規則を備える。",
+        "問題の検出だけでなく自動修正まで行える。"
+      ],
+      "keywords": [
+        "unprompted",
+        "Claude Code",
+        "Codex",
+        "Tailwind v4",
+        "shadcn",
+        "MCP"
+      ],
+      "category": "AI/エージェント",
+      "lane": "build",
+      "readingMinutes": 5,
+      "payoff": "apply",
+      "durability": "ephemeral",
+      "tryPrompt": "# 試すこと\nmocasus/unprompted — Art-directed web design engine & anti-slop filter for AI coding agents: 6 WCAG archetypes, Tailwind v4 & shadcn exporters, 25-rule CLI gate + auto-fixer, and 5-tool MCP server. を動かして、README の最初の出力まで到達する\nhttps://github.com/mocasus/unprompted\n\n# 手順\n1. git clone --depth 1 https://github.com/mocasus/unprompted\n2. cd unprompted && ls\n3. README の手順どおりに依存を入れ、最初の出力が出るまで進める\n\n# 確認したいこと\n- README の手順だけで、最初の出力まで到達できるか\n- 動かすのに別途何が必要か（API キー・GUI・別のツール）\n\n# 前提・注意\n- git が入っていること\n- README にビルド手順が無ければ、リポジトリの package.json / Makefile を見る"
+    },
+    {
+      "source": "qiita",
+      "sourceLabel": "Qiita",
+      "title": "MacもiPhoneもなしでiOSアプリをテストしたい！Windowsで使える方法！",
+      "url": "https://qiita.com/ISISI007/items/f154f0b9c36828d4d185",
+      "publishedAt": "2026-12-01T13:58:24.000Z",
+      "author": "ISISI",
+      "authorDetail": {
+        "name": "ISISI",
+        "handle": "@ISISI007",
+        "url": "https://qiita.com/ISISI007",
+        "avatarUrl": "https://s3-ap-northeast-1.amazonaws.com/qiita-image-store/0/4515546/4e1998600d9394bf1655fe60091e3a31999af750/large.png?1791792609",
+        "bio": "AI・自然言語処理の研究と個人開発に取り組んでいます。研究ではLLMのファインチューニングや推薦システム、意味表現の活用を経験しました。\r\n現在はアプリ開発や、AIを活用した開発自動化に挑戦中です。実装で直面した課題と解決方法、技術検証の結果を中心に、実践的な知見を発信していきます。",
+        "followers": 1,
+        "posts": 10,
+        "links": [
+          {
+            "label": "GitHub",
+            "url": "https://github.com/isisi007"
+          },
+          {
+            "label": "Web",
+            "url": "https://x.com/gt_2he11"
+          }
+        ]
+      },
+      "tags": [
+        "iOS",
+        "Windows",
+        "iPhone",
+        "reactnative",
+        "expo"
+      ],
+      "snippet": "はじめに WindowsでiOSアプリを開発していて、アプリの動作を確認したいだけなのに、MacかiPhoneを用意しないといけないのかと思ったことはありませんか？ 私も個人開発で、同じ疑問にぶつかりました。 現在、WindowsでExpo \\+ React Native \\+ TypeScriptを使って、アプリを開発しています。 単体テストやWeb版の画面テストはWindowsで実行できます。しかし、iOSアプリとしての表示や動作を確認しようとすると、問題が出てきます。WindowsにはXcodeのiOS Simulatorがないのです。 以前、GitHub Actionsの無料枠を使い切ったので、テストをローカル実行に移行してみたという記事を書きました。そのときも、Web関連のテストとiOSアプリのテストは別物だと感じました。 そこで今回は、MacやiPhoneの実機に頼らず、Win…",
+      "body": "はじめに\nWindowsでiOSアプリを開発していて、アプリの動作を確認したいだけなのに、MacかiPhoneを用意しないといけないのかと思ったことはありませんか？\n\n私も個人開発で、同じ疑問にぶつかりました。\n\n現在、WindowsでExpo \\+ React Native \\+ TypeScriptを使って、アプリを開発しています。\n\n単体テストやWeb版の画面テストはWindowsで実行できます。しかし、iOSアプリとしての表示や動作を確認しようとすると、問題が出てきます。WindowsにはXcodeのiOS Simulatorがないのです。\n\n以前、GitHub Actionsの無料枠を使い切ったので、テストをローカル実行に移行してみたという記事を書きました。そのときも、Web関連のテストとiOSアプリのテストは別物だと感じました。\n\nそこで今回は、MacやiPhoneの実機に頼らず、WindowsからiOSアプリを確認できる方法を調べました。\n\n最初に結論です。\n・今使える方法：EAS BuildでiOS Simulator向けのアプリを作成し、Appetize\\.ioのクラウド上で動かす。\n・将来有望な方法：ExpoのEAS Simulatorを使い、ブラウザ上でiOS Simulatorを操作する。ただし2026年10月14日時点では限定プレビュー。\n・普段の無料テスト：VitestやPlaywrightをWindows上で動かす。ただしWeb版の検証はiOSアプリの動作確認と同じではない。\n\n今回の解決方法の全体像\n\n今回のポイントは、「Windowsでできるテスト」と「iOSのランタイムが必要なテスト」を分けることです。\n\n「ランタイム」は、プログラムを実際に動作させる環境のことです。例えばWebアプリであればブラウザ、iOSアプリであればiOSの実行環境が該当します。\n\nなぜWindowsだけでiOS Simulatorを直接起動できないのか？\n\nAppleが提供するiOS Simulatorは、開発ツールのXcodeに含まれています。XcodeはmacOS向けなので、通常のWindows PCにインストールして利用することはできません。\n\nただし、シミュレーターが手元のPCではなくクラウド側で動いていれば話は別です。\n\nブラウザ越しにその画面を表示・操作することで、WindowsからでもiOS Simulatorを利用できます。\n\nStep 1\\. まずはWindowsでできるテストを整理する\n\nここで使う技術：VitestとPlaywrightとは？\n\nVitestは、関数やコンポーネントなどの個々の処理を確認するテストツールです。\n\n一方、Playwrightは、ブラウザを操作して画面の動きを検証するツールです。\n\nここで重要なのがWebKitです。\n\nWebKitはSafariにも利用されているブラウザエンジンです。PlaywrightはWindowsでもWebKitを使ったブラウザテストに対応しています。\n\n例えば、Playwrightが導入済みのプロジェクトでは、次のコマンドで必要なブラウザを用意できます。\n\n [code] \n\nplaywright.config.tsにwebkitというプロジェクト名が設定されている場合は、次のように実行できます。\n\n [code] \n\nただし、WebKitによるWeb版テストは、iOSのネイティブアプリを起動したテストではありません。 ここは混同しやすいところです。\n\nStep 2\\. EAS BuildでiOS Simulator向けアプリを作る\n\nここからが今回の本題です。\n\nここで使う技術：EAS Buildとは？\n\nEAS Build（Expo Application Services Build）は、Expoが提供するクラウドビルドサービスです。\n\nビルドとは、ソースコードや必要なファイルをまとめて、実行できるアプリに変換する処理です。\n\n通常、iOSアプリのビルドにはmacOSとXcodeが必要ですが、EAS BuildはクラウドのMac環境でビルドを実行します。そのため、手元のPCがWindowsでもiOS向けのビルドを作成できます。\n\n今回必要なのは、iPhone実機向けではなく、iOS Simulator向けのビルドです。\n\n.appと.ipaの違い\n・.app：iOS Simulator上で起動するアプリ本体。今回はこちらを使用します。\n・.ipa：iPhoneなどの実機への配布に利用するアーカイブ。Appetize\\.ioでは受け付けていません。\n\nなお、EAS BuildのSimulator向け成果物は、.appが.tar.gzなどにまとめられた形式で提供されます。\n\n準備するもの\n・Windows PC\n・Node\\.jsが動作するExpoプロジェクト\n・Expoアカウント\n・Appetize\\.ioアカウント（次のステップで使用）\n\nまず、Expoのアカウントにログインします。\n\n [code] \n\nまだEASプロジェクトとの関連付けが済んでいない場合は、次のコマンドを使います。\n\n [code] \n\neas.jsonを設定する\n\neas.jsonは、EAS Buildの実行条件を指定する設定ファイルです。\n\n既存の設定を消さないよう注意し、buildの中に次のios-simulatorプロファイルを追加します。\n\n [code] \n\n重要なのは次の設定です。\n\n [code] \n\nこれによって、実機向けではなくiOS Simulator向けのアプリを作成します。\n\nあわせて、Expoのアプリ設定にios.bundleIdentifierが必要になった場合は、プロジェクトのアプリ設定に一意の識別子を指定します。\n\nクラウドでビルドする\n\n設定できたら、WindowsのPowerShellで次のコマンドを実行します。\n\n [code] \n\nクラウド側でビルドが実行され、完了するとEASのビルド詳細ページから成果物を取得できます。\n\n注意：このコマンドは実際のクラウドビルドを開始します。 Expoには無料のビルド枠がありますが、利用回数や契約プランによって制限・料金が異なります。実行前にアカウントの残り枠を確認してください。\n\nまた、Expo公式によれば、iOS Simulator向けビルドの作成にはApple Developer Programへの登録は必須ではありません。\n\nStep 3\\. Appetize\\.ioでクラウド上のiOSアプリを動かす\n\nここで使う技術：Appetize\\.ioとは？\n\nAppetize\\.ioは、モバイルアプリをクラウド上の端末環境で動かし、ブラウザから表示・操作できるサービスです。\n\n手元でiOS Simulatorを起動するのではなく、サービス側が用意した環境を使います。\n\n今回の流れは次のとおりです。\n\n1. EAS Buildのビルド詳細画面からSimulator向け成果物をダウンロードする。\n2. 成果物が.appを含む.zipまたは.tar.gzになっていることを確認する。\n3. Appetize\\.ioのアップロード画面を開く。\n4. 成果物をアップロードし、iOSの実行画面からアプリを操作する。\n\n通常のApp Store配布用.ipaをアップロードしても動きません。 Appetize\\.ioが受け付けるのはSimulator向けの.appを含むアーカイブです。\n\n料金はどれくらい？\n\n2026年10月14日時点の公式料金表では、Appetize\\.ioのFreeプランは月30分まで利用でき、月額料金は0ドルです。\n\n短時間の画面確認や、特定の不具合の再現には候補になります。ただし、月30分で継続的な開発のすべてをまかなうのは難しそうです。\n\nなお、EAS Build側の利用枠はAppetize\\.ioとは別に管理されます。\n\nここでの注意点\n\nクラウド側でアプリを起動する以上、個人情報や本番データを扱う際は注意が必要です。\n\n認証、家計簿、精算などの機能を確認する場合は、テスト用のアカウント・テスト用データ・開発用のバックエンドを使い、本番の認証情報や秘密鍵を埋め込まないようにします。\n\nStep 4\\. Expo純正のEAS Simulatorも調べてみた\n\n2026年9月14日、ExpoはMacがなくてもiOSを開発できる新しいクラウドシミュレーターを紹介しました。\n\nこれがEAS Simulatorです。\n\nEAS Simulatorでは、クラウドのiOS Simulatorをブラウザから操作できます。さらに、CodexなどのAIコーディングエージェントがアプリを操作し、スクリーンショットやログを収集する用途も想定されています。\n\n注意（2026年10月14日時点）\nEAS Simulatorは限定プレビュー中であり、誰でも利用できるサービスではありません。利用には早期アクセスの承認が必要です。この記事では、今後利用できるようになる技術として紹介します。\n\nどこまでテストできるのか？\n\n|確認項目 |Windowsローカル|クラウドiOS Simulator|iPhone実機|\n|----------------|-----------|-----------------|--------|\n|金額計算・ロジック |○ |○ |○ |\n|Web版の画面操作 |○ |用途が異なる |用途が異なる |\n|iOSアプリの起動・表示 |× |○ |○ |\n|iOS固有のUIや権限の一部 |× |△〜○ |○ |\n|カメラ・センサー・通知の実機挙動|× |一部に制約 |○ |\n|実機の性能・発熱・電池消費 |× |× |○ |\n\n○は原理上確認できる範囲を示し、私自身の動作確認結果ではありません。機能によって利用可否は異なります。\n\n特に、レシートOCRのようにカメラと画像認識を組み合わせる機能は注意が必要です。シミュレーターに画像を渡して一部の処理を確認できたとしても、実機カメラでの読み取り品質まで保証されるわけではありません。\n\nまた、PlaywrightのWebKitテストに成功しても、それはiOSネイティブアプリの起動確認にはなりません。\n\nまとめ\n\n今回は、WindowsでiOSアプリを開発しているときに直面する、MacもiPhoneも使わずにテストできないのかという疑問について整理しました。\n\nポイントは次の3つです。\n\n1. WindowsだけでもWeb版やロジックのテストはできるが、iOSアプリのテストとは区別する。\n2. EAS Build \\+ Appetize\\.ioなら、実機がなくてもクラウド上のiOS Simulatorでアプリを動かす経路がある。\n3. EAS Simulatorは便利そうだが、現時点では限定プレビューなので、誰でも使える方法として紹介しない。\n\n個人開発では、確認のためだけに新しい端末やMacを購入するのは大きな負担です。\n\nまずはWindowsでできるテストを充実させ、iOS固有の問題はクラウドのSimulatorで確認する。そして公開前には実機で最終チェックする、という使い分けが現実的だと考えています。\n\n同じようにWindowsでiOSアプリの検証方法を探している方の参考になれば幸いです。\n\n参考資料\n・Expo公式：You don’t need a Mac to develop iOS apps（2026年9月14日）\n・Expo公式：EAS Simulator Introduction（限定プレビューに関する注意）\n・Expo公式：EAS Simulator Get started（アクセス確認と起動・停止）\n・Expo公式：Build for iOS Simulators\n・Expo公式：EAS Buildの料金・無料枠\n・Appetize\\.io公式：iOSアプリのアップロード形式\n・Appetize\\.io公式：料金表\n・Playwright公式：Browsers（WebKit）",
+      "metrics": {
+        "likes": 0,
+        "stocks": 0,
+        "comments": 0
+      },
+      "sourceWeight": 3,
+      "lang": "ja",
+      "id": "a83088dd812abd7a",
+      "foundIn": [
+        "qiita"
+      ],
+      "preScore": 0.5883333333333334,
+      "popularityPercentile": 0.48484848484848486,
+      "matchedTopics": [
+        "フロントエンドの新技術"
+      ],
+      "buzz": false,
+      "score": 80,
+      "titleJa": null,
+      "oneLiner": "WindowsからMacやiPhoneなしでiOSアプリを確認する方法を整理した",
+      "takeaways": [
+        "WindowsからiOSアプリの表示を確認できる。",
+        "Appetize.io上で動かす方法が現在利用できる。",
+        "Expoの新機能は2026年10月時点で限定公開である。"
+      ],
+      "keywords": [
+        "Expo",
+        "React Native",
+        "TypeScript",
+        "EAS Build",
+        "Appetize.io",
+        "EAS Simulator"
+      ],
+      "category": "設計・実装ノウハウ",
+      "lane": "build",
+      "readingMinutes": 8,
+      "payoff": "apply",
+      "durability": "ephemeral",
+      "tryPrompt": null
+    },
+    {
+      "source": "github_repo",
+      "sourceLabel": "GitHub 急上昇リポジトリ",
+      "title": "SamuelZ12/research-sources — Lets AI agents read what web search misses on X, Reddit and more",
+      "url": "https://github.com/SamuelZ12/research-sources",
+      "publishedAt": "2026-11-20T19:03:35.000Z",
+      "author": "SamuelZ12",
+      "authorDetail": {
+        "name": "SamuelZ12",
+        "url": "https://github.com/SamuelZ12",
+        "avatarUrl": "https://github.com/SamuelZ12.png?size=120",
+        "bio": "Lets AI agents read what web search misses on X, Reddit and more"
+      },
+      "tags": [
+        "Python",
+        "agent-skills",
+        "linkedin",
+        "reddit",
+        "twitter",
+        "web-scraping",
+        "youtube-transcripts"
+      ],
+      "snippet": "Lets AI agents read what web search misses on X, Reddit and more",
+      "metrics": {
+        "stars": 716
+      },
+      "sourceWeight": 3,
+      "lang": "en",
+      "id": "3d767e286561d127",
+      "foundIn": [
+        "github_repo"
+      ],
+      "preScore": 0.4556918238993711,
+      "popularityPercentile": 0.16981132075471697,
+      "matchedTopics": [
+        "AIエージェント構築",
+        "言語 / ランタイム"
+      ],
+      "buzz": false,
+      "score": 80,
+      "titleJa": "research-sources — AIエージェントが検索外のSNS情報を読む仕組み",
+      "oneLiner": "research-sourcesはAIエージェントがXやRedditなどの検索外情報を読む手段を提供する",
+      "takeaways": [
+        "検索サイトに出ないSNSの情報をAIが扱える。",
+        "XやRedditなど複数の情報源を調べられる。",
+        "動画の文字起こしも調査対象に含めている。"
+      ],
+      "keywords": [
+        "research-sources",
+        "AIエージェント",
+        "X",
+        "Reddit",
+        "LinkedIn",
+        "Webスクレイピング"
+      ],
+      "category": "AI/エージェント",
+      "lane": "build",
+      "readingMinutes": 3,
+      "payoff": "aware",
+      "durability": "ephemeral",
+      "tryPrompt": "# 試すこと\nSamuelZ12/research-sources — Lets AI agents read what web search misses on X, Reddit and more を動かして、README の最初の出力まで到達する\nhttps://github.com/SamuelZ12/research-sources\n\n# 手順\n1. git clone --depth 1 https://github.com/SamuelZ12/research-sources\n2. cd research-sources && ls\n3. README の手順どおりに依存を入れ、最初の出力が出るまで進める\n\n# 確認したいこと\n- README の手順だけで、最初の出力まで到達できるか\n- 動かすのに別途何が必要か（API キー・GUI・別のツール）\n\n# 前提・注意\n- git が入っていること\n- README にビルド手順が無ければ、リポジトリの package.json / Makefile を見る"
+    }
+  ],
+  "stats": {
+    "collected": 483,
+    "afterDedupe": 447,
+    "afterPreScore": 130,
+    "ranked": 130,
+    "bySource": {
+      "qiita": 199,
+      "zenn": 26,
+      "hatena": 2,
+      "hackernews": 71,
+      "devto": 10,
+      "github_release": 23,
+      "github_repo": 83,
+      "rss": 68,
+      "changelog": 1
+    },
+    "byLane": {
+      "security": 9,
+      "know": 8,
+      "build": 8
+    },
+    "estimatedReadMinutes": 43
+  },
+  "topics": [
+    "クラウド / 本番環境構築",
+    "AI支援開発・品質",
+    "セキュアな開発",
+    "AIプロダクトのUI/UX",
+    "AIエージェント構築",
+    "フロントエンドの新技術",
+    "FDE / 業務改革",
+    "成果の測り方・評価",
+    "データ基盤",
+    "言語 / ランタイム"
+  ],
+  "models": {
+    "rank": "gpt-5.6-luna",
+    "summary": "gpt-5.6-luna"
+  },
+  "usage": {
+    "stages": {
+      "community": {
+        "model": "gpt-5.6-luna",
+        "requests": 1,
+        "inputTokens": 4556,
+        "outputTokens": 727,
+        "cacheReadTokens": 0,
+        "elapsedMs": 10020,
+        "estimatedCostUsd": 0.0017836
+      },
+      "radar:resolve": {
+        "model": "gpt-5.6-luna",
+        "requests": 1,
+        "inputTokens": 3667,
+        "outputTokens": 3089,
+        "cacheReadTokens": 0,
+        "elapsedMs": 34703,
+        "estimatedCostUsd": 0.0044402
+      },
+      "release": {
+        "model": "gpt-5.6-luna",
+        "requests": 1,
+        "inputTokens": 7298,
+        "outputTokens": 7811,
+        "cacheReadTokens": 0,
+        "elapsedMs": 70895,
+        "estimatedCostUsd": 0.0108328
+      },
+      "score:security": {
+        "model": "gpt-5.6-luna",
+        "requests": 2,
+        "inputTokens": 6313,
+        "outputTokens": 844,
+        "cacheReadTokens": 1598,
+        "elapsedMs": 11158,
+        "estimatedCostUsd": 0.00230736
+      },
+      "score:know": {
+        "model": "gpt-5.6-luna",
+        "requests": 3,
+        "inputTokens": 17995,
+        "outputTokens": 1692,
+        "cacheReadTokens": 3574,
+        "elapsedMs": 20363,
+        "estimatedCostUsd": 0.00570088
+      },
+      "score:build": {
+        "model": "gpt-5.6-luna",
+        "requests": 3,
+        "inputTokens": 13985,
+        "outputTokens": 1710,
+        "cacheReadTokens": 1864,
+        "elapsedMs": 22157,
+        "estimatedCostUsd": 0.00488628
+      },
+      "describe:know": {
+        "model": "gpt-5.6-luna",
+        "requests": 2,
+        "inputTokens": 12943,
+        "outputTokens": 3631,
+        "cacheReadTokens": 8064,
+        "elapsedMs": 36964,
+        "estimatedCostUsd": 0.00710708
+      },
+      "describe:security": {
+        "model": "gpt-5.6-luna",
+        "requests": 2,
+        "inputTokens": 12271,
+        "outputTokens": 3857,
+        "cacheReadTokens": 8588,
+        "elapsedMs": 41708,
+        "estimatedCostUsd": 0.007254360000000001
+      },
+      "describe:build": {
+        "model": "gpt-5.6-luna",
+        "requests": 2,
+        "inputTokens": 11860,
+        "outputTokens": 4493,
+        "cacheReadTokens": 8057,
+        "elapsedMs": 47004,
+        "estimatedCostUsd": 0.00792474
+      },
+      "deep:security": {
+        "model": "gpt-5.6-luna",
+        "requests": 3,
+        "inputTokens": 18414,
+        "outputTokens": 8254,
+        "cacheReadTokens": 24824,
+        "elapsedMs": 78028,
+        "estimatedCostUsd": 0.01408408
+      },
+      "deep:know": {
+        "model": "gpt-5.6-luna",
+        "requests": 2,
+        "inputTokens": 13829,
+        "outputTokens": 3855,
+        "cacheReadTokens": 11987,
+        "elapsedMs": 44896,
+        "estimatedCostUsd": 0.007631539999999999
+      },
+      "deep:build": {
+        "model": "gpt-5.6-luna",
+        "requests": 2,
+        "inputTokens": 25077,
+        "outputTokens": 6446,
+        "cacheReadTokens": 15805,
+        "elapsedMs": 57538,
+        "estimatedCostUsd": 0.0130667
+      },
+      "digest-summary": {
+        "model": "gpt-5.6-luna",
+        "requests": 1,
+        "inputTokens": 4736,
+        "outputTokens": 226,
+        "cacheReadTokens": 0,
+        "elapsedMs": 3037,
+        "estimatedCostUsd": 0.0012184000000000001
+      },
+      "digest-outlook": {
+        "model": "gpt-5.6-luna",
+        "requests": 1,
+        "inputTokens": 5656,
+        "outputTokens": 385,
+        "cacheReadTokens": 0,
+        "elapsedMs": 5119,
+        "estimatedCostUsd": 0.0015932000000000001
+      }
+    },
+    "totalCostUsd": 0.0898
+  },
+  "notes": []
+}
