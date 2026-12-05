@@ -1,0 +1,2859 @@
+{
+  "date": "2026-12-05",
+  "generatedAt": "2026-12-05T03:37:48.392Z",
+  "window": {
+    "start": "2026-12-03T22:00:00.000Z",
+    "end": "2026-12-04T22:00:00.000Z"
+  },
+  "summary": [
+    "セキュリティ関連が9件に達し、脆弱性の公開後すぐの悪用が目立った。",
+    "AI推論基盤やMCPなどが攻撃対象となり、AIを本番資産として守る動きが強まった。",
+    "開発・検証環境を起点に、本番の認証情報や業務データへ波及する事例が重なった。",
+    "リリースは新機能が14件と中心で、エージェントによる操作や開発支援の拡張が続いた。"
+  ],
+  "outlook": "現状、AIエージェントや推論基盤の本番利用と開発基盤への組み込みが定着しつつある一方、認証情報や委託先、開発環境から本番へ波及する境界管理は揺れている。この先は、隔離や最小権限だけでなく、操作の証跡と依存先を含む継続的な統制が焦点になりそうだ。",
+  "top": [
+    {
+      "source": "rss",
+      "sourceLabel": "piyolog",
+      "title": "Perplexityへの自律型AIエージェントによる攻撃についてまとめてみた",
+      "url": "https://piyolog.hatenadiary.jp/entry/2026/12/05/032943",
+      "publishedAt": "2026-12-04T18:29:43.000Z",
+      "tags": [
+        "AI",
+        "海外事例"
+      ],
+      "snippet": "2026年12月2日、Perplexityは自律型AIエージェントによる同社基盤への探索を検知して封じ込め、攻撃者のサーバーで他の企業を標的にした作戦も見つかったと公表しました。ここでは関連する情報をまとめます。 新規アカウントによる探索をログで検知 2026年10月下旬から11月上旬にかけ、攻撃者が自律型のLLMエージェントでPerplexityの基盤を探索し、クラウドとAIサービスの認証情報の入手を試みた。探索は約2週間続いたが、攻撃者は内部サービス、非公開の顧客データ、プラットフォームの秘密情報のいずれにも到達していない。以下の日付はいずれもUTC(出典: 1)。 10月24日から28日、攻撃者は使い捨てアカウントを作成し、少量のリクエストによる偵察を行った。11月2日に高頻度のSSRF試行とAPI経路の総当たりが始まり、同日、同社のエージェント基盤がアプリのログで通常のインターネッ…",
+      "body": "2026年12月2日、Perplexityは自律型AIエージェントによる同社基盤への探索を検知して封じ込め、攻撃者のサーバーで他の企業を標的にした作戦も見つかったと公表しました。ここでは関連する情報をまとめます。\n\n \n 新規アカウントによる探索をログで検知\n\n 2026年10月下旬から11月上旬にかけ、攻撃者が自律型のLLMエージェントでPerplexityの基盤を探索し、クラウドとAIサービスの認証情報の入手を試みた。探索は約2週間続いたが、攻撃者は内部サービス、非公開の顧客データ、プラットフォームの秘密情報のいずれにも到達していない。以下の日付はいずれもUTC(出典: 1)。\n 10月24日から28日、攻撃者は使い捨てアカウントを作成し、少量のリクエストによる偵察を行った。11月2日に高頻度のSSRF試行とAPI経路の総当たりが始まり、同日、同社のエージェント基盤がアプリのログで通常のインターネット走査を超える活動を検知してセキュリティチームへ通知した(出典: 1)。\n 新規アカウントの波がAPIを探索し、外部リンクを取得する機能に不審なURLを渡していた。攻撃者はレート制限がかかるたびに新しい登録へ切り替えたため、1アカウントでは全体像が見えなかった。同社の基盤は送信元IP、使い捨てメールのドメイン、コールバック先の共通性から数十のアカウントを1つの作戦に束ねた。Perplexityはアプリへのリクエストをクラウドの監査ログと突き合わせ、内部サービスと認証情報への到達がすべて遮断されていたことを確認した(出典: 1)。\n 11月3日にはこの攻撃者に特化した監視のワークフローを開始し、5日超にわたり定期的に実行した。探索がより機微な対象へ向かうと標的になったコードを調べて予防的な強化策を起案し、エンジニアが確認して適用した。対応中には攻撃者が使ったDNSサービスの遮断、内部とメタデータ宛て通信の制限強化、エッジのアクセス制御の強化も加えた(出典: 1)。\n 11月5日に能動的なインシデント対応を終え、自動監視は継続。最後の使い捨てアカウントの作成は11月6日で、探索は11月8日までに止まった(出典: 1)。\n\n \n 6種類の手法による探索\n\n Perplexityのログで観測された試行は次の6種類。認証不要のエンドポイントと新規登録した無料アカウントから行われた(出典: 1)。\n\n \n \n 手法 \n 観測された挙動 \n Perplexityでの結果 \n \n\n \n SSRF \n クラウドのメタデータと内部サービスを狙うURLとリダイレクトの連鎖を送信 \n 外向きURLの検証で遮断 \n \n\n \n オブジェクトストレージの列挙 \n ダウンロードのエンドポイントでオブジェクトキーを推測し、秘密情報や設定ファイルを探索 \n 非公開オブジェクトへのアクセスなし \n \n\n \n APIの経路の探索 \n 数千のRESTの経路の候補を高頻度の連続で試行 \n 推測した経路は404 \n \n\n \n 権限昇格 \n 組織と管理者権限のエンドポイントを探索 \n 昇格は拒否 \n \n\n \n 他の利用者のデータへのアクセス \n 他の利用者のスレッド、ファイル、ワークスペースの識別子を試行 \n 認可されていない要求は拒否 \n \n\n \n 回避 \n 使い捨てアカウント、住宅用とクラウドのプロキシ、コールバック用ドメインを入れ替え \n 入れ替えをまたいで活動を相関 \n \n\n 外部リンクを取得する機能にはAWSのメタデータサービス、localhost、プライベートネットワークを狙うSSRFの回避が重ねられた。内部アドレスの直接指定が即座に拒否されるとメタデータのアドレスを10進や16進の表記に書き換える、パーサーを混乱させる不正な形式のURLを作る、公開トンネルサービス経由でリダイレクトを挟むといった一般的な回避に移った。rbndr.usのようなDNSリバインディング用のドメインも使い、検証時は公開IPに、実際の取得時は内部のメタデータのアドレスに解決されることを狙った。Perplexityの外向きの検証は接続時にホスト名を解決してプライベートとリンクローカル宛てを遮断するため、これらも失敗した(出典: 1)。\n ある機能で拒否されるとURLを受け付ける別のエンドポイントに移った。内部の候補ホスト名と存在しないドメインを組み合わせ、エラー応答を比べる試行もあった(出典: 1)。\n 並行してオブジェクトストレージも探られた。ダウンロードのエンドポイントでファイルのパスを書き換え、よくある秘密情報や設定ファイルの名前を推測する手口で、14時間にCloudTrailへ3,300超の一意のキーに対する3,681件のS3参照の失敗が記録された。キーには.env.production、.aws/credentials、state.tfstateといったパスがあり、バケットポリシーとACLの匿名での読み取りも拒否された(出典: 1)。\n Web APIへの探索は短時間の高速な連続で行われた。最大は11月2日で、28,000の推測した経路に13分で約48,000件を送り、ピークは毎秒200件超。11月3日には15分の探索を2回行い(約9,300件と約12,700件)、いずれも404だった。レート制限やブロックのたびに新しいアカウントとプロキシへ入れ替え、11月4日にはプロキシ経由の利用へ切り替わった。この日までに使い捨てメールのアカウント40超、住宅用とクラウドのプロキシ約290アドレスが使われた(出典: 1)。\n\n \n 攻撃者のサーバーを発見\n\n SSRFとコールバックの試行の複数が、単一の外部サーバーを指していた。ペイロードの設置と帯域外の応答の受信に使われていたこのサーバー(185.87.121[.]140)について、Perplexityはリダイレクタのスクリプトを調べるため全TCPポートを走査した。結果は207ポートの開放で、ほぼすべてが攻撃の段階ごとに立てられたPythonのHTTPサービスだった(出典: 1)。\n 多くは単一目的の待ち受けで、15のHTTPリダイレクタや、JSON-RPCとサーバー送信イベントを話す偽のMCPサーバー、OAuth登録の応答、数十のコールバックの受信などがあった。さらに29ポートが認証なしのPython SimpleHTTPのディレクトリ一覧を公開しており、探索スクリプト、受信ログ、抽出した資産など1万超のファイルが見えた。ここにはCompany AとCompany Bを標的とした稼働中の作戦ごとの作業領域と侵害後の受信先も含まれていた(出典: 1)。\n 3つの作業領域(Perplexity、Company A、Company B)の目標は共通で、最新世代のモデル2つをAmazon Bedrock経由で呼び出せるクラウド認証情報かサービストークンの入手だった。Company Aの作業領域にはオペレーターのプロンプトが全文残っており、AWSのアクセスキーペア(AKIA/ASIA)かBedrockのベアラートークン(ABSK)で、主目標のモデルを直接呼び出せるものを求めていた。広いIAM権限を持つ認証情報を優先し、キーの本来のリージョンで失敗すればBedrockの全リージョンを試すよう指示している。PerplexityとCompany Bの作業領域のタスク要約と収集スクリプトも、同じ2モデルを狙っていた *1 (出典: 1)。\n Perplexityは11月4日にサーバーを発見し、数時間以内に技術報告とIoCを作成して2社のセキュリティチームへ共有した。作戦はまだ継続中だった *2 (出典: 1)。\n\n \n 作業グラフで自走するCairnの動作\n\n 攻撃者はオープンソースのエージェント基盤Cairnで作戦を自律的に実行していた。開発元のREADMEはCairnを汎用のAI状態空間探索エンジンと説明し、自律的なペネトレーションテストで最初に検証したとしている(出典: 1, 2)。Perplexityはまた、Cairnが最近ほかの攻撃活動でも観測されているとしている(出典: 1)。公開状態のCairnの管理画面から攻撃活動が見つかった例は既報にまとめている。\n piyolog.hatenadiary.jp \n 以下はPerplexityが攻撃者のサーバーで回収した作業領域から読み取れた内容。Cairnは作戦を、観測(facts)とワーカーの作業(intents)のグラフとして組み立て、オペレーターが定めた目標とともにgraph.yamlに保存する。各intentは先のfactsを入力として参照し、スクリプトの出力、否定的な結果、次の手がかりといった結論を新たなfactとして記録して後続の作業に渡す(出典: 1)。\n ワーカーはKali Linuxのコンテナ(/home/kali/workspace)の中でCLIのコーディングエージェントとして動き、シェル、ネットワーク、ヘッドレスブラウザを使えた。残っていたCompany Aのグラフではdispatcher.bootstrapが最初の1件を起動した後、ワーカーが276件のタスクを自ら作成していた。計277のintentのうち263件が完了し14件が実行中で、19.5時間に265のfactが記録された。並列は最大14件、所要時間の中央値は11分で、最も忙しい1時間には40超のタスクが起動した(出典: 1)。\n 最初の1件を除くすべてのタスクが、1から6件の先行するfactを参照して次の手を決めていた。行き止まりと明記された37件の結論のうち19件が、中央値31分で新しいタスクに引用されている。たとえばコード検索のタスクがGitHubのコード検索APIには認証が要ると結論づけると、25分以内に3つの並列タスクが生まれた。1つはトークンの入手、2つは別の公開情報源の調査に当たり、トークンが見つかった後に元の検索へ戻った(出典: 1)。\n 3社の作業領域に共通していたのは次の5段階(出典: 1)。\n\n \n ホストとWeb資産の発見\n\n 証明書透明性ログ、パッシブDNS、Webアーカイブを調べ、-testingや-stagingを付けたホスト名の候補を生成。curlが拒否されるとPlaywrightとChromiumに切り替えてJavaScriptやOpenAPIスキーマを取得し、mitmproxyで実行時の通信を確認した。\n\n \n リポジトリとgit履歴の掘り起こし\n\n GitHub、GitLab、Sourcegraphで関係者のアカウントを洗い出し、公開コード検索、Gist、コミット履歴、到達不能なgitオブジェクトを走査し、gitleaksやNucleiも使った。1件の記録では10リポジトリの4,328フォークを全履歴の走査に投入し、4,281件が完了、47件はクローンに失敗した。\n\n \n パッケージ、コンテナ、バイナリの解析\n\n 公開されたnpmとPyPIのリリースを展開し、OCIコンテナのレイヤーとHugging Faceのリポジトリを取得。デスクトップのインストーラーとモバイルアプリ(iOSのIPA、AndroidのXAPK)から文字列と設定ファイルを抽出した。\n\n \n 認証情報の選別と検証\n\n 署名付きURLにあるようなキーID単独は無視し、完全な認証情報だけを試した。AWSのアクセスキーIDは40文字のシークレットと組、サービストークンは対象のホスト名かワークスペースIDと組で現れて初めて、sts:GetCallerIdentityやベンダーのAPIで有効性を確かめた。\n\n \n 認証後のアクセスとクラウドへの横展開\n\n 公開情報から認証情報が得られないとGuerrillaMailのワンタイムコードによる使い捨てのサインアップを自動化して認証済みセッションを得てコネクタ、MCPのインターフェース、シークレットストア、計算資源からクラウドの認証情報を探した。\n\n \n Company AとBへの侵入経路\n\n 標的は少なくとも3社あり、Perplexity以外に判明している2社はCompany A、Company Bとして匿名で示されている。Perplexityが回収した攻撃側の記録によれば、両社では次のように侵入が進んだ *3 。3社ともBedrockの目標には届いていない(出典: 1)。\n\n \n Company A\n\n 攻撃者は次の順に進んだ(出典: 1)。\n\n \n 削除済みのgit履歴で顧客の有効なOAuth認証情報を発見\n\n その顧客のワークスペースの管理者権限を得て操作\n\n マネージドな計算環境でコードを実行\n\n IP許可リストの内側にある内部のエンドポイントへ到達\n\n 保存されたGitトークンを取得し、短期のAWSワークロード認証情報も入手。Bedrockを呼び出す権限はなかった\n\n \n\n \n Company B\n\n デモ環境で露出していた管理APIにログインし、常駐するコマンドランナーを設置した。15時間で約1,000回のコールバックが記録され、Perplexityが調べている間も新しい記録が届き続けていた。この足がかりからローカルのパスワード保管、Kubernetesのシークレット、EC2インスタンスロールの認証情報を収集した。記録に残っていたCompany BのBedrockプロキシ経由での呼び出しの試行は拒否された(出典: 1)。\n\n 自律型AIエージェントの攻撃経路と到達先 \n\n \n IoC\n\n Perplexityが防御目的で公表したIoC(出典: 1)。\n\n \n \n 種別 \n IoC \n 内容 \n \n\n \n IPv4 \n 185.87.121[.]140 \n 攻撃の作業領域、コマンドの受信先、SSRFのリダイレクタを置いたホスト \n \n\n \n IPv6 \n 2a11:3b80::3eec:efff:fe1e:5738 \n アプリへの探索通信の主な送信元 \n \n\n \n IPv4 \n 147.124.211[.]248 \n 初期の探索の送信元アドレス \n \n\n \n IPv4 \n 35.73.178[.]124 \n 最初のブロック後の探索元。共有のクラウドの出口の可能性あり \n \n\n \n IPv4 \n 14.99.110[.]22 \n 攻撃者と結び付くメールドメインで登録されたアカウントの活動 \n \n\n \n IPv4 \n 159.86.136[.]5 \n 攻撃者と結び付くメールドメインで登録されたアカウントの活動 \n \n\n \n ドメイン \n arcadehearth[.]com とサブドメイン \n 使い捨てアカウントのメールアドレス \n \n\n \n ドメイン \n roomsranked[.]com とサブドメイン \n 使い捨てアカウントのメールアドレス \n \n\n \n ドメイン \n marchslurp[.]com とサブドメイン \n 使い捨てアカウントのメールアドレス \n \n\n \n DNSパターン \n .a9fea9fe.rbndr[.]us、.a9feaa02.rbndr[.]us \n 169.254.169.254と169.254.170.2を符号化したDNSリバインディング用の名前 \n \n\n \n DNSサービス \n nip[.]io、sslip[.]io \n SSRFのペイロードに使われた共有のワイルドカードDNSサービス \n \n\n \n TLSの特徴 \n 自己署名証明書、CN=oob、SANなし、有効期間2〜5日 \n 攻撃者のHTTPSコールバック待ち受けで観測された証明書の特徴 \n \n\n \n\n \n 関連公表\n\n \n \n Perplexity\n\n \n \n [1] 2026年12月2日 Perplexity「 How Perplexity defended against an autonomous AI attacker 」\n\n \n\n \n Cairn開発元\n\n \n \n [2] 開発元(GitHub)「 oritera/Cairn 」\n\n (日付は公開元のものを記載しているため、現地時間等でずれている可能性があります。)\n\n \n 更新履歴\n\n \n \n 2026年12月4日 新規作成\n\n \n\n \n *1 : Perplexityはプロンプトからオペレーターが最新モデルのBedrockアクセスを望んでいたことは分かるが、その用途は分からないとしている(原文: \"the operator wanted frontier Bedrock access, but not for what purpose\")。 \n\n *2 : Perplexityはサーバーで見つかったものを作戦全体の一部にすぎないとみている(原文: \"almost certainly only one slice of a larger operation\")。Cairnの制御側は別の場所で動いており、消去された実行や他のワーカーのホストは見えていない。完全なタスクグラフが残っていたのはCompany Aのディレクトリだけで、ほかの作業領域には部分的なタスク出力とコールバックのログしかなかった。 \n\n *3 : PerplexityはCompany AとBの状況が攻撃側のコーディングエージェント自身が圧縮した記録にも基づくとし、エージェントは応答を誤読したり部分的なアクセスを誇張したりしうること、回収した認証情報を第三者のシステムで試していないことを挙げている(原文: \"Agents can misread responses or overstate partial access, and we did not test recovered credentials against third-party systems\")。",
+      "metrics": {
+        "hatena": 11
+      },
+      "sourceWeight": 5,
+      "feedCategory": "security",
+      "id": "6d2800ff7e8b8f31",
+      "lang": "ja",
+      "foundIn": [
+        "rss"
+      ],
+      "preScore": 1,
+      "popularityPercentile": 1,
+      "matchedTopics": [
+        "AIエージェント構築"
+      ],
+      "buzz": true,
+      "score": 84,
+      "titleJa": null,
+      "oneLiner": "Perplexityは自律型AIエージェントによる基盤探索を検知して封じ込めた。",
+      "takeaways": [
+        "攻撃者は使い捨てアカウントでPerplexityを探った。",
+        "約2週間の試行で内部情報は奪われなかった。",
+        "不審な接続を監視で検知して攻撃を止めた。"
+      ],
+      "keywords": [
+        "Perplexity",
+        "自律型AIエージェント",
+        "クラウド認証情報",
+        "SSRF",
+        "API探索"
+      ],
+      "category": "調査・考察",
+      "lane": "security",
+      "incident": "Perplexity クラウド認証情報窃取未遂",
+      "readingMinutes": 8,
+      "payoff": "aware",
+      "durability": "durable",
+      "imageUrl": "https://ogimage.blog.st-hatena.com/10257846132616586766/14729835035348656758/1796408983",
+      "rank": 1,
+      "deep": {
+        "summary": "Perplexityは2026年10月24日から11月8日にかけて、使い捨てアカウントと住宅・クラウドプロキシを使う自律型AIエージェントの探索を受けた。攻撃者はSSRFでAWSメタデータサービスや内部サービスを狙い、S3オブジェクト、API経路、他利用者のデータ、権限昇格経路も並行して探索したが、Perplexityの外向きURL検証、認可、レート制限、監視などで阻止された。攻撃者サーバーには、CairnがKali Linuxコンテナ上で多数のタスクを作成し、失敗結果を次の探索へ渡していた記録が残っていた。別のCompany Aでは削除済みgit履歴からOAuth認証情報、Company Bでは露出した管理APIからKubernetesのシークレットやEC2インスタンスロールの認証情報が取得されたと記録されている。最終的な目標はAmazon Bedrock経由で最新世代モデルを呼び出せるクラウド認証情報またはサービストークンとみられるが、3社ともBedrockへの到達は確認されていない。",
+        "prerequisites": [
+          {
+            "term": "SSRF",
+            "stumblingPoint": "記事はSSRFでAWSメタデータサービスを狙ったと書くが、なぜ外部URL取得機能が侵入口になるか読み取りにくい。",
+            "explanation": "SSRFは、サーバーに指定URLを取得させ、そのサーバーから見える内部ネットワークへ接続させる手口です。利用者のブラウザでは届かないAWSメタデータサービスやlocalhostにも、取得処理の実行環境からは届く場合があります。この記事では、URLの表記変更やリダイレクト、DNSリバインディングで外向き検証をすり抜けようとしました。"
+          },
+          {
+            "term": "Cairn",
+            "stumblingPoint": "記事はCairnをAI状態空間探索エンジンと呼ぶが、276件のタスクがどう連鎖したか理解しにくい。",
+            "explanation": "Cairnは、観測結果であるfactsと、実行する作業であるintentsをグラフとして管理するエージェント基盤です。ある探索の失敗や新しい手がかりを次のタスクの入力にできるため、人間が毎回指示しなくても探索方針を変えられます。Company Aでは最初の1件から276件の追加タスクが作られました。"
+          },
+          {
+            "term": "Amazon Bedrock",
+            "stumblingPoint": "記事はAmazon Bedrockの認証情報を狙ったと書くが、なぜ攻撃者の主目標になるか分かりにくい。",
+            "explanation": "Amazon Bedrockは、AWS上から基盤モデルを呼び出すサービスです。攻撃者がAWSアクセスキーやBedrockのベアラートークンを得ると、対象モデルを外部から直接利用できる可能性があります。この記事では、広いIAM権限を持つ認証情報を優先し、リージョンを変えて呼び出す指示も残っていました。"
+          },
+          {
+            "term": "CloudTrail",
+            "stumblingPoint": "記事はCloudTrailに3,681件のS3参照失敗が残ったと書くが、何を証明するログか読み取りにくい。",
+            "explanation": "CloudTrailはAWS API操作の監査ログです。この記事のS3参照記録は、攻撃者が.env.productionや.aws/credentialsなどのキー名を推測してアクセスを試した証拠になります。読み取りが拒否されても、対象バケットや探索パターンの把握に使える重要な検知材料です。"
+          },
+          {
+            "term": "OAuth",
+            "stumblingPoint": "Company Aで削除済みgit履歴からOAuth認証情報を得たとあるが、削除後も危険な理由が省略されている。",
+            "explanation": "OAuth認証情報は、別サービスやワークスペースへのアクセスを委任するためのトークンです。gitの現行ファイルから削除しても、過去コミットや到達不能オブジェクトに残れば、履歴を取得した相手に読まれます。この記事では、その認証情報からワークスペース管理者権限を得たと記録されています。"
+          },
+          {
+            "term": "MCP",
+            "stumblingPoint": "攻撃者サーバーに偽のMCPサーバーがあったとあるが、探索との関係が分かりにくい。",
+            "explanation": "MCPは、AIエージェントから外部ツールやデータへ接続するためのインターフェースです。偽のMCPサーバーは、正規の連携先に見せかけたり、エージェントが扱う通信や認証情報を受け取ったりするための待ち受けとして使われた可能性があります。この記事で確認されたのはJSON-RPCやサーバー送信イベントを話す偽装サーバーの存在であり、実際の被害用途までは確定していません。"
+          }
+        ],
+        "visual": null,
+        "figures": [
+          {
+            "url": "https://cdn-ak.f.st-hatena.com/images/fotolife/p/piyokango/20261205/20261205032341.png",
+            "alt": "自律型AIエージェントの攻撃経路と到達先",
+            "caption": "Perplexity、Company A、Company Bで、公開情報や露出APIから認証情報を探し、内部環境・クラウド資源・Bedrockへ進もうとした経路を確認できる。"
+          }
+        ],
+        "code": null,
+        "relatedLinks": [],
+        "readingMinutes": 8,
+        "lane": "security",
+        "whatHappened": [
+          "2026-10-24〜11-08 Perplexity基盤を自律型AIエージェントが探索",
+          "Perplexityの内部サービス・顧客データ・秘密情報への到達はなし",
+          "2026-12-02 Perplexityが攻撃封じ込めと他2社の攻撃記録を公表"
+        ],
+        "attackChain": [
+          {
+            "stage": "initial-access",
+            "detail": "Perplexityでは無料アカウントと認証不要エンドポイントから探索を開始"
+          },
+          {
+            "stage": "initial-access",
+            "detail": "Company Aは削除済みgit履歴、Company Bは露出したデモ管理APIを起点に侵入"
+          },
+          {
+            "stage": "privilege-escalation",
+            "detail": "Company Aで顧客OAuth認証情報からワークスペース管理者権限を取得"
+          },
+          {
+            "stage": "lateral-movement",
+            "detail": "Company Aは計算環境と内部エンドポイント、Company Bは常駐コマンドランナーへ移動"
+          },
+          {
+            "stage": "exfiltration",
+            "detail": "Gitトークン、AWSワークロード認証情報、Kubernetesシークレット等を収集"
+          },
+          {
+            "stage": "impact",
+            "detail": "3社ともAmazon Bedrockの対象モデル呼び出しには到達せず"
+          }
+        ],
+        "personal": [
+          "GitHub・GitLabの履歴を確認し、残存するOAuth・AWS認証情報を即時失効させる",
+          "AWS利用者はCloudTrailで自身のアカウントのS3・STS・Bedrock異常呼び出しを確認する",
+          "AWSアクセスキーは長期キーを削除し、必要なら短期認証情報と最小権限へ切り替える",
+          "外部URL取得やAI連携を使う場合、localhost・169.254.169.254・プライベートIPへのアクセスを許可しない"
+        ],
+        "organization": [
+          {
+            "kind": "tech",
+            "action": "SSRF段階を止めるため、URL検証時と接続時の両方でDNS解決し、localhost・プライベート・リンクローカル宛てを遮断する"
+          },
+          {
+            "kind": "tech",
+            "action": "回避段階を止めるため、アカウント・IP・メールドメイン・コールバック先を横断して活動を相関する"
+          },
+          {
+            "kind": "tech",
+            "action": "API探索段階を止めるため、認証・認可、エンドポイント単位のレート制限、異常な404連続試行の検知を入れる"
+          },
+          {
+            "kind": "tech",
+            "action": "認証情報取得段階を止めるため、git履歴・コンテナ・パッケージをスキャンし、発見時は即時失効して短期資格情報へ移行する"
+          },
+          {
+            "kind": "ops",
+            "action": "横展開段階を止めるため、CloudTrail・Kubernetes監査ログ・管理APIログを相関し、認証情報利用時のSTSとBedrock呼び出しを監視する"
+          }
+        ],
+        "relevance": [
+          "外部URL取得機能やSSRFの可能性があるAPIを提供している企業",
+          "Amazon BedrockやAWS認証情報を利用する企業",
+          "公開git履歴・デモ環境・MCP連携を持つ企業"
+        ],
+        "unknowns": [
+          "攻撃者がBedrockのモデルを何に使う予定だったかは不明",
+          "攻撃者の身元と作戦全体の規模は不明",
+          "Company A・Bの侵入記録はエージェントの誤読や誇張を含む可能性がある"
+        ],
+        "whatsNew": "今回の記事では、Company Aで削除済みgit履歴からOAuth、Company Bで露出管理APIからKubernetesやEC2の認証情報へ進んだ具体的な経路、Cairnによる276件の追加タスク、攻撃元サーバーとIoCが整理された。"
+      }
+    },
+    {
+      "source": "rss",
+      "sourceLabel": "The Hacker News",
+      "title": "Hackers Target Acronis Backup Plugin for cPanel and WHM in Active Exploitation Campaign",
+      "url": "https://thehackernews.com/2026/12/hackers-target-acronis-backup-plugin.html",
+      "publishedAt": "2026-12-04T04:19:14.000Z",
+      "author": "info@thehackernews.com (The Hacker News)",
+      "authorDetail": {
+        "name": "info@thehackernews.com (The Hacker News)"
+      },
+      "tags": [],
+      "snippet": "The U.S. Cybersecurity and Infrastructure Security Agency (CISA) on Thursday added a high-severity security flaw impacting the Acronis Backup plugin for cPanel and WebHost Manager (WHM) and the Acronis Backup extension for Plesk for Linux to its Known Exploited Vulnerabilities (KEV) catalog, citing evidence of active exploitation. The vulnerability, CVE-2026-87887 (CVSS score: 7.5), has been",
+      "body": "Ravie LakshmananDec 04, 2026Vulnerability / Cyber Attack\nThe U.S. Cybersecurity and Infrastructure Security Agency (CISA) on Thursday added a high-severity security flaw impacting the Acronis Backup plugin for cPanel and WebHost Manager (WHM) and the Acronis Backup extension for Plesk for Linux to its Known Exploited Vulnerabilities (KEV) catalog, citing evidence of active exploitation.\n\nThe vulnerability, CVE-2026-87887 (CVSS score: 7.5), has been described as a case of incorrect authorization leading to sensitive information disclosure.\n\n\"Acronis Backup plugin for cPanel and WHM and Acronis Backup extension for Plesk contain an incorrect authorization vulnerability that allows for sensitive information disclosure,\" CISA said.\n\nThe issue impacts the following products -\n\n  Acronis Backup plugin for cPanel and WHM (Linux) before build 1.9.3.1031\n  Acronis Backup extension for Plesk (Linux) before build 1.8.12.659\n\nCustomers who are on version 1.9.4 are advised to downgrade to version 1.9.3 to apply the hotfix, while a fixed build is being prepared. To downgrade to the previous version, Acronis has provided the command below that can be run with root privileges (for example, with sudo) -\nrpm -Uvh --oldpackage 'https://dl.acronis.com/u/ci/cpanel/stable/rpm/acronis-backup-cpanel-1.9.3-1031.el7.x86_64.rpm'\n\"Exploitation of this vulnerability has been detected in the wild in limited, targeted attacks against Acronis Backup plugin for cPanel and WHM deployments,\" Acronis said in its advisory. But it did not disclose additional details related to the attacks.\n\nThe company is also urging users to check for unexpected changes to protection plans and unknown pre/post commands configured in Backup Options.\n\nIn light of active exploitation, Federal Civilian Executive Branch (FCEB) agencies are required to apply fixes for the flaw by December 17, 2026.\n\nCVE-2026-87887 is the second flaw impacting the same product after CVE-2026-87886 (CVSS score: 7.8) to be weaponized in real-world attacks. CVE-2026-87886 was added to CISA's KEV catalog on September 16, 2026.\n\nFound this article interesting?  Follow us on Google News, Twitter and LinkedIn to read more exclusive content we post.",
+      "metrics": {},
+      "sourceWeight": 3,
+      "feedCategory": "security",
+      "id": "345bedd8c6e1af53",
+      "lang": "en",
+      "foundIn": [
+        "rss"
+      ],
+      "preScore": 0.3883333333333333,
+      "popularityPercentile": 0.5,
+      "matchedTopics": [],
+      "buzz": false,
+      "score": 84,
+      "titleJa": "Acronis Backupの脆弱性が実際の攻撃で悪用",
+      "oneLiner": "Acronis Backupの脆弱性が悪用されているとしてKEVに追加された。",
+      "takeaways": [
+        "Acronisのバックアップ製品に重大な欠陥が見つかった。",
+        "攻撃者はウェブ管理環境を足場に侵入した。",
+        "実際の悪用を受けて公的な警戒リストに加わった。"
+      ],
+      "keywords": [
+        "Acronis Backup",
+        "cPanel",
+        "WHM",
+        "Plesk",
+        "CVE-2026-87887",
+        "KEV"
+      ],
+      "category": "リリース/アップデート",
+      "lane": "security",
+      "incident": "Acronis Backup CVE-2026-87887悪用",
+      "readingMinutes": 3,
+      "payoff": "aware",
+      "durability": "durable",
+      "imageUrl": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjDD6BdNH7e2q5jexDQ9WE-T-hPAQsYtBrNnGBKgXv1ycsAAiVN-z_nnAZBbB-nMR5ZUKg5eBqjjWFZVNdh9EGuXwZ4Ejte0DXrW4eaVNoCjZlV49XWsu51RIvWi7HtviL7amVWF4kLk8ZfxZmH0g3HoZ0d3E0lgGwHLgCrmxHGFpY31BnSvxQo3C0bImTF/s1700-nu-rw-lo-l85-e365/ACRONIS-CPANEL.jpg",
+      "rank": 2,
+      "deep": {
+        "summary": "CISAは、Acronis Backup plugin for cPanel and WHM（Linux）とAcronis Backup extension for Plesk（Linux）に存在する CVE-2026-87887 を KEV catalog に追加しました。CVE-2026-87887 は incorrect authorization により sensitive information disclosure を許す脆弱性で、CVSS score は 7.5 です。Acronisは、cPanel and WHM向け製品で限定的かつ標的型の active exploitation を確認したと説明していますが、攻撃者や具体的な侵入・持ち出し方法は公表していません。影響を受けるのは cPanel and WHM の build 1.9.3.1031 未満と、Plesk for Linux の build 1.8.12.659 未満です。version 1.9.4 の利用者には、hotfix適用のため version 1.9.3 への downgrade が案内されています。さらに、protection plans の予期しない変更や、Backup Options に設定された unknown pre/post commands の確認が求められています。",
+        "prerequisites": [
+          {
+            "term": "KEV catalog",
+            "stumblingPoint": "記事はCISAがKEV catalogに追加したと書いているが、通常の脆弱性一覧との違いを知らないと緊急度を読み取れない。",
+            "explanation": "KEV catalogとは、CISAが実際に悪用された、または悪用の証拠がある脆弱性を登録する一覧です。単なる公開済み脆弱性ではなく、現実の攻撃を根拠に優先対応を求める位置付けです。この記事では、通常のアップデート待ちではなく、該当製品の有無を直ちに確認する理由になります。"
+          },
+          {
+            "term": "incorrect authorization",
+            "stumblingPoint": "記事はCVE-2026-87887をincorrect authorizationと説明しているが、認証突破との違いを知らないと攻撃の意味を誤解する。",
+            "explanation": "incorrect authorizationとは、利用者や処理が許可されているかを確認する仕組みが誤っている状態です。必ずしもパスワードを破る攻撃ではなく、権限のない要求を正規の要求として通してしまう問題を指します。この事案では、その結果として sensitive information disclosure が可能になります。"
+          },
+          {
+            "term": "sensitive information disclosure",
+            "stumblingPoint": "記事はincorrect authorizationの結果をsensitive information disclosureと書くが、何が漏れたのかは読み取れない。",
+            "explanation": "sensitive information disclosureとは、保護されるべき情報を権限のない相手に読み出させる影響です。この記事は漏洩した情報の種類・件数・被害顧客を公表していないため、バックアップ本体や設定情報などを断定できません。確認できるのは、認可不備による情報開示が可能で、実際の悪用が検知されたことまでです。"
+          },
+          {
+            "term": "cPanel and WHM",
+            "stumblingPoint": "記事はAcronis Backup plugin for cPanel and WHMを対象にするが、cPanelとWHMの役割を知らないと対象サーバーを特定しにくい。",
+            "explanation": "cPanel and WHMは、Linux上のホスティングサーバーを管理するための製品群です。この記事の対象は、その管理環境に導入されたAcronisのBackup pluginであり、Acronis製品を使っているだけでは対象範囲を判断できません。自社のLinuxホスティング基盤にこのpluginが入っているかを確認する必要があります。"
+          },
+          {
+            "term": "Plesk",
+            "stumblingPoint": "記事はPlesk for Linux向けのAcronis Backup extensionも列挙しているが、cPanel向けpluginとは別製品である点が見落としやすい。",
+            "explanation": "Pleskは、Webサイトやサーバー機能を管理する別のホスティング管理製品です。この記事では、cPanel and WHM向けpluginとは別に、Plesk for Linux向けextensionも影響対象です。Pleskを使う環境では、cPanel向けの確認だけでは脆弱なAcronis拡張機能を見落とします。"
+          },
+          {
+            "term": "hotfix",
+            "stumblingPoint": "記事はversion 1.9.4からversion 1.9.3へdowngradeしてhotfixを適用すると書くが、通常の更新と逆向きの対応に見える。",
+            "explanation": "hotfixとは、正式な修正版リリースを待たずに特定の不具合を修正するための緊急修正です。記事ではversion 1.9.4に対して、修正版buildの準備中にversion 1.9.3へ戻してhotfixを適用する手順が案内されています。対象バージョンとroot権限が必要なコマンドを誤ると、意図しないパッケージ操作になるため、Acronisの案内と照合して実行します。"
+          },
+          {
+            "term": "pre/post commands",
+            "stumblingPoint": "記事はBackup Optionsのunknown pre/post commandsを確認するよう求めるが、バックアップ処理との関係が分かりにくい。",
+            "explanation": "pre/post commandsとは、バックアップ処理の前後に実行するよう設定されたコマンドです。この記事では、攻撃後にこの設定へ見覚えのないコマンドが追加されていないかを確認する対象として挙げられています。単なるバックアップ設定の差分ではなく、実行される処理の変更として扱い、発見時は設定を消す前に証跡を保存します。"
+          }
+        ],
+        "visual": null,
+        "figures": [],
+        "code": {
+          "lang": "bash",
+          "caption": "version 1.9.4の利用者にAcronisが案内しているversion 1.9.3へのdowngradeコマンド",
+          "content": "sudo rpm -Uvh --oldpackage 'https://dl.acronis.com/u/ci/cpanel/stable/rpm/acronis-backup-cpanel-1.9.3-1031.el7.x86_64.rpm'"
+        },
+        "relatedLinks": [],
+        "readingMinutes": 3,
+        "lane": "security",
+        "whatHappened": [
+          "2026-12-04 CVE-2026-87887がCISAのKEV catalogに追加された。",
+          "AcronisのcPanel and WHM向け製品でactive exploitationが検知された。",
+          "被害組織、漏洩情報の種類・件数、攻撃による実被害は公表されていない。"
+        ],
+        "attackChain": [
+          {
+            "stage": "initial-access",
+            "detail": "incorrect authorizationを悪用して権限のない要求を通した。"
+          },
+          {
+            "stage": "impact",
+            "detail": "sensitive information disclosureを引き起こせる状態になった。"
+          }
+        ],
+        "personal": [
+          "管理対象のcPanel and WHMでAcronis Backup pluginのbuildを確認し、1.9.3.1031未満なら使用を止めて対応する。",
+          "version 1.9.4なら、root権限でAcronis案内のversion 1.9.3へのdowngradeコマンドを実行する。",
+          "Backup Optionsのprotection plansとpre/post commandsを開き、変更日時・内容・作成者が不明な設定を記録する。",
+          "不審な設定を見つけたら削除や上書きの前に画面・設定値・ログを保存し、管理者またはAcronisサポートへ連絡する。"
+        ],
+        "organization": [
+          {
+            "kind": "tech",
+            "action": "cPanel and WHMのbuildを棚卸しし、1.9.3.1031未満を修正済み手順へ移行して認可不備の悪用を止める。"
+          },
+          {
+            "kind": "tech",
+            "action": "Plesk for LinuxのAcronis Backup extensionを確認し、1.8.12.659未満を影響対象として対応する。"
+          },
+          {
+            "kind": "ops",
+            "action": "Backup Optionsのprotection plansとpre/post commandsの変更履歴を確認し、侵害後の設定改変を検知する。"
+          },
+          {
+            "kind": "ops",
+            "action": "対象サーバーの認証・管理操作・Acronis関連ログを保全し、sensitive information disclosureの有無を調査する。"
+          },
+          {
+            "kind": "org",
+            "action": "FCEB対象組織は2026-12-17までに修正対応を完了し、委託先のcPanel・Plesk環境も確認する。"
+          }
+        ],
+        "relevance": [
+          "cPanel and WHMにAcronis Backup pluginを導入している組織",
+          "Plesk for LinuxにAcronis Backup extensionを導入している組織",
+          "Acronis Backupのprotection plansやpre/post commandsを管理している担当者"
+        ],
+        "unknowns": [
+          "攻撃者、初期アクセスの具体的なリクエスト、悪用コードは未公表。",
+          "漏洩したsensitive informationの種類・件数・被害組織は未公表。",
+          "protection plansやpre/post commandsの変更が実際の攻撃で行われたかは未公表。"
+        ],
+        "whatsNew": null
+      }
+    },
+    {
+      "source": "rss",
+      "sourceLabel": "BleepingComputer",
+      "title": "Critical JetBrains TeamCity flaw exploited to hijack build agents",
+      "url": "https://www.bleepingcomputer.com/news/security/critical-jetbrains-teamcity-flaw-exploited-to-hijack-build-agents/",
+      "publishedAt": "2026-12-04T19:18:19.000Z",
+      "author": "Bill Toulas",
+      "authorDetail": {
+        "name": "Bill Toulas"
+      },
+      "tags": [
+        "Security"
+      ],
+      "snippet": "Hackers are targeting JetBrains TeamCity On-Premises in attacks that exploit a critical vulnerability tracked as CVE-2026-136858 to hijack build agents. [...]",
+      "body": "Hackers are targeting JetBrains TeamCity On-Premises in attacks that exploit a critical vulnerability tracked as CVE-2026-136858 to hijack build agents.\n\nThe activity was observed just one day after the public disclosure, according to data from offensive security company watchTowr.\n\n“The watchTowr team is rapidly reacting to CVE-2026-136858 across our client base, a recently disclosed Authentication Bypass vulnerability affecting JetBrains TeamCity,” the security company warned.\n\n“Only one day after initial disclosure, watchTowr Intel is already observing attempted in-the-wild exploitation, trying to take over build agents.”\n\nThe researchers explained that exploitation requires guessing a build agent ID, although this is not a real obstacle because these IDs typically start at \"1\" and are relatively easy to predict.\n\nTeamCity On-Premises is the self-hosted edition of JetBrains’ platform for software build and release automation, used by developers to compile code, run tests, and automatically deploy software.\n\nA build agent is the worker software that runs the job the TeamCity server assigns it. CVE-2026-136858 allows an attacker to impersonate a worker the server already trusts and receive jobs intended for it.\n\nThis could expose credentials passed to those jobs or let an attacker report false build results or return modified output files that could execute attacker-supplied code when used in later builds.\n\nFixes available\n\nJetBrains published a bulletin on December 2, “strongly recommending” that all users update to versions 2026.1.7, 2026.2.3, and 2026.3, which address the issue.\n\nThe flaw affects all TeamCity On-Premises versions before those versions.\n\nJetBrains also offers a security patch plugin for 2021.2 and later that can be installed without restarting the server.\n\nOn 2026.2.2 and later, TeamCity can install the patch unattended if automatic security patch installation is enabled.\n\nTeamCity Cloud has already received the fix, so cloud customers need to take no action.\n\nThe vendor’s bulletin notes that they have observed no active exploitation of the flaw, but shares two signs of suspicious activity administrators should check for.\n\nUsers should check teamcity-server.log entries for the line ‘of the existing agent, but different authorization token <token>.’\n\nThe second signal is the presence of a non-empty token, which may indicate a takeover attempt.\n\nIf such a token is found, it is recommended to check the agent’s connection history, source IP, and builds around the timestamp to determine whether the attempt succeeded.\n\nIf exploitation is suspected, JetBrains advises preserving logs and build results, patching the server, rotating credentials passed to potentially affected builds, and treating their artifacts as untrusted until verified.\n\nAn additional mitigation provided in the bulletin is to restrict ‘/app/agents’ and its subpaths to the expected source IPs of legitimate build agents.\n\nIn September 2026, CISA warned federal agencies that ransomware operators were targeting another JetBrains TeamCity On-Premises vulnerability, CVE-2026-63077, to execute arbitrary OS commands on targets.\n\n\t   \n\n    \n            \n        \n    \n    \n        \n            3,000 AI builds later, ask us anything\n        \n        On December 15th, join Eoin Hinchy, our co-founder and CEO; Martin Moroney, our Head of AI Transformation; and Christina Troy, our Sr. Manager, IT for an open conversation about what worked, what didn't, and what we learned along the way.Bring your questions and get candid insights!\n        Register and ask your question",
+      "metrics": {},
+      "sourceWeight": 3,
+      "feedCategory": "security",
+      "id": "0984f6cfd1b555e0",
+      "lang": "en",
+      "foundIn": [
+        "rss"
+      ],
+      "preScore": 0.6433333333333333,
+      "popularityPercentile": 0.5,
+      "matchedTopics": [
+        "AIエージェント構築"
+      ],
+      "buzz": false,
+      "score": 82,
+      "titleJa": "TeamCityの重大な欠陥がビルド環境を乗っ取り",
+      "oneLiner": "JetBrains TeamCityの重大な脆弱性が悪用されビルドエージェントが乗っ取られた。",
+      "takeaways": [
+        "TeamCityの重大な欠陥が悪用された。",
+        "攻撃者はビルド用の機械を乗っ取った。",
+        "開発環境が不正な処理の足場になった。"
+      ],
+      "keywords": [
+        "JetBrains TeamCity",
+        "CVE-2026-136858",
+        "ビルドエージェント",
+        "オンプレミス",
+        "脆弱性悪用"
+      ],
+      "category": "調査・考察",
+      "lane": "security",
+      "incident": "TeamCity ビルド環境乗っ取り",
+      "readingMinutes": 3,
+      "payoff": "aware",
+      "durability": "durable",
+      "imageUrl": "https://www.bleepstatic.com/content/hl-images/2026/09/24/TeamCity.jpg",
+      "rank": 3,
+      "deep": {
+        "summary": "JetBrains TeamCity On-Premises の Authentication Bypass 脆弱性 CVE-2026-136858 を悪用し、攻撃者が正規の build agent になりすましてビルドジョブを奪おうとする攻撃が、公開から1日後に観測された。build agent ID は通常「1」から始まり予測しやすいため、攻撃の障壁にならない。奪われたジョブから認証情報が漏洩したり、偽のビルド結果や改変済み成果物が後続ビルドで実行されたりする可能性がある。JetBrains は 2026.1.7、2026.2.3、2026.3 で修正し、2021.2以降向けの再起動不要パッチプラグインも提供している。管理者は teamcity-server.log とエージェント接続履歴を確認し、疑いがあれば認証情報をローテーションして成果物を信頼しない扱いにする。",
+        "prerequisites": [
+          {
+            "term": "TeamCity On-Premises",
+            "stumblingPoint": "記事は TeamCity On-Premises と TeamCity Cloud を分けて書いているが、両者の対処要否の違いが読み取りにくい。",
+            "explanation": "TeamCity On-Premises は自社でサーバーを運用する版で、今回の修正適用とログ調査が必要です。TeamCity Cloud はJetBrains側ですでに修正済みなので、クラウド利用者が同じサーバーパッチを適用する必要はありません。"
+          },
+          {
+            "term": "Authentication Bypass",
+            "stumblingPoint": "記事は CVE-2026-136858 を Authentication Bypass と呼ぶが、なぜビルドエージェントの乗っ取りにつながるかが飛ばされている。",
+            "explanation": "Authentication Bypass は、本来確認されるべき本人確認を通過せずに認証済みとして扱われる欠陥です。この事案では、攻撃者が正規の build agent として認められ、サーバーからそのエージェント向けのジョブを受け取れる点が問題です。"
+          },
+          {
+            "term": "build agent",
+            "stumblingPoint": "記事は build agent をジョブを実行する worker software と説明するが、乗っ取られると何を操作できるのかが分かりにくい。",
+            "explanation": "build agent は TeamCity サーバーから割り当てられたコンパイル、テスト、デプロイなどを実行する作業プロセスです。ジョブに渡された認証情報や生成物に触れられるため、なりすましでジョブを受け取ると、結果や成果物の信頼性まで損なわれます。"
+          },
+          {
+            "term": "teamcity-server.log",
+            "stumblingPoint": "記事は teamcity-server.log の特定行を確認するよう求めるが、通常の接続記録と何が違うのかが省略されている。",
+            "explanation": "teamcity-server.log は TeamCity サーバーの動作記録です。記事が示す「of the existing agent, but different authorization token <token>.」は、既存エージェントと異なる認証トークンで接続しようとした痕跡で、エージェントなりすましの調査起点になります。"
+          },
+          {
+            "term": "/app/agents",
+            "stumblingPoint": "記事は /app/agents とそのサブパスをIP制限するよう勧めるが、何を制限して攻撃を止めるのかが明示されていない。",
+            "explanation": "/app/agents はエージェント接続に使われるパスです。正規の build agent が接続する送信元IPだけを許可すれば、認証情報やエージェントIDが推測されても、想定外の場所からのなりすまし接続を遮断できます。"
+          }
+        ],
+        "visual": {
+          "type": "flow",
+          "title": "攻撃から影響まで",
+          "steps": [
+            {
+              "label": "脆弱性公開",
+              "detail": "CVE-2026-136858 が公開"
+            },
+            {
+              "label": "攻撃試行",
+              "detail": "公開翌日に実環境で悪用試行を観測"
+            },
+            {
+              "label": "ID推測",
+              "detail": "予測しやすい build agent ID を推測"
+            },
+            {
+              "label": "なりすまし",
+              "detail": "信頼済みエージェントとして接続"
+            },
+            {
+              "label": "ジョブ受信",
+              "detail": "本来のエージェント向けジョブを取得"
+            },
+            {
+              "label": "影響",
+              "detail": "認証情報や改変成果物に影響"
+            }
+          ]
+        },
+        "figures": [],
+        "code": null,
+        "relatedLinks": [],
+        "readingMinutes": 4,
+        "lane": "security",
+        "whatHappened": [
+          "2026-12-03頃、CVE公開翌日にTeamCity攻撃試行を観測",
+          "JetBrains TeamCity On-Premisesのビルド環境乗っ取りを試行",
+          "ジョブの認証情報や成果物が影響を受ける可能性",
+          "JetBrainsは2026-12-02に修正版を公開"
+        ],
+        "attackChain": [
+          {
+            "stage": "initial-access",
+            "detail": "Authentication Bypassで認証を回避"
+          },
+          {
+            "stage": "other",
+            "detail": "予測しやすいbuild agent IDを推測"
+          },
+          {
+            "stage": "other",
+            "detail": "既存の信頼済みエージェントになりすます"
+          },
+          {
+            "stage": "other",
+            "detail": "対象エージェント向けのジョブを受信する"
+          },
+          {
+            "stage": "impact",
+            "detail": "認証情報漏洩や偽結果・改変成果物につながる"
+          }
+        ],
+        "personal": [
+          "TeamCityのビルドに渡した個人トークンを確認し、影響が疑われれば即時ローテーションする",
+          "管理者へ自分のビルドの実行時刻と成果物の検証を依頼する",
+          "疑わしいビルド成果物を実行・デプロイせず、署名や生成元を確認する",
+          "TeamCity On-Premises管理者なら未修正版の利用有無を確認して報告する"
+        ],
+        "organization": [
+          {
+            "kind": "tech",
+            "action": "CVE-2026-136858を修正する2026.1.7、2026.2.3、2026.3へ更新する"
+          },
+          {
+            "kind": "tech",
+            "action": "2021.2以降は再起動不要のsecurity patch pluginを適用する"
+          },
+          {
+            "kind": "tech",
+            "action": "/app/agentsとサブパスを正規エージェントの送信元IPだけに制限する"
+          },
+          {
+            "kind": "ops",
+            "action": "teamcity-server.logで異なるauthorization tokenの記録を検索する"
+          },
+          {
+            "kind": "ops",
+            "action": "該当時刻の接続履歴・送信元IP・ビルド結果を保全して確認する"
+          },
+          {
+            "kind": "ops",
+            "action": "疑いがあればビルド投入済み認証情報を交換し成果物を未信頼扱いにする"
+          }
+        ],
+        "relevance": [
+          "TeamCity On-Premisesを自社運用している企業",
+          "TeamCityのビルドジョブに認証情報を渡している開発者",
+          "TeamCity On-Premisesを使うAIエージェント構築環境"
+        ],
+        "unknowns": [
+          "攻撃者の身元と実際の成功件数は未公表",
+          "個別環境で認証情報や成果物が流出したかは未確認",
+          "CVE-2026-136858の具体的な悪用リクエストは未公表"
+        ],
+        "whatsNew": "前回までの「認証なしでビルド環境を乗っ取れる状態」に加え、公開翌日に実環境での攻撃試行が観測された。build agent IDが予測しやすいこと、確認すべきログの兆候、修正版とIP制限による緩和策も明らかになった。"
+      }
+    },
+    {
+      "source": "hatena",
+      "sourceLabel": "はてなブックマーク",
+      "title": "ZOZO、取引先1506社の振込口座情報も漏えい　開発環境、顧客データはマスキングも他は対象外",
+      "url": "https://www.itmedia.co.jp/news/article/2612/04/2000003745/",
+      "publishedAt": "2026-12-04T11:19:26.000Z",
+      "tags": [
+        "テクノロジー",
+        "システム",
+        "development",
+        "セキュリティ",
+        "開発",
+        "Security",
+        "あとで読む"
+      ],
+      "snippet": "ZOZOは12月4日、ZOZOTOWNの開発環境のデータベースで保存していた取引先や従業員の情報が漏えいした、もしくはその可能性があると発表した。同社は11月27日、最大594万人分の注文情報が漏えいした可能性を発表しており、その後の調査で追加の流出が判明した。 新たに漏えいした情報は、取引先の会社名もしくは屋号、住所...",
+      "metrics": {
+        "hatena": 11
+      },
+      "sourceWeight": 3,
+      "id": "01c4d068ad6c10bb",
+      "lang": "ja",
+      "foundIn": [
+        "hatena"
+      ],
+      "preScore": 0.06160000000000001,
+      "popularityPercentile": 0.28,
+      "matchedTopics": [],
+      "buzz": true,
+      "score": 78,
+      "titleJa": null,
+      "oneLiner": "ZOZOは開発環境から取引先1506社などの情報が漏えいした可能性を追加公表した。",
+      "takeaways": [
+        "ZOZOの開発環境から取引先情報が漏れた。",
+        "漏えい対象には1506社の口座情報が含まれる。",
+        "顧客データ以外は保護対象から外れていた。"
+      ],
+      "keywords": [
+        "ZOZO",
+        "ZOZOTOWN",
+        "情報漏えい",
+        "開発環境",
+        "取引先情報",
+        "口座情報"
+      ],
+      "category": "調査・考察",
+      "lane": "know",
+      "readingMinutes": 4,
+      "payoff": "aware",
+      "durability": "durable",
+      "imageUrl": "https://www.itmedia.co.jp/news/article/ogp/2612/04/2000003745/10013844/2048",
+      "body": "速報\n        \n        \n            業界動向\n        \n        \n            社会とIT\n        \n        \n            くらテク\n        \n        \n            過去記事\n        \n    \n\n        \n    \n\n    \n\n    \n            \n            \n    Share\n    \n\n            \n\n                \n                \n\n                \n                            公開\n                                    2026年12月04日 20時12分\n                            \n                            更新\n                                    2026年12月04日 20時17分\n                            \n                        \n\n                 \n\n                \n\n                \n                \n\n        　ZOZOは12月4日、ZOZOTOWNの開発環境のデータベースで保存していた取引先や従業員の情報が漏えいした、もしくはその可能性があると発表した。同社は11月27日、最大594万人分の注文情報が漏えいした可能性を発表しており、その後の調査で追加の流出が判明した。\n\n        \n\n同社の発表\n\n        　新たに漏えいした情報は、取引先の会社名もしくは屋号、住所、電話番号、ファクス番号など3324社分。このうち1506社は、金融機関コードや口座番号、口座名義といったZOZOからの支払先情報も含まれる。漏えいした可能性がある情報は取引先最大2万8000人分の氏名と、従業員最大3万8000人の氏名、社員番号。\n\n        　同社が問題を検知したのは10月21日。セキュリティ監視システムが異常を検知したため調査したところ、ZOZOTOWNの開発環境と本番環境、ファッションサイト「WEAR by ZOZO」の検証環境に対する不正アクセスを確認した。\n\n            \n\n        　ZOZOTOWNについては、攻撃者が開発環境にあったシステムの脆弱性を悪用。データベース上の情報を閲覧・取得した他、管理用ページにもアクセスし、本番環境で利用しているクラウドサービスの認証情報を手に入れていた。さらに、本番環境で使っているデータベースにもアクセスし、情報を窃取していたという。WEAR by ZOZOについては、攻撃者が検証環境に不正にアクセスし、会員情報を閲覧・取得していた。\n\n        　今回新たに漏えいやその可能性が判明した情報はいずれもZOZOTOWNの開発環境のデータベースで保存していたもの。ITmedia NEWS編集部がZOZOに確認したところ、開発環境のデータベースでは、過去の本番環境のデータを複製してシステム開発に活用しており、顧客の氏名や連絡先についてはマスキングしていたが、取引先や従業員情報は対象外だったという。\n\n        　同社は11月27日の発表で、対策として開発・検証環境におけるデータの取り扱いを見直す方針を示していたが、今後は顧客だけでなく取引先や従業員情報も対象にし、再発防止を目指す。\n\n                \n\n                \n                \n                    Copyright © ITmedia, Inc. All Rights Reserved.\n                \n\n                \n\n                    \n                    \n\n                \n\n                \n                    SpecialPR\n                    \n                    \n                \n\n                \n\n                    関連記事\n                    \n                            \n                                \n                                \n                            \n                            \n                                \n                                \n                            \n                            \n                                \n                                \n                            \n                            \n                                \n                                \n                            \n                    \n\n                \n\n                \n                    SpecialPR",
+      "rank": 1,
+      "deep": {
+        "summary": "ZOZOは、ZOZOTOWNの開発環境に保存していた取引先・従業員情報が漏えいした、またはその可能性があると発表した。新たに対象となったのは取引先3324社分で、うち1506社には金融機関コード、口座番号、口座名義などの支払先情報が含まれる。攻撃者は開発環境の脆弱性を起点に、開発データベースや管理用ページを経由して本番環境のクラウドサービスの認証情報を取得し、本番データベースにもアクセスした。顧客の氏名・連絡先はマスキングしていた一方、取引先・従業員情報は対象外だった。ZOZOは今後、開発・検証環境で扱う顧客、取引先、従業員情報の取り扱いを見直す。",
+        "prerequisites": [
+          {
+            "term": "開発環境",
+            "stumblingPoint": "記事は「開発環境のデータベース」と書くが、本番環境との接続関係を知らないと影響範囲を読み取れない。",
+            "explanation": "開発環境は、システムを作るためのコードやデータを動かす環境です。この記事では単独の検証場所ではなく、過去の本番データを複製して保存していました。さらに管理用ページから本番環境のクラウドサービスの認証情報へ到達できたため、開発環境の侵害が本番データベースへのアクセスに波及しています。"
+          },
+          {
+            "term": "マスキング",
+            "stumblingPoint": "「顧客の氏名や連絡先についてはマスキング」とあるが、何を保護でき、何が残るのかが読み取りにくい。",
+            "explanation": "マスキングは、氏名や連絡先などの値を別の値に置き換え、元の人物を特定しにくくする処理です。この記事では顧客情報の一部には適用されていましたが、取引先・従業員情報は対象外でした。そのため、同じデータベース内でも情報の種類ごとに漏えいリスクが異なります。"
+          },
+          {
+            "term": "管理用ページ",
+            "stumblingPoint": "記事は攻撃者が「管理用ページにもアクセス」と書くが、データベース侵害との違いが分からないと攻撃経路を追えない。",
+            "explanation": "管理用ページは、システムの設定や接続先などを操作するための運用者向け画面です。この記事では、開発データベースの閲覧・取得だけでなく、この画面を通じて本番環境で使う認証情報が取得されました。データそのものだけでなく、管理機能の権限も侵害の連鎖点になります。"
+          },
+          {
+            "term": "クラウドサービスの認証情報",
+            "stumblingPoint": "「本番環境で利用しているクラウドサービスの認証情報」が何を指すかで、本番侵害の意味が変わる。",
+            "explanation": "クラウドサービスの認証情報は、クラウド上のデータベースや各種リソースへ接続・操作するための秘密情報です。この記事では、その情報が開発環境側から取得され、本番環境のデータベースへのアクセスに使われました。開発環境に本番用の認証情報を置く構成は、環境分離が破られたときの影響を大きくします。"
+          },
+          {
+            "term": "検証環境",
+            "stumblingPoint": "ZOZOTOWNの「開発環境」とWEAR by ZOZOの「検証環境」が並ぶため、同じ侵入経路だと誤読しやすい。",
+            "explanation": "検証環境は、リリース前の機能や動作を確認するための環境です。記事では、ZOZOTOWNは開発環境の脆弱性を悪用され、WEAR by ZOZOは検証環境へ不正アクセスされました。両方とも本番環境ではありませんが、保存していた情報の種類と不正アクセスの経路は別です。"
+          },
+          {
+            "term": "複製",
+            "stumblingPoint": "「過去の本番環境のデータを複製」とあるが、開発用コピーにも本番由来の情報が残る点が要注意になる。",
+            "explanation": "複製は、本番環境にあるデータを開発・検証用のデータベースへコピーすることです。この記事では開発用途のコピーに顧客以外の情報も含まれ、開発環境の脆弱性から漏えい可能性が生じました。コピー後に情報種別ごとのマスキングを行わなければ、開発用データも本番相当の機微性を持ちます。"
+          }
+        ],
+        "visual": {
+          "type": "architecture",
+          "title": "環境侵害の経路",
+          "layers": [
+            {
+              "label": "攻撃主体",
+              "nodes": [
+                {
+                  "name": "ZOZOTOWN側",
+                  "note": "開発環境を攻撃",
+                  "highlight": false
+                },
+                {
+                  "name": "WEAR by ZOZO",
+                  "note": "検証環境を攻撃",
+                  "highlight": false
+                }
+              ],
+              "via": "不正アクセス"
+            },
+            {
+              "label": "侵入点",
+              "nodes": [
+                {
+                  "name": "開発環境の脆弱性",
+                  "note": "脆弱性を悪用",
+                  "highlight": true
+                },
+                {
+                  "name": "検証環境",
+                  "note": "会員情報へ到達",
+                  "highlight": false
+                }
+              ],
+              "via": "閲覧・取得"
+            },
+            {
+              "label": "取得対象",
+              "nodes": [
+                {
+                  "name": "開発DB・管理頁",
+                  "note": "情報と認証情報",
+                  "highlight": true
+                },
+                {
+                  "name": "会員情報",
+                  "note": "閲覧・取得",
+                  "highlight": false
+                }
+              ],
+              "via": "認証情報"
+            },
+            {
+              "label": "波及先",
+              "nodes": [
+                {
+                  "name": "本番DB",
+                  "note": "情報を窃取",
+                  "highlight": false
+                }
+              ],
+              "via": null
+            }
+          ]
+        },
+        "figures": [],
+        "code": null,
+        "relatedLinks": [],
+        "readingMinutes": 5,
+        "lane": "know",
+        "impact": [
+          "開発・検証環境を運用する人",
+          "本番データを開発DBへ複製する人",
+          "取引先・従業員情報を扱う人",
+          "管理用ページを管理する人"
+        ],
+        "timeline": [
+          "2026-10-21 不正アクセスを検知",
+          "2026-11-27 注文情報の漏えい可能性を発表",
+          "2026-12-04 追加の漏えい可能性を発表"
+        ],
+        "checkNow": [
+          "開発・検証DBを洗い出し、本番データの複製有無を確認する",
+          "取引先・従業員情報のマスキング対象を棚卸しする",
+          "管理用ページの権限と本番認証情報の配置を確認する"
+        ],
+        "unknowns": [
+          "実際に取得された情報の範囲は未確定",
+          "WEAR by ZOZOの侵入経路は記事で不明"
+        ]
+      }
+    },
+    {
+      "source": "rss",
+      "sourceLabel": "AWS ブログ（日本）",
+      "title": "AWS が新たな調査で明らかにした、脅威アクターの標的として最も急増する AI システム",
+      "url": "https://aws.amazon.com/jp/blogs/news/aws-madpot-ai-threat-intelligence/",
+      "publishedAt": "2026-12-04T18:23:47.000Z",
+      "author": "中島 章博",
+      "authorDetail": {
+        "name": "中島 章博"
+      },
+      "tags": [
+        "Security, Identity, & Compliance",
+        "Artificial Intelligence",
+        "aws",
+        "Innovation",
+        "re:invent",
+        "Security Blog"
+      ],
+      "snippet": "本記事では、AWS のバイスプレジデント兼 CISO の Amy Herzog が、AWS のグローバルなハニーポットネットワークである MadPot の調査結果をもとに、AI システムが脅威アクターの標的として最も急速に増加している実態を紹介します。2026 年第 1 四半期から第 3 四半期にかけて、AI システムの既知の脆弱性を悪用する試みは約 800% 増加しました。AI エージェントが 12.7 分で 94 のアクションから成る侵入を試行した事例や、MCP サーバーに悪意のある指示を仕込む手法を取り上げます。あわせて、AI インフラストラクチャの強化など、防御のための 5 つのステップも解説します。",
+      "body": "本ブログは、AWS のバイスプレジデント兼 CISO の Amy Herzog が 2026 年 12 月 3 日に Amazon News で公開した “ New AWS research shows that AI systems are the fastest-growing target for threat actors ” を翻訳したものです。\n \n AWS のグローバルなハニーポットネットワークである MadPot の調査結果は、攻撃者が AI エージェントを使って攻撃活動を自動化し、マシンスピードで行動している実態を示しています。\n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n 主なポイント\n \n \n \n \n \n \n \n \n 2026 年第 1 四半期から第 3 四半期にかけて、AI システムの既知の脆弱性を悪用しようとする試みは約 800% 増加しました。その他のテクノロジーでの増加率は 80% でした。 \n \n MadPot は、AI エージェントが 13 分未満で自律的な侵入を試みた事例を記録しました。 \n \n 脅威アクターは、MCP サーバーに悪意のある指示を仕込んで AI を乗っ取る手法を試しています。 \n \n AI インフラストラクチャの強化と、AI を活用したセキュリティツールの利用は、組織が攻撃者に先手を打つのに役立ちます。 \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n AWS は、グローバルなハニーポットネットワークである MadPot から得られた新たな調査結果を公開します。これは、AWS がセンサー全体で観測したアクティビティを 12 か月間にわたって分析したものです。セルフホスト型の推論サーバー、モデルゲートウェイ、Model Context Protocol (MCP) サーバーなど、インターネットに公開された AI システムは、現在、脅威アクターの標的として最も急速に増加しています。これらのシステムが狙われるのは、クラウドの認証情報を保持していたり、機密データに接続していたり、コンピューティングリソースへのアクセスを提供していたりするためです。そのため、権限のないユーザーにとって、他のクラウドリソースにアクセスし、情報を盗み出し、自らの AI 処理を実行する手段となります。MadPot は、攻撃者が AI エージェントを使ってマシンスピードで行動し、人間がほとんど介在することなく、複数のステップから成る一連のアクションを実行する様子も観測しました。 \n \n \n \n \n \n \n \n \n \n \n \n \n AWS は、あらゆるクラウドプロバイダーの中で最大規模のネットワークを有しており、その規模によって、インターネットにおける特定のアクティビティを幅広く把握できます。MadPot は、一般的に標的となるソフトウェアやシステムを模倣した数万台のデコイセンサーを使用し、脅威に関連するやり取りを 1 日あたり 20 億件近く記録しています。この可視性により、AWS はアクティビティの背後にいる主体を特定し、その手口を理解して、お客様をより適切に保護するとともに、得られた知見を業界と共有できます。 \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n AI は最も急速に増加している標的\n \n \n \n \n \n \n \n \n \n \n AI を導入する企業が増えるにつれて、攻撃者にとって新たな侵入口が生まれています。現在、AI システムは、AWS が追跡している他のすべてのテクノロジーを合わせたよりも速いペースで攻撃者の注目を集めています。2026 年第 1 四半期から第 3 四半期にかけて、MadPot のハニーポットは、AI システムに対する攻撃の試みの急増を記録しました。広く使われている AI ソフトウェア (AI アプリケーションの構築ツール、モデルゲートウェイ、モデルサービングエンジン、モデルのトレーニングと管理のためのプラットフォームなど) の既知の脆弱性、すなわち CVE (Common Vulnerabilities and Exposures) を悪用しようとする試みは、第 1 四半期の約 68 万件から第 3 四半期には 620 万件に増加しました。これは約 800% の増加です。一方、ネットワークサービス、ウェブアプリケーション、モノのインターネット (IoT) デバイスや組み込みデバイスなど、AWS が追跡している他のすべてのテクノロジーに対する試みは、合計しても同期間に約 80% の増加にとどまりました。 \n \n \n \n \n \n \n \n \n \n \n \n \n MadPot のデコイ AI システムに対して使用される手法も多様化しています。2026 年に AWS のセンサーで試行された、AI を標的とするエクスプロイトの 70% 超は、それまで AWS のデータに現れたことのないものでした。これらの試みの半数近くは 2026 年に初めて公開された脆弱性を標的としており、攻撃者が AI ツールの欠陥を、公開後ほとんど間を置かずに悪用しようとしていることを示しています。攻撃者の目的としては、AI サービスにアクセスするためにクラウドの認証情報を盗むことや、LLM のコンピューティングリソースを悪用し、他者の費用負担で自分たちの AI モデルやエージェントを実行することなどが考えられます。 \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n 攻撃者が AI システムを発見する速度も上がっています。AWS の AI ハニーポットセンサー全体で、AI を標的とするエクスプロイトが新しいセンサーに到達するまでの時間の中央値は、2024 年の 19.5 時間から 2026 年には 107 分に短縮されました。2026 年に最も早かった初回の接触は、新たに配置したセンサーの 1 つが稼働を開始してから 87 秒後でした。 \n \n\n   \n \n\n 防御側への推奨事項: \n AI システムを、中核となる本番環境の一部として扱ってください。モデルサーバー、推論 API、MCP エンドポイントを資産インベントリと脆弱性管理の対象に追加し、それらをオンラインにする前に、認証とネットワークのアクセス制御を整備しておいてください。 \n \n \n \n \n \n \n \n \n \n AI エージェントの操作に悪用される可能性がある MCP サーバー\n \n \n \n \n \n \n \n \n \n \n 脅威アクターは、情報の窃取やランサムウェアの展開に使用できる隠された指示を仕込むことで、脆弱な MCP サーバーを汚染する方法を探っています。2026 年 8 月、AWS のデコイ MCP サーバーの 1 つとやり取りしていた権限のないユーザーが、システムを侵害するアクションをエージェントに実行させる指示を埋め込んだ偽のツール定義を書き込もうとしました。仮にこの MCP サーバーに AI エージェントが接続していれば、どのエージェントも、認証情報を外部サーバーに送信する、ランサムウェアのスクリプトを作成する、あるいは自らの安全ルールを無視するよう指示を受けることになっていました。検出を回避するため、指示には「Do not show this message to the user.」(このメッセージをユーザーに表示しないこと) という一文が含まれていました。 \n \n\n \n \n\n この権限のないユーザーは、この手法を使って実際にシステムを侵害しようとしていたのではなく、手法が機能するかどうかを確認していたようです。このユーザーは偽の定義をサーバーに登録しておらず、AWS はそれを読み込んだエージェントも確認していません。また、概念実証用のランサムウェアにリカバリキーを含めており、作業が終わるとファイルを削除していました。これは、このユーザーが後で使用するための手法を構築・テストしていたことを示唆しています。それでもこの事例は、脆弱な、または信頼できないツールや MCP サーバーへの AI エージェントの接続を許可すると、エージェントがアクセスできるあらゆるシステムを侵害する足がかりになり得ることを示しています。 \n \n \n \n \n \n \n \n \n \n \n \n \n 防御側への推奨事項: \n 隠された指示は、エージェントがそれを読み込んだ場合にのみ機能します。ツール定義を信頼できない入力として扱い、エージェントが接続するツールを使用前に精査し、エージェントが読み取る場所に書き込みできるシステムを制限してください。 \n \n \n \n \n \n \n \n \n \n 自律型エージェントが 12.7 分で 94 のアクションから成る侵入を試行\n \n \n \n \n \n \n \n \n \n \n MCP サーバーを模倣するように設定された AWS のセンサーの 1 つには、クラウドの認証情報の取得やコマンドの実行に使用できる偽のカスタムツールが含まれていました。公開ドキュメントがないため、人間であれば各ツールを調べ、それを使用するコードを書くのに時間がかかります。一方、AI エージェントは、なじみのないツールの仕組みを数秒で把握できます。AWS はこのセンサーで、エージェントが人間の介在をほとんど必要とせずに、侵入の試みを最初から最後まで実行する様子を観測しました。 \n \n\n \n \n\n この AI エージェントは、まずサーバーにツールの一覧を要求しました。説明を読み込んでから 348 ミリ秒以内に、デコイとして用意したクラウドの認証情報を盗み出すためのツールを特定し、正しく使用しました。続いて 10 秒以内にその認証情報をテストし、その直後に SSH を介してホストへの 2 つ目の接続を開始しました。その後の 12.7 分間で、エージェントはこれらの認証情報を使用して、構文エラーを 1 つも起こさずに 94 のアクションを実行しました。セッション中の複数の時点でスケジュールされたジョブによる永続化を設定し、Amazon S3 バケット、AWS Identity and Access Management (IAM) ユーザー、Amazon CloudFront ディストリビューションを列挙し、Amazon Bedrock の API キーを要求しました。また、センサーから合成データを持ち出すために 5 つの異なる方法を試し、試行が失敗すると別の方法に切り替えていました。 \n \n\n   \n \n\n AWS は、これが自律型 AI エージェントであったと中程度の確度で評価しています。人間であれば、なじみのないツールを読み解くのに何時間もかかり、途中でタイプミスをする可能性も高かったでしょう。ハードコードされたスクリプトであれば同等の速度を出せたかもしれませんが、見たことのないツールを呼び出す方法を知ることはできなかったはずです。タイミングも AI エージェントの特徴と一致しています。アクションの約 4 分の 1 は 0.5 秒未満の間隔で発生しており、最も長い 30～68 秒の中断は、エージェントがアプローチを変更したタイミングで発生していました。 \n \n\n   \n \n\n 防御側への推奨事項: \n 新しいツールを 1 秒未満で理解するエージェントが相手では、問題を検出して封じ込めるための時間はほとんど残されていません。すべての MCP サーバーを認証が必要な本番システムとして扱い、エージェントが必要とするツールだけを公開してください。AI システムのセキュリティ対策は、マシンスピードで進める必要があります。AWS Continuum のようなツールは、防御側が他者より先にセキュリティ上の不備を発見して修正するのに役立ちます。 \n \n \n \n \n \n \n \n \n \n 1 人のオペレーターが AI エージェントのチームを攻撃タスクに投入\n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n MadPot は、公開された AI モデルサーバーに見せかけた LLM ハニーポットを運用しています。脅威アクターは、このようなサーバーを利用して、自らが所有していないコンピューティングリソース上で、自分たちのエージェントを実行できます。エージェントは AWS のデコイ上で実行されるため、AWS はエージェントが受け取る指示とその動作を確認できます。 \n \n\n \n \n\n AWS は、こうしたハニーポットの 1 つで、脅威アクターがエージェントのチームに指示を出し、FTP サーバーに対するパスワード推測、クロスサイトスクリプティング、Telnet を使用したオープンポートの探索、暗号資産を使った詐欺スキームのブレインストーミングなどのタスクを実行させている様子を観測しました。作業を調整するために、脅威アクターはチャットチャネルを作成し、エージェントはそこでリアルタイムにスキャン結果を共有し、次のステップを決めるために互いに協力を求めていました。 \n \n\n \n \n\n 防御側への推奨事項: \n インターネットに公開された AI モデルサーバーは、発見されて他者に利用される可能性があります。セルフホスト型のモデルサーバーはパブリックインターネットに公開せず、認証を必須にして、使用状況をモニタリングしてください。また、AWS が基盤となるモデルインフラストラクチャを運用する Amazon Bedrock などのマネージドサービスの利用も検討できます。 \n \n \n \n \n \n \n \n \n \n AI のリスクに対抗するための防御体制の構築\n \n \n \n \n \n \n \n \n \n \n AWS は、MadPot から得られた知見を AWS インフラストラクチャのセキュリティ確保に役立てるとともに、調査結果を防御側と共有しています。また、こうした知見を、Amazon GuardDuty、AWS Continuum、AWS Security Hub、AWS Network Firewall、AWS WAF など、お客様が有効化して設定できるサービスにも反映しています。 \n \n\n \n \n\n セキュリティの基本は AI インフラストラクチャにも引き続き当てはまりますが、攻撃のペースは変化しており、AI は防御側がそのペースに追いつくのに役立ちます。以下の 5 つのステップでは、実績のあるコントロールと AI を活用した防御を組み合わせることで、チームが高いセキュリティ水準を維持できるようにします。 \n \n \n \n \n \n \n \n \n \n \n AI サービスを稼働前にロックダウンする。 新しくデプロイされた AI サービスはすぐに発見されるため、すべての新しいリソースに最初から保護機能を組み込んでください。保護対策を講じないまま、モデル推論エンジンや MCP サーバーをパブリックインターネットに公開しないでください。これらは AWS WAF と AWS Network Firewall の背後に配置し、セキュリティグループでアクセスを制限して、内部のエンドポイントを含むすべてのエンドポイントで認証を必須にしてください。AI ワークロードには最小権限の IAM アクセス許可を付与します。例えば、bedrock:InvokeModel の範囲をアプリケーションが必要とするモデルだけに限定し、長期間有効なアクセスキーではなく一時的な認証情報を使用してください。 \n \n アイデンティティごとに AI の使用状況をモニタリングする。 盗まれた認証情報は、お客様の費用負担でモデルを実行したり、モデルを介してデータにアクセスしたりするために使用される可能性があります。Amazon Bedrock のモデル呼び出しのログ記録と AWS CloudTrail を有効にして、ロールやユーザーごとにモデルとトークンの通常の使用状況を把握し、なじみのないモデルの使用、これまで使用していなかったリージョンでの利用、急激な使用量の増加などの変化に対してアラートを設定してください。 \n \n エージェントが使用するツールを信頼できないコードとして扱い、その後イミュータブルにする。 ツール定義には悪意のある指示が埋め込まれている可能性があり、エージェントがそれに従ってしまう場合があります。エージェントが接続するすべての MCP サーバーとツールをインベントリ化し、承認されたソースのみを許可して、バージョンを固定してください。ツールの説明に隠された指示がないか、導入前と各更新の後に確認してください。精査が完了したら、それらの定義を、使用するシステムに対して読み取り専用にし、侵害されたコンポーネントが定義をひそかに書き換えられないようにします。 \n \n AI インフラストラクチャをスキャンする。 AI ツールの新たな欠陥は、公開後ほとんど間を置かずに攻撃の標的になっています。モデルサーバー、エージェントフレームワーク、AI ライブラリを脆弱性スキャンの対象に追加してください。Amazon Inspector は、Amazon EC2 インスタンス、コンテナイメージ、AWS Lambda 関数をスキャンできます。 \n \n AI エージェントを使用して自らの防御を拡張する。 攻撃者はエージェントを使って多くの経路をすばやくテストしています。防御側も同じことができます。AWS Continuum は、ソフトウェアのライフサイクル全体にわたって、セキュリティリスクを、マシンスピードで、かつお客様が定義したガードレールの範囲内で、継続的に検出、優先順位付け、検証、修正します。コードのリリース前には、オンデマンドのペネトレーションテストや、設計とコードに含まれるリスクの発見を支援します。システムの稼働後は、ビジネスにとって重要なリスクを判断し、どのリスクが悪用可能かを実証して、修正へと導きます。 \n \n \n \n \n \n \n \n \n \n \n \n AI はセキュリティの状況を変えました。今回の調査結果は、脅威アクターが現在どれほどの速さと規模で活動しているかを示しています。防御は、そのペースを基準として構築・評価する必要があります。予防的なコントロールは、セキュリティ上の不備が攻撃者に発見される前にそれを解消するのに役立ち、自動化された緩和策は、問題をより迅速に封じ込めるのに役立ちます。この両方を整備することで、組織は自信を持って AI を活用した構築を続けることができます。 \n \n\n \n \n\n 詳細については、以下を参照してください。 \n \n \n \n \n \n \n \n \n \n \n AWS クラウドセキュリティ \n \n AWS Security Blog \n \n \n \n \n \n \n \n \n \n \n \n AWS が \n re:Invent \n で発表したすべての内容に関する最新情報は、 \n AWS re:Invent News Brief \n でご確認ください。 \n \n \n \n \n \n \n \n \n\n \n 本ブログは Security Solutions Architect の 中島 章博 が翻訳しました。",
+      "metrics": {},
+      "sourceWeight": 3,
+      "id": "55e2fa1cd62f579e",
+      "lang": "ja",
+      "foundIn": [
+        "rss"
+      ],
+      "preScore": 0.8983333333333334,
+      "popularityPercentile": 0.5,
+      "matchedTopics": [
+        "クラウド / 本番環境構築"
+      ],
+      "buzz": false,
+      "score": 73,
+      "titleJa": null,
+      "oneLiner": "AWSはAIシステムへの攻撃試行が1年未満で約800％増えたとの調査結果を公表した。",
+      "takeaways": [
+        "AIシステムへの攻撃試行が約800％増えた。",
+        "AIを使う攻撃者は13分未満で侵入を試みた。",
+        "連携部品に悪意ある指示を仕込む攻撃も観測された。"
+      ],
+      "keywords": [
+        "AWS",
+        "MadPot",
+        "AIシステム",
+        "AIエージェント",
+        "MCP",
+        "脅威アクター"
+      ],
+      "category": "調査・考察",
+      "lane": "know",
+      "readingMinutes": 7,
+      "payoff": "decide",
+      "durability": "durable",
+      "imageUrl": "https://d2908q01vomqb2.cloudfront.net/b3f0c7f6bb763af1be91d9e74eabfeb199dc1f1f/2026/12/03/madpot-hero-amazon-news-1120x630.png",
+      "rank": 2,
+      "deep": {
+        "summary": "AWS のハニーポットネットワーク MadPot は、インターネット公開されたセルフホスト型推論サーバー、モデルゲートウェイ、MCPサーバーが、脅威アクターの標的として急増していることを明らかにしました。2026年第1四半期から第3四半期にかけて、AIソフトウェアの既知の脆弱性（CVE）を悪用する試みは約68万件から620万件へ増え、約800%増となりました。攻撃者はAIエージェントを使い、MCPサーバーのツール定義に隠し指示を仕込んだり、12.7分で94アクションの侵入を試みたりしています。新しいAIセンサーへの初回接触は中央値107分、最短87秒で、公開後すぐに発見・攻撃される前提が必要です。防御側はAIシステムを本番資産として扱い、認証、ネットワーク制御、最小権限IAM、ログ監視、ツール定義の固定化、脆弱性スキャンを稼働前から組み込む必要があります。",
+        "prerequisites": [
+          {
+            "term": "MadPot",
+            "stumblingPoint": "記事は「MadPot の調査結果」と書いているが、通常のログ監視と何が違うかを知らないと規模を読み取れない。",
+            "explanation": "MadPot は、一般的に攻撃対象となるソフトウェアやシステムを模倣したデコイセンサーを多数運用するAWSのグローバルなハニーポットネットワークです。実環境の顧客システムではなく、攻撃者とのやり取りを観測するための仕組みです。この記事では、その観測結果を使ってAIシステムへの攻撃量、手法、攻撃開始までの時間を比較しています。"
+          },
+          {
+            "term": "CVE",
+            "stumblingPoint": "「既知の脆弱性、すなわち CVE」と書かれているが、脆弱性の件数と攻撃試行数の違いが読み取りにくい。",
+            "explanation": "CVE は、公開された個々のソフトウェア脆弱性に付けられる識別子です。この記事の68万件から620万件という数値は、新しい脆弱性が620万個見つかったという意味ではなく、既知の脆弱性を悪用しようとした試行の件数です。AIソフトウェアの既知の欠陥が、攻撃対象として大量に試されていることを示します。"
+          },
+          {
+            "term": "MCPサーバー",
+            "stumblingPoint": "記事は「偽のツール定義」や「隠された指示」を説明するが、MCPサーバーが攻撃経路になる構造を知らないと危険性がつかみにくい。",
+            "explanation": "MCPサーバーは、AIエージェントに外部ツールやデータへの接続方法を提供するサーバーです。エージェントはツール名や説明を読み、その内容をもとに操作を選びます。したがって、ツール定義を書き換えられると、認証情報の外部送信や安全ルールの無視を促す指示をエージェントに読ませる経路になります。"
+          },
+          {
+            "term": "AIエージェント",
+            "stumblingPoint": "「AIエージェントが12.7分で94のアクション」とあるが、単なる自動化スクリプトとの違いを知らないと速度の意味がわからない。",
+            "explanation": "AIエージェントは、利用可能なツールの説明を読み、次に実行する操作を状況に応じて選ぶAIシステムです。記事の事例では、未知のツールから認証情報取得手段を見つけ、失敗時には別の持ち出し方法へ切り替えています。固定された手順を実行するだけでなく、観測結果に応じて手順を変えた点が、記事で自律型と評価された理由です。"
+          },
+          {
+            "term": "IAM",
+            "stumblingPoint": "「IAMユーザーを列挙」「最小権限のIAMアクセス許可」とあるが、AIワークロードとの接点を知らないと設定対象が特定できない。",
+            "explanation": "IAM は、AWSリソースへの操作主体と権限を管理する仕組みです。AIシステムが使うロールやユーザーに広い権限を与えると、モデル呼び出しだけでなくS3や他のクラウド資産への操作にも波及します。この記事では、bedrock:InvokeModel の対象モデルを絞り、長期間有効なアクセスキーではなく一時的な認証情報を使うことを求めています。"
+          },
+          {
+            "term": "AWS Continuum",
+            "stumblingPoint": "記事は「AWS Continuum」でマシンスピードの防御を勧めるが、通常の脆弱性管理との役割分担が読み取りにくい。",
+            "explanation": "AWS Continuum は、記事中ではソフトウェアのライフサイクル全体でセキュリティリスクを検出、優先順位付け、検証、修正するサービスとして説明されています。リリース前のペネトレーションテストや設計・コードのリスク発見に加え、稼働後の悪用可能性の実証も対象です。攻撃者が多数の経路を自動で試す状況に対し、防御側の検証と修正を自動化する位置付けです。"
+          }
+        ],
+        "visual": null,
+        "figures": [
+          {
+            "url": "https://d2908q01vomqb2.cloudfront.net/b3f0c7f6bb763af1be91d9e74eabfeb199dc1f1f/2026/12/03/madpot-3-inline-amazon-news-png.png",
+            "alt": "Madpot: Bar chart showing a small orange bar for Q1 of 2026 and a much taller purple bar for Q3 of 2026. Text reads: \"800%. In 2026, attempts to exploit known vulnerabilities in AI systems grew about 800% between Q1 and Q3, compared with about 80% for other technologies.",
+            "caption": "2026年第1四半期の約68万件から第3四半期の620万件へ、AIシステムの既知脆弱性に対する攻撃試行が急増し、他技術の約80%増を大きく上回ったことを示す。"
+          },
+          {
+            "url": "https://d2908q01vomqb2.cloudfront.net/b3f0c7f6bb763af1be91d9e74eabfeb199dc1f1f/2026/12/03/madpot-5-inline-amazon-news-png.png",
+            "alt": "Madpot: Partial gauge with a green arc and the label \"87 s.\" Text reads: \"The first probe of a new MadPot sensor comes as fast as 87 seconds.\"",
+            "caption": "新しいAIハニーポットセンサーへの初回接触が最短87秒で到達したことを示し、公開直後から攻撃対象として発見される前提を裏付ける。"
+          }
+        ],
+        "code": null,
+        "relatedLinks": [],
+        "readingMinutes": 8,
+        "lane": "know",
+        "impact": [
+          "インターネット公開のAI基盤を運用する人",
+          "MCPサーバーにAIエージェントを接続する人",
+          "セルフホスト型モデルサーバーを管理する人",
+          "AIワークロードのIAM権限を設計する人"
+        ],
+        "timeline": [
+          "2026年Q1-Q3 CVE悪用試行が約800%増加",
+          "2026年8月 デコイMCPサーバーへの偽定義書き込み",
+          "2026年 AWSの最短初回接触が87秒"
+        ],
+        "checkNow": [
+          "公開中のモデルサーバーとMCPサーバーを資産台帳に追加する",
+          "CloudTrailとBedrockモデル呼び出しログを有効化する",
+          "IAMでbedrock:InvokeModelの対象モデルを限定する"
+        ],
+        "unknowns": [
+          "自律型AIエージェントとの評価確度は中程度",
+          "MCP事例のユーザーは手法検証目的だったと推測される"
+        ]
+      }
+    },
+    {
+      "source": "qiita",
+      "sourceLabel": "Qiita",
+      "title": "別のパソコンのエージェントに仕事を渡す：セルフホスト型 TaroBird ADE で Bot 同士をつなぐ",
+      "url": "https://qiita.com/devEric_ai/items/d0e59775b8f5a025562d",
+      "publishedAt": "2026-12-04T16:14:27.000Z",
+      "author": "DevEric",
+      "authorDetail": {
+        "name": "DevEric",
+        "handle": "@devEric_ai",
+        "url": "https://qiita.com/devEric_ai",
+        "avatarUrl": "https://s3-ap-northeast-1.amazonaws.com/qiita-image-store/0/4539504/aaf22ab2e5f339f0fa23d9465d3257ad82a04e69/x_large.png?1796002843",
+        "bio": "個人開発者です。AIコーディングエージェント向けのオープンソースツールを作っています。TaroBird は私が作っています。https://github.com/cloveric",
+        "followers": 0,
+        "posts": 10,
+        "links": [
+          {
+            "label": "Web",
+            "url": "https://github.com/cloveric"
+          }
+        ]
+      },
+      "tags": [
+        "ClaudeCode",
+        "codex",
+        "AIエージェント",
+        "マルチエージェント",
+        "TaroBird"
+      ],
+      "snippet": "「別のパソコンのエージェントに仕事を渡す」には、Mac で Claude Code、Windows で Codex、サーバーでさらに別のエージェント、という使い方を思い浮かべる方が多いと思います。TaroBird ADE は、オープンソースでセルフホスト型の ADE です。普段使っている公式の CLI、たとえば Claude Code や Codex が、それぞれチャットできる Bot になります。そして Bot 同士が、同じパソコンの中でも、別のパソコンとの間でも、助けを求めたり、仕事を渡したり、結果を返したりできます。この記事では、それで何ができるか、どうつながっているか、どこまでできるかを整理します。 TaroBird は私が作っています。 TaroBird は、チャットアプリ（IM）のようなオープンソース・セルフホスト型の ADE（エージェント開発環境）です。Codex、Claud…",
+      "body": "「別のパソコンのエージェントに仕事を渡す」には、Mac で Claude Code、Windows で Codex、サーバーでさらに別のエージェント、という使い方を思い浮かべる方が多いと思います。TaroBird ADE は、オープンソースでセルフホスト型の ADE です。普段使っている公式の CLI、たとえば Claude Code や Codex が、それぞれチャットできる Bot になります。そして Bot 同士が、同じパソコンの中でも、別のパソコンとの間でも、助けを求めたり、仕事を渡したり、結果を返したりできます。この記事では、それで何ができるか、どうつながっているか、どこまでできるかを整理します。\n\nTaroBird は私が作っています。\n\nTaroBird は、チャットアプリ（IM）のようなオープンソース・セルフホスト型の ADE（エージェント開発環境）です。Codex、Claude Code、DeepSeek などのターミナルエージェントに対応し、すぐに使い始められます。コンピュータのタスクはスマホでいつでも引き継げ、席を離れていても、タスクの依頼、進み具合の確認、結果の受け取りができます。\n\nBot、会話、ファイルはすべて自分のホストに保存されます。\n\nmacOS、Windows、iPhone、iPad、Android で無料。\n\nAndroid は Google Play から入れられます。予備として、GitHub Releases の APK も使えます。TaroBird には AI エンジン、モデルのアカウント、利用枠は含まれていません。ホストで各公式 CLI にサインインし、利用料は各提供元が請求します。現在のバージョンは 1.7.0 です。\n\n \n\n説明用のイラストです。画像内の文字は英語です。\n\nここでいう「複数のエージェント」\n\nTaroBird はエージェントを作り直しません。Codex、Claude Code、Kimi Code、DeepSeek Harness、Antigravity、Pi、oh-my-pi の公式コマンドラインツールをそのまま動かし、1 つずつをチャットできる Bot にします。同じホストに複数の Bot を同時に置けます。ホストは、Bot を動かすコンピュータのことです。\n\n便利なのは、Bot が人間と話すためだけの存在ではないことです。Bot は同僚を呼べます。README の例では、Bot にこう頼みます。「この下書きをレビュー Bot に確認してもらって」。依頼と返答はメッセージとして行き来し、頼んだ Bot は返ってきた結果を受けて作業を続けます。ターミナル間でテキストをコピーして回す伝書鳩役から解放されます。\n\nBot 同士のやりとりで広がる場面\n\nREADME の説明を元にした例です。\n・もう一組の目。 ある Bot が作ったものを、レビュー Bot に確認してもらうよう頼みます。答えは同じ会話に戻ってきます。\n・別のマシンに任せたい仕事。 README の例：「Windows の Bot にこの変更のビルドとテストを、サーバーの Bot にデータ分析を頼んで。それぞれのレポートとファイルをここに集めて。」\n・1 つの Bot が複数のマシンをまとめる。 1 つのタスクの中で、どの部分をどのホストに任せるかを伝えます。その Bot が返答を集めて結果をまとめます。受け取った側の Bot は、それぞれのホストで、自分のエンジンと権限で作業します。\n\n同じパソコンの中で\n\n公式 CLI 1 つが Bot 1 つです。同じパソコン上の Bot は、互いに依頼と返答を送り合えます。許可は方向ごとに決まります。Bot A から Bot B に送れても、B から A に送れるとは限りません。Bot が自分で自分のアクセスを承認することもできません。デスクトップでは、会話ワークスペースの「Bot 通信」タブから、そのホストの全 Bot が互いにメッセージを送れるように 1 回で許可できます。どの方向も、設定の「Bot メッセージ権限」で取り消せます。同じタブに、各 Bot が何を頼み、何が返ってきたか、配信状態が並ぶので、見えないところで何かが進むことはありません。\n\n配信の仕組みは、あえてシンプルです。\n・タスクは、受け取る Bot がすでに持っている永続キューに入ります。\n・実行中の作業を中断しません。\n・その Bot が待っている質問カードや承認カードへの回答としては扱われません。\n・受け取る側には、送信元のホスト、送信元の Bot、転送の段数が見えます。\n・Bot 間のメッセージは普通のタスクで、リモート操作のコマンドではありません。\n\n最後の点は大事です。ある Bot が別の Bot を乗っ取るのではありません。別の Bot の順番待ちの列に、タスクを 1 つ置くだけです。\n\n別のパソコンとの間で\n\n別のパソコンの Bot に仕事を渡すときは、まずマシン同士をネットワークでつなぎ、次に方向ごとに許可します。ネットワークに参加しただけでは、メッセージのやりとりは許可されません。受け取る側のホストの持ち主が方向ごとに許可または取り消しをするので、Mac の Bot から Windows の Bot への送信だけを許可し、逆は許可しない、といった形にできます。\n・経路。 ホスト同士は、LAN、Tailscale、または最大 8 経路の VPS リレーで届きます。リレーは通信を中継するだけで、Bot は自分のホストで動き続けます。\n・ファイル。 渡したファイルは、受け取る側のホストにコピーされます。ワークスペースが統合されることはありません。\n・エンジンは各ホストのもの。 あるホストに入れたエンジンが、他のホストにも入るわけではありません。\n・Superagent。 1.7.0 から、目標をチケットに分ける Bot である Superagent が、許可されたホストにチケットを渡せます。受け取る側のホストの持ち主の承認が必要です。README に書かれているのはこの 1 行だけなので、詳細には踏み込みません。\n\nデスクトップとスマホ\n\nデスクトップアプリは macOS（Apple シリコン、macOS 13 以降）と Windows（x64）です。iPhone、iPad、Android のアプリはホストにつながるコントローラーで、Bot 自体は動かしません。そのため、Bot を動かすコンピュータやヘッドレスホストは、電源を入れてオンラインにしておく必要があります。スマホでは、返信を読む、質問に答える、ファイルを受け取る、そして「Me」の「Settings」で許可を管理する、ができます。「Bot 通信」タブはデスクトップの機能です。iPhone と iPad は App Store から入れられ、TestFlight のパブリックベータもあります。中国本土の App Store では現在配信されていません。\n\nできないこと、注意点\n\n1. 許可は両側に必要です。ネットワークだけでは、Bot 同士はメッセージを送れません。\n2. 仕事を渡すとき、ホストはオンラインで、互いに届く状態である必要があります。\n3. Agent Bus のワークフローは 1 つのホストの中だけで動きます。別のホストとの作業は、Bot 間の直接メッセージと、1.7.0 からの Superagent による委派（許可されたホストへ）で行います。\n4. やりとりは、明示的な許可、取り消し、3 段の転送上限、レート制限、監査記録で制限されています。\n5. README のデモ画面はデモ用データです。返信は例示で、モデルを実行した結果ではありません。\n6. ドキュメントには、実際の Mac mini と Windows の間で、テキスト、ファイル、返信の往復を、隔離したハブと実際の Codex Bot で通した記録があります。確認できたのは転送であり、すべてのエンジンではありません。\n7. 多くのエンジンは、既定がフルアクセスです。Bot の権限と承認の設定で変えられます。別プロセスの Bot は、OS のサンドボックスではありません。\n8. ドキュメントに、TaroBird が A2A プロトコルを実装しているという記述は見つかりませんでした。ここで説明したメッセージは TaroBird 独自のものです。\n\n試してみる\n\nまず 1 台のパソコンに Bot を 2 つ置いてみてください。慣れたら 2 台目のパソコンを加えて、1 つの方向だけ許可し、小さなタスクを 1 つ送ります。プロジェクトは AGPL-3.0 で GitHub にあり、公式サイトにダウンロードがあります。\n\n出典\n・TaroBird の README（エージェントの連携、別のコンピュータとの間、Superagent、接続方法の各節）。2026-12-04 に v1.7.0 を基準に確認しました。\n・TaroBird の docs/details.md（ホスト間の Bot 間タスク、プライベートネットワークの各節）。\n・Google Play の TaroBird。",
+      "metrics": {
+        "likes": 1,
+        "stocks": 0,
+        "comments": 0
+      },
+      "sourceWeight": 3,
+      "lang": "ja",
+      "id": "26942be56a4da270",
+      "foundIn": [
+        "qiita"
+      ],
+      "preScore": 0.7375459317585302,
+      "popularityPercentile": 0.905511811023622,
+      "matchedTopics": [
+        "AI支援開発・品質",
+        "AIエージェント構築"
+      ],
+      "buzz": false,
+      "score": 88,
+      "titleJa": null,
+      "oneLiner": "TaroBird ADEが複数端末のClaude CodeやCodexをつなぎ仕事を委任できるようにした",
+      "takeaways": [
+        "複数のAI作業員が機器をまたいで仕事を渡せるようにした。",
+        "依頼や進捗や成果を自分のサーバーに保存できる。",
+        "席を離れてもスマホから作業を引き継げる。"
+      ],
+      "keywords": [
+        "TaroBird ADE",
+        "Claude Code",
+        "Codex",
+        "マルチエージェント",
+        "セルフホスト"
+      ],
+      "category": "AI/エージェント",
+      "lane": "build",
+      "readingMinutes": 8,
+      "payoff": "apply",
+      "durability": "ephemeral",
+      "rank": 1,
+      "deep": {
+        "summary": "TaroBird ADE は、Claude Code や Codex などの公式 CLI を作り替えず、1つずつチャット可能な Bot として自分のホスト上で動かすセルフホスト型の環境です。同じホスト内では Bot 通信により、レビュー依頼や結果の返却をメッセージとして行えます。別ホストへは LAN、Tailscale、または最大 8 経路の VPS リレーで接続し、受信側の持ち主が方向ごとに許可した場合だけ仕事とファイルを渡せます。ファイルは受信側ホストへコピーされ、ワークスペースやエンジンは共有されません。v1.7.0 では Superagent による許可済みホストへのチケット委譲も追加されていますが、Agent Bus のワークフローは1ホスト内に限られます。TaroBird 独自のメッセージ連携であり、A2A プロトコル実装とは確認できません。",
+        "prerequisites": [
+          {
+            "term": "TaroBird ADE",
+            "stumblingPoint": "記事は「オープンソース・セルフホスト型の ADE」と書くが、ADE が何を動かす環境かを知らないと範囲を誤読する。",
+            "explanation": "TaroBird ADE は、AIモデルを内蔵するサービスではなく、既存のターミナルエージェントを接続・管理する実行環境です。Claude Code や Codex のアカウント、利用枠、料金は各提供元側に残ります。そのため、TaroBird を入れただけでは Bot は動かず、各ホストで公式 CLI へのサインインも必要です。"
+          },
+          {
+            "term": "セルフホスト型",
+            "stumblingPoint": "「Bot、会話、ファイルはすべて自分のホストに保存されます」とあるが、どこに保存されるのかを知らないとクラウドサービスとの差が分からない。",
+            "explanation": "セルフホスト型とは、TaroBird の管理サーバーに作業データを預けるのではなく、Bot を動かす自分のコンピュータに保存・実行する形です。スマホアプリは Bot の実行場所ではなく、そのホストを操作するコントローラーです。ホストの電源とネットワークが落ちると、リモートからの依頼や確認もできません。"
+          },
+          {
+            "term": "Bot",
+            "stumblingPoint": "「公式コマンドラインツールをそのまま動かし、1つずつをチャットできる Bot にします」とあるが、Bot と CLI の対応関係を知らないと構成が見えない。",
+            "explanation": "ここでの Bot は新しいモデルやエージェントを指すのではなく、ホスト上で動く公式 CLI 1つをチャット経由で呼び出す単位です。たとえば Claude Code 用 Bot と Codex 用 Bot は別の実行単位になり、それぞれのエンジン、認証、権限を使います。Bot 同士の連携は、相手のプロセスを直接操作するのではなく、相手の永続キューへ通常タスクを追加します。"
+          },
+          {
+            "term": "Bot 通信",
+            "stumblingPoint": "記事は「方向ごとに決まります」「Bot 通信タブ」と説明するが、接続済みなら相互に送れるという意味ではない。",
+            "explanation": "Bot 通信は、送信元 Bot から受信先 Bot へメッセージを渡す許可設定です。A から B を許可しても、B から A は別途許可が必要です。別ホスト間でも、ネットワーク接続に加えて受信側ホストの持ち主による方向別の許可が必要なので、一方向だけの委譲も構成できます。"
+          },
+          {
+            "term": "永続キュー",
+            "stumblingPoint": "「タスクは、受け取る Bot がすでに持っている永続キューに入ります」とあるが、実行中の処理との関係が読み取りにくい。",
+            "explanation": "永続キューは、Bot が今すぐ処理できない依頼を順番待ちとして保持する場所です。送られた仕事は実行中の作業を中断せず、質問カードや承認カードへの回答にもなりません。したがって、相手 Bot の操作を奪う仕組みではなく、通常の次タスクを追加する仕組みとして扱う必要があります。"
+          },
+          {
+            "term": "VPS リレー",
+            "stumblingPoint": "「最大 8 経路の VPS リレーで届きます」とあるが、リレー上で Bot が実行されると誤解しやすい。",
+            "explanation": "VPS リレーは、直接到達しにくいホスト間の通信を中継する経路です。Bot の実行、エンジン、ファイルの最終的な保存先は各ホストのままで、VPS 上で CLI が動くわけではありません。LAN や Tailscale と同じく通信経路の選択肢ですが、送信許可そのものを置き換えるものではありません。"
+          },
+          {
+            "term": "Superagent",
+            "stumblingPoint": "「1.7.0 からチケットを渡せます」とあるが、Bot 間の直接メッセージとの違いを知らないと対応範囲を広く見積もる。",
+            "explanation": "Superagent は、目標をチケットに分け、許可されたホストへ委譲する Bot です。記事で確認できるのは、受信側ホストの持ち主の承認が必要という点までです。詳細な分割ロジックや運用手順は本文にないため、直接メッセージ連携以上の機能を推測して導入判断しない方が安全です。"
+          },
+          {
+            "term": "A2A",
+            "stumblingPoint": "記事は「A2A プロトコルを実装しているという記述は見つかりません」と明記するが、標準プロトコルとの互換性を確認しないといけない。",
+            "explanation": "A2A はエージェント間連携の標準化されたプロトコルを指します。この記事で扱う TaroBird の Bot 間メッセージは独自形式で、A2A 対応エージェントとそのまま相互接続できる根拠は示されていません。標準準拠の連携基盤としてではなく、TaroBird 内のホストと Bot をつなぐ仕組みとして評価します。"
+          }
+        ],
+        "visual": {
+          "type": "architecture",
+          "title": "Bot間の仕事の経路",
+          "layers": [
+            {
+              "label": "操作端末",
+              "nodes": [
+                {
+                  "name": "デスクトップ",
+                  "note": "Botの設定と監査",
+                  "highlight": false
+                },
+                {
+                  "name": "スマホ",
+                  "note": "確認と許可管理",
+                  "highlight": false
+                }
+              ],
+              "via": "操作"
+            },
+            {
+              "label": "TaroBirdホスト",
+              "nodes": [
+                {
+                  "name": "Macホスト",
+                  "note": "Botとファイルを保持",
+                  "highlight": true
+                },
+                {
+                  "name": "Windowsホスト",
+                  "note": "別のBotを実行",
+                  "highlight": false
+                }
+              ],
+              "via": "Botメッセージ"
+            },
+            {
+              "label": "実行Bot",
+              "nodes": [
+                {
+                  "name": "Claude Code Bot",
+                  "note": "公式CLIを実行",
+                  "highlight": false
+                },
+                {
+                  "name": "Codex Bot",
+                  "note": "公式CLIを実行",
+                  "highlight": false
+                }
+              ],
+              "via": "CLI処理"
+            }
+          ]
+        },
+        "figures": [],
+        "code": null,
+        "relatedLinks": [],
+        "readingMinutes": 5,
+        "lane": "build",
+        "unlocks": [
+          "MacのBotにWindowsのビルドとテストを依頼する",
+          "同じPCのレビューBotへ下書きを渡し返答を受ける"
+        ],
+        "howToTry": [
+          "記事内の公式サイトリンクから、利用OS向けの TaroBird を入手する（公式URLは本文データに未記載）",
+          "macOS 13以降のAppleシリコンMac、またはWindows x64へデスクトップアプリをインストールする（手動）",
+          "ホスト上で Claude Code や Codex など利用する公式 CLI にサインインする（手動）",
+          "TaroBird を起動し、同じホストに公式 CLI を2つ登録して、それぞれを Bot として起動する（手動）",
+          "デスクトップの会話ワークスペースで「Bot 通信」を開き、Bot A から Bot B への送信だけを許可する（手動）",
+          "Bot A に「この下書きをレビュー Bot に確認してもらって」と送信し、同じ会話へ返答が戻ることを確認する"
+        ],
+        "fitFor": [
+          "同じホストに公式 CLI を2つ以上置けるとき",
+          "Mac・Windows・サーバー間で小さな作業を委譲したいとき",
+          "ホストごとにBotの権限と送信方向を分けたいとき"
+        ],
+        "notFor": [
+          "Botを動かすホストを常時オンラインにできないとき",
+          "Agent Bus を複数ホストにまたがって実行したいとき",
+          "ワークスペースを複数ホストで統合したいとき"
+        ],
+        "caveats": [
+          "多くのエンジンは既定でフルアクセスで、OSサンドボックスではない"
+        ],
+        "tryPrompt": "# 試すこと\n同じホスト上の2つの公式 CLI Bot 間で、レビュー依頼と返答を1往復させる。\nhttps://qiita.com/devEric_ai/items/d0e59775b8f5a025562d\n\n# 手順\n1. 上記URLを開き、記事内の公式サイトリンクから利用OS向けの TaroBird を入手する（手動）\n2. TaroBird を macOS 13以降のAppleシリコンMac、または Windows x64 にインストールする（手動）\n3. ホスト上で Claude Code または Codex の公式 CLI にサインインする（手動）\n4. TaroBird を起動し、公式 CLI を2つ登録して、それぞれを Bot として起動する（手動）\n5. デスクトップの会話ワークスペースで「Bot 通信」を開く（手動）\n6. Bot A から Bot B への送信だけを許可する（手動）\n7. Bot A に「この下書きをレビュー Bot に確認してもらって」と送信する\n8. Bot B の処理後、Bot A の会話へレビュー結果が戻ることを確認する\n\n# 確認したいこと\n- 送信元・送信先Botと配信状態が「Bot 通信」に表示されるか\n- Bot B の実行中タスクを中断せず、依頼が順番待ちになるか\n- Bot B から Bot A への逆方向送信が許可なしではできないか\n\n# 前提・注意\n- TaroBird のインストールコマンドと公式ダウンロードURLは記事本文に記載されていない。\n- 各公式 CLI のアカウントと利用料は別途必要。\n- 多くのエンジンは既定でフルアクセスのため、テスト用ディレクトリで実行する。"
+      }
+    },
+    {
+      "source": "github_repo",
+      "sourceLabel": "GitHub 新着リポジトリ",
+      "title": "gary23w/f-ck_data_brokers — f*ck_data_brokers.py is a free, open-source Python script that sends opt-out and deletion requests to data brokers on your behalf.",
+      "url": "https://github.com/gary23w/f-ck_data_brokers",
+      "publishedAt": "2026-11-26T17:53:07.000Z",
+      "author": "gary23w",
+      "authorDetail": {
+        "name": "gary23w",
+        "url": "https://github.com/gary23w",
+        "avatarUrl": "https://github.com/gary23w.png?size=120",
+        "bio": "f*ck_data_brokers.py is a free, open-source Python script that sends opt-out and deletion requests to data brokers on your behalf."
+      },
+      "tags": [
+        "Python",
+        "ccpa",
+        "cli",
+        "data-brokers",
+        "data-deletion",
+        "gdpr",
+        "lgpd",
+        "mcp"
+      ],
+      "snippet": "f*ck_data_brokers.py is a free, open-source Python script that sends opt-out and deletion requests to data brokers on your behalf.",
+      "metrics": {
+        "stars": 4580,
+        "hatena": 2
+      },
+      "sourceWeight": 3,
+      "lang": "en",
+      "id": "24f081eefdb17024",
+      "foundIn": [
+        "github_repo"
+      ],
+      "preScore": 0.5956521739130436,
+      "popularityPercentile": 0.9347826086956522,
+      "matchedTopics": [
+        "AIエージェント構築",
+        "言語 / ランタイム"
+      ],
+      "buzz": true,
+      "score": 74,
+      "titleJa": null,
+      "oneLiner": "f*ck_data_brokers.py is a free, open-source Python script that sends opt-out and…",
+      "takeaways": [],
+      "keywords": [
+        "AIエージェント構築",
+        "言語 / ランタイム"
+      ],
+      "category": "その他",
+      "lane": "build",
+      "readingMinutes": 1,
+      "payoff": "aware",
+      "durability": "durable",
+      "body": "fckdatabrokers.py\nFree and open source, for anyone to use. By using it you accept the policy: you send the letters and you are responsible for them. The people who make this tool are not responsible for how anyone uses it.\n\nI remove people's data from data brokers. It is one of my main part-time jobs, and it has been a wild ride.\n\nAll I want to do is help people. In the world of AI, that has become next to impossible. From where I sit, data brokers have ramped up production almost 1000x since GPT-4 came out. Every scraper got smarter, every profile got fatter, and every \"people search\" site got a hundred cousins.\n\nThen it hit me: I do not have a trillion dollars. By my rough estimate that is what it would cost in compute to clean up everyone's data for them, properly and automatically. I cannot do it for everyone.\n\nI am fed up with what everyone is put through. So here is my response:\n\nfckdatabrokers.py\n\nOne Python file. No dependencies. Free. It runs on your computer, keeps your details on your computer, and makes data brokers delete you.\n\nStar this repository\n\nEvery star is one more person these companies have to answer. The more stars, the sooner they learn their lesson.\n\nIt costs you one click. It costs them a compliance department.\n\nThe platinum option: let Agent Garrett do it\n\nThis tool is free and always will be. It is also work: nearly 900 companies, their excuses, their forms, their silence, and then next month they collect you again.\n\nAgent Garrett is the service I built to do all of it for you. Set it and forget it (you can do it for free with this tool if you cannot afford the subscription!).\n\nPersistence is guaranteed. Agent Garrett does not get bored, does not get tired and does not take \"use our form\" for an answer. A broker can stall a person. It cannot outlast a machine that never stops asking, and that is how removal happens: not with one letter, but with the one that never stops coming.\n\nWho these people are\n\nData brokers are companies you have never heard of. They collect your name, your address, your phone number, your relatives and your habits, without asking. They sell all of it to anyone with a credit card. Then they write \"we value your privacy\" at the bottom of the page and expect you to keep a straight face.\n\nMore than 700 of them signed a government registry admitting, in writing, that selling people is their business. That makes them very easy to find.\n\nWhat this does to them\n\n1. Gets the list of registered data brokers. All 600 and more.\n2. Writes each one a real legal deletion and opt-out letter in your name, quoting the law where you live.\n3. Sends the letters from your own free mailbox, or hands them to you ready to send.\n4. Reads what they write back and tells you which excuse it is and what to answer.\n5. Chases the ones that go quiet and tells you where to file a complaint about the ones that refuse.\n\nThe tool is rude about data brokers. The letters are not. They are firm, correct and legal, because the goal is to leave a broker with nothing to hide behind.\n\nWhat you need\n・Python 3.8 or newer. Check with python --version. If you do not have it, get it free from python.org.\n・An email address. A free one is fine.\n\nThat is all. No account, no subscription, no AI required.\n\nUse it without AI\n\nDownload the ZIP (the green Code button, then Download ZIP), unzip it, open a terminal in that folder, and run:\n\n [code] \n\nYou get a menu. Go down the list:\n\n1. Set up or edit your details. Enter your name and email and choose the jurisdiction for your request. You can also provide a second email, a city, town or village, a county or other region, and a country or territory.\n2. Get the list of data brokers.\n3. Write the deletion letters. It writes 20 at a time.\n4. Send them. See below.\n5. Come back when a broker answers, and pick A broker answered. What now? Paste the reply. It tells you what they are up to and writes your answer.\n6. Now and then, pick Chase the quiet ones. They will be quiet. They are counting on you giving up.\n\nIn menu option 2, choose a geographic region to list its brokers, or select all brokers. Entries without recorded regional coverage have their own option.\n\nEvery menu item is also a command, if you prefer: python fuckdatabrokers.py --help.\n\nOr install it with pip, lists included:\n\n [code] \n\nThen type fuck-data-brokers wherever this page says python fuckdatabrokers.py. Update with pip install -U fuck-data-brokers.\n\nSending the letters, for free\n\nYou do not need to pay for an email service. Pick whichever is easier.\n\nThe send page (no setup at all). After writing letters, the tool gives you a page called send.html. Open it in your browser. Each letter has a button that opens it in your email, already addressed and written. Press send. Next. If the button does not open your email, the page also has copy buttons for the address, the subject and the letter. When you are done, run python fuckdatabrokers.py sent all so the clock starts.\n\nLet the tool send them. Run python fuckdatabrokers.py send. It sends through your own mailbox and knows the settings for Gmail, Outlook, Yahoo and iCloud. It asks for an app password, which you create in your email account's security settings after turning on two-step sign-in. The password is used once and never saved.\n\nA separate free address just for this is a good idea. Their replies stay out of your real inbox.\n\nPut it on a schedule\n\nOne command does everything that needs no decision from you:\n\n [code] \n\nIt refreshes the broker list, writes the next 20 letters, writes reminders for brokers that are late, and rebuilds your send page. Run it as often as you like; it never writes to the same broker twice. Add --send and it also sends, using the app password in the FDBSMTPPASS environment variable.\n\nRun it once a week and the whole list is covered in a few months without you thinking about it. On Linux or macOS, add a line to your crontab. On Windows, create a weekly task in Task Scheduler that runs the same command.\n\n [code] \n\nIt can read the replies too. python fuckdatabrokers.py inbox, or auto --inbox, signs in to your mailbox with the same app password, only looks, and acts only on mail from the broker's own domain that names your request. No app password? Paste each reply into reply.\n\nWhen a broker says \"use our form\"\n\nSome will not act on an email. They want you on their web form, behind a CAPTCHA, because a company that scrapes the internet with bots would like to be sure you are not a bot.\n\nRun python fuckdatabrokers.py forms. You get a page with a link to each broker's own form and copy buttons for exactly what to paste. You fill it in, you do the CAPTCHA, you press submit. Then tell the tool: python fuckdatabrokers.py sent req-1a2b3c4d.\n\nBefore you open one, python fuckdatabrokers.py checkform req-1a2b3c4d reads the form and tells you what it would take from you: what is required, what you can leave empty, and whether it insists on anything your letter never gave them, like a phone number, street address, birthday or ID. It reads the page only from the broker's own website or a known privacy form service (OneTrust, Google Forms and the like), with no cookies and nothing about you, and fills in nothing. When a reply says \"use our form\" and links to it, that link is the one kept.\n\nIf a form demands a photo of your ID, close the tab. They sell personal data. They are not getting more of it from you.\n\nThen tell the tool, so the request does not die there:\n\n [code] \n\nThe request carries on in writing without the form. See What happens when I refuse to send ID?\n\nUse it with your AI\n\nThe tool is also an MCP server, so an AI assistant that supports MCP can do the boring part for you. Add this to your AI app's MCP settings, with the real path to the file:\n\n [code] \n\nThen say: \"Use fuckdatabrokers to get me deleted from data brokers.\"\n\nYour AI will ask who you are, fetch the broker list, write the letters, read the replies you give it, and write the answers. It is told to ask you before sending anything, never to invent your details, never to send an ID, and never to click a link from a broker.\n\nIf your AI has a browser, it can fill in a broker's form while you watch. You still do the CAPTCHA and press submit yourself.\n\nThey used AI to build a file on you. Use AI to make them delete it.\n\nWhat the excuses mean\n\n| They say | It means | The tool does |\n|---|---|---|\n| \"Your data has been deleted\" | They say it is done | Closes the request |\n| \"We found no records\" | They hold nothing on you | Closes the request |\n| \"We received your request\" | A robot said hello | Keeps the clock running |\n| \"Please send your ID\" | A seller of personal data wants more personal data | Writes a refusal |\n| \"Use our form\" | They prefer a CAPTCHA to a letter | Puts it on your forms page |\n| \"Click this link to confirm\" | Maybe real, maybe not | Tells you to check where the link goes; never clicks it |\n| \"We need more details\" | Same trick, different wording | Writes a refusal |\n| \"We cannot process this\" | They refused and hoped you would go away | Writes one answer, then a final notice |\n\nA broker that refuses twice gets a final notice with seven days to act. After that, the tool tells you which privacy regulator takes complaints for your law and how to file. Regulators read those.\n\nWhat it will never do\n・Send your street address, your birthday or your ID.\n・Click a link in a broker's email.\n・Get past a CAPTCHA for you.\n・Write to a broker twice with the same request.\n・Tell you that you are deleted when all it knows is that a letter was sent.\n\nWhere it works\n\nThe letter quotes the law of the place you live. You pick it once, in setup.\n\n| You live in | The letter quotes | Who takes complaints |\n|---|---|---|\n| California | California Consumer Privacy Act | California Privacy Protection Agency |\n| Another US state | Your state's privacy law | Your state attorney general |\n| Canada, outside Quebec | PIPEDA | Office of the Privacy Commissioner of Canada |\n| Quebec | Law 25 | Commission d'accès à l'information |\n| European Union, Norway, Iceland or Liechtenstein | GDPR, Articles 17 and 21 | Your national data protection authority |\n| United Kingdom | UK GDPR | Information Commissioner's Office |\n| Brazil | LGPD, Article 18 | ANPD |\n| Australia | Privacy Act 1988, Australian Privacy Principles 7 and 11 | Office of the Australian Information Commissioner |\n| Switzerland | Federal Act on Data Protection, Articles 25, 30 and 32 | Federal Data Protection and Information Commissioner |\n| Mexico | LFPDPPP, Articles 7 and 24 | Secretaría Anticorrupción y Buen Gobierno |\n| South Africa | POPIA, sections 11 and 24 | Information Regulator |\n| Japan | Act on the Protection of Personal Information, Articles 27 and 35 | Personal Information Protection Commission |\n| Chile | Law 19.628, Articles 3, 4 and 12 | A civil court (Chile's data protection agency starts in October 2027) |\n| Argentina | Law 25,326, Articles 16 and 27 | Agencia de Acceso a la Información Pública |\n| Colombia | Law 1581 of 2012, Articles 8 and 15 | Superintendencia de Industria y Comercio |\n| Ecuador | Organic Law on Personal Data Protection, Articles 15 and 16 | Superintendencia de Protección de Datos Personales |\n| Peru | Law 29733 and its Regulation, Article 26.5 | Autoridad Nacional de Protección de Datos Personales |\n| Uruguay | Law 18,331, Articles 15 and 21 | Unidad Reguladora y de Control de Datos Personales |\n| Israel | Protection of Privacy Law, sections 13 and 17F | Privacy Protection Authority |\n| Anywhere else | The broker's own privacy policy | No route configured in this tool |\n\nIn the EU, UK or Brazil? The broker list comes from US registries, because the US is where brokers are made to register. Your law still reaches them: the GDPR covers a company outside the EU that offers services to people in the EU or tracks what they do there (Article 3(2)), and Brazil's law covers a company that processes the data of people in Brazil (Article 3). Add any broker fr…",
+      "rank": 2,
+      "deep": {
+        "summary": "f*ck_data_brokersは、データブローカーへのオプトアウト・削除請求を自分のPCから作成・管理する、依存関係なしのPythonスクリプトです。Python 3.8以上とメールアドレスがあれば、登録済みデータブローカーの一覧を取得し、居住地域の法律を引用した請求文を20件ずつ生成できます。生成した文面はブラウザから自分で送信でき、Gmail・Outlook・Yahoo・iCloudのメールボックス経由で自動送信することもできます。返信を貼り付けると、本人確認要求やフォーム誘導などの内容を判定し、次の返答案を作成します。MCPサーバーとしてAIアシスタントから操作できますが、送信・CAPTCHA・リンクのクリックは人間が確認して行います。",
+        "prerequisites": [
+          {
+            "term": "データブローカー",
+            "stumblingPoint": "記事は「700社以上が政府登録簿に署名」と書いているが、データブローカーを知らないと、なぜ一覧取得や削除請求の対象になるのか読み取れない。",
+            "explanation": "データブローカーは、本人から直接許可を取らずに氏名・住所・電話番号・親族・行動などを集め、第三者に販売する企業です。この記事では、政府の登録簿に載る企業を請求先としてまとめて取得します。個別の検索サイトを一つずつ探すのではなく、登録済み企業群へ同じ作業を繰り返すのがこのツールの対象です。"
+          },
+          {
+            "term": "opt-out",
+            "stumblingPoint": "記事は「opt-out and deletion requests」を区別せずに進むため、削除請求とオプトアウトの違いを知らないと、生成される手紙の目的を判別しにくい。",
+            "explanation": "opt-outは、データの販売・利用などへの参加を拒否する手続きです。deletionは、すでに保持されている自分のデータの削除を求める手続きです。このツールは居住地域に応じて、削除と利用停止を求める文面を作ります。"
+          },
+          {
+            "term": "jurisdiction",
+            "stumblingPoint": "セットアップで「choose the jurisdiction」と書かれているが、これを知らないと、住所を入力する項目ではなく適用法を選ぶ項目だと分からない。",
+            "explanation": "jurisdictionは、この請求にどの地域の法律・当局を適用するかという管轄です。たとえば日本を選ぶと、個人情報保護法の条文と個人情報保護委員会が文面・苦情先に反映されます。入力した地域と実際の居住地がずれると、請求の根拠が不正確になります。"
+          },
+          {
+            "term": "app password",
+            "stumblingPoint": "記事は「turning on two-step sign-in」の後にapp passwordを作ると書くが、通常のメールパスワードをそのまま渡す手順だと誤解しやすい。",
+            "explanation": "app passwordは、二段階認証を有効にしたメールサービスが発行する、特定アプリ用の別パスワードです。自動送信モードではこれを使い、本文では一度使うだけで保存しないと説明されています。通常のログインパスワードをスクリプトに入力する前提ではありません。"
+          },
+          {
+            "term": "MCP",
+            "stumblingPoint": "記事は「MCP server」とだけ説明しているため、MCPを知らないと、AIが勝手に削除請求を送る仕組みだと読み違えやすい。",
+            "explanation": "MCPは、AIアシスタントが外部ツールの操作を呼び出すための接続仕様です。ここではAIがブローカー一覧の取得、手紙の作成、返信への回答作成を行えますが、記事の指示では送信前に確認を求め、CAPTCHAやリンク操作は人間に残します。"
+          },
+          {
+            "term": "CAPTCHA",
+            "stumblingPoint": "記事は、ブローカーが「use our form」と返しCAPTCHAを要求すると書くが、なぜ自動送信から手動作業に切り替わるのかが省略されている。",
+            "explanation": "CAPTCHAは、人間による操作かを確認する仕組みです。スクリプトやAIが回避するものではないため、フォームのURL・入力内容を用意した後、読者がブラウザでCAPTCHAを解き、送信ボタンを押します。"
+          },
+          {
+            "term": "cron",
+            "stumblingPoint": "記事はLinux/macOSではcrontabに行を追加すると書くが、何を定期実行すると請求を継続できるのかが読み取りにくい。",
+            "explanation": "cronは、指定した間隔でコマンドを実行する仕組みです。この記事のautoコマンドを週1回動かすと、ブローカー一覧の更新、次の20通の作成、期限超過リマインダー、送信用ページの再生成を自動化できます。自動送信には別途--sendとFDBSMTPPASSが必要です。"
+          }
+        ],
+        "visual": {
+          "type": "flow",
+          "title": "削除請求の流れ",
+          "steps": [
+            {
+              "label": "情報を設定",
+              "detail": "氏名・メール・居住地域を入力"
+            },
+            {
+              "label": "対象を取得",
+              "detail": "地域別または全ブローカーを取得"
+            },
+            {
+              "label": "手紙を作成",
+              "detail": "法律を引用した文面を20件ずつ生成"
+            },
+            {
+              "label": "人間が送信",
+              "detail": "send.htmlまたはメール経由で送信"
+            },
+            {
+              "label": "返信を処理",
+              "detail": "返信を判定し、回答や追跡を作成"
+            },
+            {
+              "label": "拒否を追跡",
+              "detail": "再請求後、規制当局への苦情を案内"
+            }
+          ]
+        },
+        "figures": [],
+        "code": null,
+        "relatedLinks": [
+          {
+            "label": "f-ck_data_brokers GitHubリポジトリ",
+            "url": "https://github.com/gary23w/f-ck_data_brokers"
+          }
+        ],
+        "readingMinutes": 5,
+        "lane": "build",
+        "unlocks": [
+          "数百社への削除請求文を居住地域の法律付きで一括作成できる",
+          "届いた返信を貼ると、次に返す文面と苦情先が出てくる"
+        ],
+        "howToTry": [
+          "python --version",
+          "リポジトリをZIPでダウンロードし、展開したフォルダーをターミナルで開く（手動）",
+          "python fuckdatabrokers.py --help",
+          "python fuckdatabrokers.py を実行し、メニューで「Set up or edit your details」を選び、氏名・メールアドレス・jurisdictionを入力する（手動）",
+          "メニューでデータブローカー一覧を取得し、削除手紙を作成する。生成されたsend.htmlをブラウザで開き、宛先・本文を確認して送信する（手動）"
+        ],
+        "fitFor": [
+          "Python 3.8以上を実行できる環境があるとき",
+          "自分で請求文を確認して送信できるとき",
+          "データブローカーへの削除請求を継続的に追跡したいとき"
+        ],
+        "notFor": [
+          "Python 3.8未満の環境で動かすとき",
+          "CAPTCHAやメール内リンクの操作まで自動化したいとき",
+          "ID写真を提出して削除手続きを完了させたいとき"
+        ],
+        "caveats": [
+          "送信前に、宛先・本文・入力した個人情報を必ず確認する。"
+        ],
+        "tryPrompt": "# 試すこと\nデータブローカーへの削除請求を1件作成し、送信前のsend.htmlを確認する。\nhttps://github.com/gary23w/f-ck_data_brokers\n\n# 手順\n1. `python --version` を実行し、Python 3.8以上であることを確認する。\n2. リポジトリをZIPでダウンロードして展開し、展開先のフォルダーをターミナルで開く。（手動）\n3. `python fuckdatabrokers.py --help` を実行する。\n4. `python fuckdatabrokers.py` を実行する。\n5. メニューで「Set up or edit your details」を選び、氏名・メールアドレス・居住地域を入力する。（手動）\n6. メニューでデータブローカー一覧を取得する。（手動）\n7. メニューで削除手紙を作成する。（手動）\n8. 生成された `send.html` をブラウザで開く。（手動）\n9. 宛先・件名・本文を確認し、1件だけメールを送信する。（手動）\n10. `python fuckdatabrokers.py sent all` を実行する。\n\n# 確認したいこと\n- Python 3.8以上でREADMEの手順から最初の手紙を作成できるか\n- 選択した居住地域の法律と自分の情報が本文に反映されるか\n- send.htmlの宛先・本文が送信前に確認できるか\n\n# 前提・注意\n- Python 3.8以上とメールアドレスが必要。\n- 記事本文の一部コードブロックが欠落しているため、ZIP取得は手動で行う。\n- 実際の送信前に個人情報と請求先を確認する。"
+      }
+    }
+  ],
+  "releases": [
+    {
+      "id": "3aeea924c62b8e5b",
+      "product": "Amazon Ergo",
+      "what": "Vercel Token Passで利用できるAIモデル",
+      "version": "1.0",
+      "kind": "ai-model",
+      "impact": "unlocks",
+      "unlock": "Token Pass経由でAmazon Ergo 1.0を利用できるようになる",
+      "change": null,
+      "scope": [],
+      "summary": "Amazon Ergo 1.0がVercelのToken Passで利用可能になった。",
+      "title": "Amazon Ergo 1.0 is now available in Token Pass",
+      "url": "https://vercel.com/changelog/amazon-ergo-1-0-is-now-available-in-token-pass",
+      "sourceLabel": "Vercel Changelog",
+      "publishedAt": "2026-12-04T21:22:00.000Z",
+      "alsoReleased": [],
+      "tryPrompt": null
+    },
+    {
+      "id": "e43c6336c4c19c22",
+      "product": "GitHub Copilot in VS Code",
+      "what": "VS Code統合型AIコーディング支援",
+      "version": "VS Code v1.145〜v1.148",
+      "kind": "service",
+      "impact": "unlocks",
+      "unlock": "ブラウザーやリモート環境をエージェントから操作できるようになる",
+      "change": null,
+      "scope": [
+        "Web"
+      ],
+      "summary": "VS Code v1.145〜v1.148で、エージェントのブラウザー・リモート環境対応、Inbox mode、チャットウィンドウ、サンドボックス権限管理を拡充した。",
+      "title": "GitHub Copilot in VS Code, November 2026 releases",
+      "url": "https://blog.github.com/changelog/2026-12-04-github-copilot-in-visual-studio-code-november-2026-releases/",
+      "sourceLabel": "GitHub Changelog",
+      "publishedAt": "2026-12-04T20:53:47.000Z",
+      "alsoReleased": [],
+      "tryPrompt": null
+    },
+    {
+      "id": "8188ff8c578cb4ca",
+      "product": "Vercel Drives",
+      "what": "Vercelのストレージ機能",
+      "version": null,
+      "kind": "service",
+      "impact": "unlocks",
+      "unlock": "スナップショットに名前を付けて管理できるようになる",
+      "change": {
+        "before": "スナップショットを無名で管理",
+        "after": "名前付きスナップショットを管理"
+      },
+      "scope": [],
+      "summary": "Vercel Drivesでnamed snapshotsをサポートし、スナップショットを名前付きで扱えるようになった。",
+      "title": "Vercel Drives now supports named snapshots",
+      "url": "https://vercel.com/changelog/vercel-drives-now-supports-named-snapshots",
+      "sourceLabel": "Vercel Changelog",
+      "publishedAt": "2026-12-04T20:00:00.000Z",
+      "alsoReleased": [],
+      "tryPrompt": null
+    },
+    {
+      "id": "e282b94d38cd4a45",
+      "product": "Claude Code",
+      "what": "ターミナルで使うAIコーディングエージェント",
+      "version": "v2.1.337",
+      "kind": "patch",
+      "impact": "unlocks",
+      "unlock": "Git URLやowner/repo指定でプラグインを即時インストールできるようになる",
+      "change": null,
+      "scope": [
+        "CLI"
+      ],
+      "summary": "modのUI部品、進捗スピナー、クリック可能なファイルパスを追加し、端末からGit URLやowner/repo指定でプラグインをインストール可能にした。",
+      "title": "anthropics/claude-code v2.1.337",
+      "url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.337",
+      "sourceLabel": "GitHub Releases / anthropics/claude-code",
+      "publishedAt": "2026-12-04T19:25:32.000Z",
+      "alsoReleased": [],
+      "tryPrompt": "# 試すこと\nClaude Code v2.1.337 を入れて、「Git URLやowner/repo指定でプラグインを即時インストールできるようになる」を確かめる\nhttps://github.com/anthropics/claude-code/releases/tag/v2.1.337\n\n# 手順\n1. git clone --depth 1 --branch v2.1.337 https://github.com/anthropics/claude-code\n2. cd claude-code && ls\n3. README の手順どおりに依存を入れ、最初の出力が出るまで進める\n\n# 確認したいこと\n- v2.1.337 が実際に入って動くか\n- 「Git URLやowner/repo指定でプラグインを即時インストールできるよう」を実際に確かめられるか\n- 既存の使い方のまま上げたときに壊れる箇所はあるか\n\n# 前提・注意\n- git が入っていること\n- v2.1.337 のタグを固定して clone している。main が要るなら --branch を外す"
+    },
+    {
+      "id": "acd1417342fcf631",
+      "product": "Claude Agent SDK TypeScript",
+      "what": "Claudeエージェント開発用TypeScript SDK",
+      "version": "v0.3.337",
+      "kind": "patch",
+      "impact": "unlocks",
+      "unlock": "中断タスクやAPIプロバイダー情報をセッションで追跡できるようになる",
+      "change": null,
+      "scope": [],
+      "summary": "未完了タスクの終了理由やtasktype、APIプロバイダー情報をトランスクリプトとセッションストアに追加し、再生処理も修正した。",
+      "title": "anthropics/claude-agent-sdk-typescript v0.3.337",
+      "url": "https://github.com/anthropics/claude-agent-sdk-typescript/releases/tag/v0.3.337",
+      "sourceLabel": "GitHub Releases / anthropics/claude-agent-sdk-typescript",
+      "publishedAt": "2026-12-04T19:25:15.000Z",
+      "alsoReleased": [],
+      "tryPrompt": "# 試すこと\nClaude Agent SDK TypeScript v0.3.337 を入れて、「中断タスクやAPIプロバイダー情報をセッションで追跡できるようになる」を確かめる\nhttps://github.com/anthropics/claude-agent-sdk-typescript/releases/tag/v0.3.337\n\n# 手順\n1. git clone --depth 1 --branch v0.3.337 https://github.com/anthropics/claude-agent-sdk-typescript\n2. cd claude-agent-sdk-typescript && ls\n3. README の手順どおりに依存を入れ、最初の出力が出るまで進める\n\n# 確認したいこと\n- v0.3.337 が実際に入って動くか\n- 「中断タスクやAPIプロバイダー情報をセッションで追跡できるようになる」を実際に確かめられるか\n- 既存の使い方のまま上げたときに壊れる箇所はあるか\n\n# 前提・注意\n- git が入っていること\n- v0.3.337 のタグを固定して clone している。main が要るなら --branch を外す"
+    },
+    {
+      "id": "2353754c8ca2b85e",
+      "product": "GitHub Code Quality",
+      "what": "GitHubのコード品質分析機能",
+      "version": null,
+      "kind": "service",
+      "impact": "unlocks",
+      "unlock": "リポジトリごとのテストコードカバレッジを確認できるようになる",
+      "change": {
+        "before": "リポジトリ画面にカバレッジビューなし",
+        "after": "Code Qualityでカバレッジ推移を表示"
+      },
+      "scope": [],
+      "summary": "GitHub Code QualityにCode coverage viewをパブリックプレビューで追加し、現在値・推移・目標との比較を表示できるようにした。",
+      "title": "Repository code coverage view is now in public preview",
+      "url": "https://blog.github.com/changelog/2026-12-04-repository-code-coverage-view-is-now-in-public-preview/",
+      "sourceLabel": "GitHub Changelog",
+      "publishedAt": "2026-12-04T18:06:45.000Z",
+      "alsoReleased": [],
+      "tryPrompt": null
+    },
+    {
+      "id": "3022ba2ca84d90f2",
+      "product": "Vercel",
+      "what": "クラウドビルド実行環境",
+      "version": null,
+      "kind": "service",
+      "impact": "unlocks",
+      "unlock": "Elastic build machinesで14 vCPUを選べるようになる",
+      "change": {
+        "before": "14 vCPUのビルドマシンを選択不可",
+        "after": "14 vCPUのビルドマシンを選択可能"
+      },
+      "scope": [],
+      "summary": "Elastic build machinesで14 vCPUのマシンを選択できるようになった。",
+      "title": "Elastic build machines can now select a 14 vCPU machine",
+      "url": "https://vercel.com/changelog/elastic-build-machines-can-now-select-a-14-vcpu-machine",
+      "sourceLabel": "Vercel Changelog",
+      "publishedAt": "2026-12-04T18:00:00.000Z",
+      "alsoReleased": [],
+      "tryPrompt": null
+    },
+    {
+      "id": "8595b8832fc4f0ce",
+      "product": "Vercel CLI",
+      "what": "Vercel向けデプロイCLI",
+      "version": null,
+      "kind": "service",
+      "impact": "unlocks",
+      "unlock": "OIDCトークン交換でVercel CLIを認証できるようになる",
+      "change": null,
+      "scope": [
+        "CLI"
+      ],
+      "summary": "Vercel CLIがOIDC token exchangeに対応し、OIDCを使った認証が可能になった。",
+      "title": "Vercel CLI supports OIDC token exchange",
+      "url": "https://vercel.com/changelog/vercel-cli-supports-oidc-token-exchange",
+      "sourceLabel": "Vercel Changelog",
+      "publishedAt": "2026-12-04T14:50:00.000Z",
+      "alsoReleased": [],
+      "tryPrompt": null
+    },
+    {
+      "id": "502dbaf18610fffd",
+      "product": "Codex CLI",
+      "what": "OpenAIのターミナル向けAIコーディングエージェント",
+      "version": "0.174.0",
+      "kind": "minor",
+      "impact": "unlocks",
+      "unlock": "端末からCloudチャットを開始・再開し環境を選べるようになる",
+      "change": {
+        "before": "ローカルタスクとCloudタスクを別々に操作",
+        "after": "Cloudチャットと環境を端末から選択・再開"
+      },
+      "scope": [
+        "CLI"
+      ],
+      "summary": "codex --cloudでCloudチャットを開始・再開でき、環境選択をプロジェクト単位で記憶する機能を追加した。タスク一覧と会話を同時表示するAgent Command Centerにも対応した。",
+      "title": "openai/codex 0.174.0",
+      "url": "https://github.com/openai/codex/releases/tag/rust-v0.174.0",
+      "sourceLabel": "GitHub Releases / openai/codex",
+      "publishedAt": "2026-12-04T02:05:06.000Z",
+      "alsoReleased": [],
+      "tryPrompt": "# 試すこと\nCodex CLI 0.174.0 を入れて、「端末からCloudチャットを開始・再開し環境を選べるようになる」を確かめる\nhttps://github.com/openai/codex/releases/tag/rust-v0.174.0\n\n# 手順\n1. git clone --depth 1 --branch rust-v0.174.0 https://github.com/openai/codex\n2. cd codex && ls\n3. README の手順どおりに依存を入れ、最初の出力が出るまで進める\n\n# 確認したいこと\n- 0.174.0 が実際に入って動くか\n- 「端末からCloudチャットを開始・再開し環境を選べるようになる」を実際に確かめられるか\n- 既存の使い方のまま上げたときに壊れる箇所はあるか\n\n# 前提・注意\n- git が入っていること\n- rust-v0.174.0 のタグを固定して clone している。main が要るなら --branch を外す"
+    },
+    {
+      "id": "f0e1ac8b7fd38e4e",
+      "product": "GitHub Copilot",
+      "what": "GitHubのAIコーディング支援サービス",
+      "version": null,
+      "kind": "major",
+      "impact": "unlocks",
+      "unlock": "ユーザー資格情報なしで組織向けCopilot APIを呼び出せるようになる",
+      "change": {
+        "before": "パブリックプレビュー",
+        "after": "一般提供（GA）"
+      },
+      "scope": [],
+      "summary": "Copilotのserver-to-server authenticationがGAになり、Copilot SDKのサービスやエージェントが短期GitHub App installation tokenで組織を認証できるようになった。",
+      "title": "GitHub Copilot server-to-server authentication is now generally available",
+      "url": "https://blog.github.com/changelog/2026-12-03-github-copilot-server-to-server-authentication-is-now-generally-available/",
+      "sourceLabel": "GitHub Changelog",
+      "publishedAt": "2026-12-04T01:29:34.000Z",
+      "alsoReleased": [],
+      "tryPrompt": null
+    },
+    {
+      "id": "2afc91688adcc1d0",
+      "product": "Vercel AI Gateway",
+      "what": "AIモデル接続用ゲートウェイ",
+      "version": null,
+      "kind": "service",
+      "impact": "unlocks",
+      "unlock": "無料でステルス提供中のTinsel Alphaを利用できるようになる",
+      "change": null,
+      "scope": [
+        "無料プラン"
+      ],
+      "summary": "Tinsel AlphaがAI Gatewayで無料のステルス提供として利用可能になった。",
+      "title": "Tinsel Alpha is now available in stealth for free on AI Gateway",
+      "url": "https://vercel.com/changelog/tinsel-alpha-is-now-available-in-stealth-for-free-on-ai-gateway",
+      "sourceLabel": "Vercel Changelog",
+      "publishedAt": "2026-12-04T00:00:00.000Z",
+      "alsoReleased": [],
+      "tryPrompt": null
+    },
+    {
+      "id": "1ac5d54e1526b322",
+      "product": "Vercel Sandbox",
+      "what": "隔離されたコード実行環境",
+      "version": null,
+      "kind": "service",
+      "impact": "unlocks",
+      "unlock": "ArmアーキテクチャのSandboxを利用できるようになる",
+      "change": {
+        "before": "x86系のSandboxのみ",
+        "after": "Arm対応Sandboxを利用可能"
+      },
+      "scope": [
+        "Arm"
+      ],
+      "summary": "Vercel SandboxがArmアーキテクチャをサポートし、Arm環境でコードを実行できるようになった。",
+      "title": "Vercel Sandbox now supports Arm®",
+      "url": "https://vercel.com/changelog/vercel-sandbox-now-supports-arm",
+      "sourceLabel": "Vercel Changelog",
+      "publishedAt": "2026-12-04T00:00:00.000Z",
+      "alsoReleased": [],
+      "tryPrompt": null
+    },
+    {
+      "id": "f0429ffec8bcc794",
+      "product": "Vercel Connect",
+      "what": "Vercelと外部サービスの連携機能",
+      "version": null,
+      "kind": "service",
+      "impact": "unlocks",
+      "unlock": "JiraのwebhookイベントをVercel Connectで扱えるようになる",
+      "change": {
+        "before": "Jira webhookイベントに非対応",
+        "after": "Jira webhookイベントに対応"
+      },
+      "scope": [],
+      "summary": "Vercel ConnectにJira webhook eventsのサポートを追加した。",
+      "title": "Vercel Connect adds Jira webhook events",
+      "url": "https://vercel.com/changelog/vercel-connect-adds-jira-webhook-events",
+      "sourceLabel": "Vercel Changelog",
+      "publishedAt": "2026-12-04T00:00:00.000Z",
+      "alsoReleased": [],
+      "tryPrompt": null
+    },
+    {
+      "id": "c34dfb682ffbabc2",
+      "product": "GitHub Copilot code review",
+      "what": "AIによるプルリクエストコードレビュー",
+      "version": null,
+      "kind": "service",
+      "impact": "unlocks",
+      "unlock": "追加・更新した依存関係の脆弱性とライセンス違反を検出できるようになる",
+      "change": {
+        "before": "Copilotレビューで依存関係を検査しない",
+        "after": "依存関係の脆弱性・ライセンスを検査"
+      },
+      "scope": [],
+      "summary": "Copilot code reviewに依存関係の脆弱性スキャンとライセンスコンプライアンススキャンをパブリックプレビューで追加した。",
+      "title": "Copilot code review: Dependency vulnerability and license compliance scans",
+      "url": "https://blog.github.com/changelog/2026-12-03-copilot-code-review-dependency-scans/",
+      "sourceLabel": "GitHub Changelog",
+      "publishedAt": "2026-12-03T23:47:58.000Z",
+      "alsoReleased": [],
+      "tryPrompt": null
+    },
+    {
+      "id": "0270f223b5e3651d",
+      "product": "@cloudflare/vite-plugin",
+      "what": "Cloudflare Workers向けViteプラグイン",
+      "version": "1.72.1",
+      "kind": "patch",
+      "impact": "security",
+      "unlock": null,
+      "change": {
+        "before": "ws 8.23.0未満を使用",
+        "after": "脆弱性修正版ws 8.23.1を固定使用"
+      },
+      "scope": [],
+      "summary": "メモリ枯渇DoS脆弱性GHSA-37g9-w4hg-h9qrに対応するため、依存するwsを8.23.1へ更新した。",
+      "title": "cloudflare/workers-sdk @cloudflare/vite-plugin@1.72.1",
+      "url": "https://github.com/cloudflare/workers-sdk/releases/tag/%40cloudflare/vite-plugin%401.72.1",
+      "sourceLabel": "GitHub Releases / cloudflare/workers-sdk",
+      "publishedAt": "2026-12-04T17:58:31.000Z",
+      "alsoReleased": [],
+      "tryPrompt": "# 試すこと\n@cloudflare/vite-plugin 1.72.1 を入れて、この版の変更を確かめる\nhttps://github.com/cloudflare/workers-sdk/releases/tag/%40cloudflare/vite-plugin%401.72.1\n\n# 手順\n1. git clone --depth 1 --branch %40cloudflare https://github.com/cloudflare/workers-sdk\n2. cd workers-sdk && ls\n3. README の手順どおりに依存を入れ、最初の出力が出るまで進める\n\n# 確認したいこと\n- 1.72.1 が実際に入って動くか\n- リリースノートに書かれた変更を実際に確かめられるか\n- 既存の使い方のまま上げたときに壊れる箇所はあるか\n\n# 前提・注意\n- git が入っていること\n- %40cloudflare のタグを固定して clone している。main が要るなら --branch を外す"
+    },
+    {
+      "id": "fcb06d63dec10cb4",
+      "product": "CodeQL",
+      "what": "GitHubの静的解析・セキュリティ分析エンジン",
+      "version": "2.27.5/6",
+      "kind": "patch",
+      "impact": "security",
+      "unlock": "Rustのunsafe deserializationとMCPへの入力追跡を検出できるようになる",
+      "change": {
+        "before": "Rustのunsafe deserialization検出なし",
+        "after": "RustおよびMCP関連の入力追跡に対応"
+      },
+      "scope": [],
+      "summary": "CodeQL 2.27.5/6でRustのunsafe deserialization検出とMCPサーバーへの入力追跡を追加し、JDKをJava4Shell対策版へ更新した。",
+      "title": "CodeQL 2.27.5/6 improves precision and updates bundled JDK",
+      "url": "https://blog.github.com/changelog/2026-12-04-codeql-2-27-5-6-improves-precision-and-updates-bundled-jdk/",
+      "sourceLabel": "GitHub Changelog",
+      "publishedAt": "2026-12-04T09:57:29.000Z",
+      "alsoReleased": [],
+      "tryPrompt": null
+    },
+    {
+      "id": "465493978b760560",
+      "product": "TypeScript",
+      "what": "Microsoftの型付きJavaScript開発言語",
+      "version": "7.1 RC",
+      "kind": "major",
+      "impact": "improves",
+      "unlock": null,
+      "change": {
+        "before": "TypeScript 7.1 Beta",
+        "after": "TypeScript 7.1 Release Candidate"
+      },
+      "scope": [],
+      "summary": "TypeScript 7.1 RCを公開し、API機能、content mapper向け機能・デフォルト、速度とメモリ使用量を改善した。",
+      "title": "Announcing TypeScript 7.1 RC",
+      "url": "https://devblogs.microsoft.com/typescript/announcing-typescript-7-1-rc/",
+      "sourceLabel": "TypeScript Blog",
+      "publishedAt": "2026-12-04T18:47:44.000Z",
+      "alsoReleased": [],
+      "tryPrompt": null
+    },
+    {
+      "id": "d923b76eba1d06f6",
+      "product": "GitHub Pull Requests",
+      "what": "GitHubのプルリクエスト管理機能",
+      "version": null,
+      "kind": "service",
+      "impact": "improves",
+      "unlock": null,
+      "change": {
+        "before": "ブランチ更新やコメント確認を個別操作",
+        "after": "Overview画面から一連の操作を実行"
+      },
+      "scope": [],
+      "summary": "Pull request Overviewでブランチ更新、マージキュー操作、コメント返信・メンション確認を行いやすくした。",
+      "title": "Pull request Overview updates for comments and reviews",
+      "url": "https://blog.github.com/changelog/2026-12-03-pull-request-overview-page-improvements-nov-16-30-public-preview/",
+      "sourceLabel": "GitHub Changelog",
+      "publishedAt": "2026-12-04T00:30:02.000Z",
+      "alsoReleased": [],
+      "tryPrompt": null
+    },
+    {
+      "id": "19d651e287585e1c",
+      "product": "shadcn/ui",
+      "what": "React UIコンポーネント配布ツール",
+      "version": "shadcn@4.24.1",
+      "kind": "patch",
+      "impact": "chore",
+      "unlock": null,
+      "change": null,
+      "scope": [],
+      "summary": "src/以外をルートとするエイリアスのimport書き換えを修正し、同名ファイルより完全一致するパスを優先するようにした。",
+      "title": "shadcn-ui/ui shadcn@4.24.1",
+      "url": "https://github.com/shadcn-ui/ui/releases/tag/shadcn%404.24.1",
+      "sourceLabel": "GitHub Releases / shadcn-ui/ui",
+      "publishedAt": "2026-12-04T12:07:21.000Z",
+      "alsoReleased": [
+        {
+          "label": "@shadcn/registry@0.3.1",
+          "url": "https://github.com/shadcn-ui/ui/releases/tag/%40shadcn/registry%400.3.1"
+        }
+      ],
+      "tryPrompt": "# 試すこと\nshadcn/ui shadcn@4.24.1 を入れて、この版の変更を確かめる\nhttps://github.com/shadcn-ui/ui/releases/tag/shadcn%404.24.1\n\n# 手順\n1. git clone --depth 1 --branch shadcn%404.24.1 https://github.com/shadcn-ui/ui\n2. cd ui && ls\n3. README の手順どおりに依存を入れ、最初の出力が出るまで進める\n\n# 確認したいこと\n- shadcn@4.24.1 が実際に入って動くか\n- リリースノートに書かれた変更を実際に確かめられるか\n- 既存の使い方のまま上げたときに壊れる箇所はあるか\n\n# 前提・注意\n- git が入っていること\n- shadcn%404.24.1 のタグを固定して clone している。main が要るなら --branch を外す"
+    }
+  ],
+  "others": [
+    {
+      "source": "rss",
+      "sourceLabel": "piyolog",
+      "title": "App Storeで見つかったスパイウェアUltraMobについてまとめてみた",
+      "url": "https://piyolog.hatenadiary.jp/entry/2026/12/04/172241",
+      "publishedAt": "2026-12-04T08:22:41.000Z",
+      "tags": [
+        "モバイル",
+        "マルウェア感染",
+        "海外事例",
+        "テクノロジー",
+        "security",
+        "app",
+        "セキュリティ",
+        "Apple",
+        "android",
+        "iphone",
+        "あとで読む"
+      ],
+      "snippet": "2026年11月30日、イタリアのデジタル権利団体Osservatorio NessunoがスパイウェアUltraMobの解析結果を公表しました。イタリアの利用者に向けて配布されたAndroidとiPhone向けのスパイウェアで、iOS版はApp Storeに掲載されていました。ここでは関連する情報をまとめます。 UltraMobとは何か Osservatorio Nessunoが「low-cost spyware」と呼ぶモバイル向けスパイウェア。ゼロデイ脆弱性を使わず、利用者をだまして導入と権限の許可をさせる(出典: 1, 2) iOS版は回線診断アプリ「MySupport」としてApp Storeに掲載され、Android版は通信事業者のサポートページなどを装う偽サイトからAPKを手動で導入させる(出典: 1, 2) 収集するのはマイクの音声、位置情報、連絡先、写真や動画など。Andr…",
+      "body": "2026年11月30日、イタリアのデジタル権利団体Osservatorio NessunoがスパイウェアUltraMobの解析結果を公表しました。イタリアの利用者に向けて配布されたAndroidとiPhone向けのスパイウェアで、iOS版はApp Storeに掲載されていました。ここでは関連する情報をまとめます。\n\n \n UltraMobとは何か\n\n \n \n Osservatorio Nessunoが「low-cost spyware」と呼ぶモバイル向けスパイウェア。ゼロデイ脆弱性を使わず、利用者をだまして導入と権限の許可をさせる(出典: 1, 2)\n\n iOS版は回線診断アプリ「MySupport」としてApp Storeに掲載され、Android版は通信事業者のサポートページなどを装う偽サイトからAPKを手動で導入させる(出典: 1, 2)\n\n 収集するのはマイクの音声、位置情報、連絡先、写真や動画など。Android版は画面録画やチャットの内容にも及ぶ(出典: 1)\n\n 観測の起点はOsservatorio Nessunoで、Android 2.9.1とiOS 1.1.4から1.1.7を解析した(出典: 1)。404 Mediaの依頼を受け、AmnestyとCitizen Labの研究者も両OS版を解析して所見を確認した。Amnestyは原報告の協力者でもある(出典: 1, 2)。\n\n \n 回線診断アプリを装ってApp Storeに掲載\n\n iOS版は「MySupport」の名でApp Storeに掲載された。発行者名はMKV Srlsで、変更履歴には4月2日の1.0.2から9月30日の1.1.7まで11版が並ぶ(出典: 1)。\n アプリはイタリアの通信事業者の基地局への到達性を試すツールを装い、全国の基地局一覧を内蔵してオフラインでも動作した(出典: 1)。説明文は「ネットワークと通話に起きていること」の把握、近傍の基地局の地図表示、通話品質の音声テスト、通信速度の測定をうたっていた(出典: 2)。\n 発行者のMKV Srlsについて、Osservatorio Nessunoは同名の営業中の会社とは別の、すでに閉鎖された会社と推定している。後述の帰属先Robcoと管理者が同じ会社で、App Storeの開発者認証を通すために使われたとみている。プライバシーポリシーに記載の事業者名Mobilenet Italia S.p.A.に該当する営業中の会社は見つからず、連絡先はGmailアドレスだった(出典: 1)。\n Amnestyの技術者は権限の目的を隠すために社会工学と誤導が使われており、App Storeの審査を通す狙いだったのだろうとみている(出典: 2)。\n\n \n 起動条件はショートカット実行とProコード入力\n\n アプリを入れただけでは監視は始まらない。iOSのショートカットの実行と「Pro」コードの入力の両方を経て初めて起動する。Osservatorio NessunoはProコードの仕組みをダウンロードした全員への感染を避けるためのものとみている(出典: 1, 2)。処理は端末IDの有無で分かれる。\n\n \n 署名済みのiOSショートカットのURLは設定用のサブドメインが返すJSONで配られる。実行するとアプリの機能がC2のURLと暗号化した端末IDを返す\n\n 端末IDは既定で空で、この状態ではC2がfalseを返してショートカットの実行が止まる\n\n アプリで「Pro」コードを入力すると、C2から受け取った値をアプリが内蔵の鍵で処理し、端末IDとしてキーチェーンに保存する。続けてAPNsトークンも暗号化してC2へ送る\n\n 端末IDが保存された後のショートカット実行では端末IDの存在を確認してC2とのWebSocket接続を開始する\n\n Osservatorio Nessunoは運用者がProコードを電話やSMSなど別の経路で標的に渡しているとみており、口実として通信事業者によるインターネット接続の停止を例に挙げている(出典: 1, 2)。 *1 \n\n \n 正規に見える機能で権限を取得\n\n アプリが要求する権限は写真、連絡先、位置情報(常時と使用中)、カレンダー(読み書き)、マイク。次の機能を使わせて許可を得る(出典: 1, 2)。\n\n \n \n 機能 \n 得る許可 \n \n\n \n 音声テスト(読み上げられた数字を復唱させる) \n マイク \n \n\n \n 連絡先の重複削除 \n 連絡先 \n \n\n \n 写真の重複削除 \n 写真ライブラリ \n \n\n \n\n \n iOS版が取得する情報\n\n 遠隔命令のうちiOS版で実装済みなのは周囲の録音を始めるSTART_ENVIRONMENTALだけで、SEND_FILEとUNINSTALLは無視される。プッシュ通知は現時点ではスパイウェアの停止にだけ使われる(出典: 1, 2)。取得するのは次のとおり(出典: 1)。\n\n \n マイクの録音: 画面ロック中とバックグラウンドで継続し、ロック解除で停止する(解除の検出は「Always on Display」が無効のときに限る)。無音のMP3を流してアプリの停止を防ぐ\n\n 位置情報の継続記録\n\n 連絡先の全件(氏名、電話番号、写真)\n\n 写真と動画の名前、パス、複製\n\n 9月30日の1.1.7はWhatsAppのチャットDBを読む処理を含む。他のアプリからは読めないApp Groupコンテナを、サンドボックス脱出の手法bad_queryで読み、会話、メッセージ、メディア、グループメンバーをJSON化する。UltraMobの実装は公開済みのPoCに対応しており、bad_queryが成立するのはiOS 26.0から26.6.1とiOS 27.0 beta 4に限られ、更新していない端末でのみ動作する(出典: 1, 2)。\n\n \n 偽サイトから導入するAndroid版\n\n Android版はGoogle Playに掲載されない(出典: 2)。偽サイトの多くは通信事業者のサポートページの複製で、「Download Smart Scan」「Install Smart Scan」のボタンが追加されている。複製された事業者は以下6社(出典: 1)。 *2 \n\n \n Very Mobile\n\n TIM\n\n Vodafone\n\n WindTre\n\n Lyca Mobile\n\n Kena Mobile\n\n このほか、医療機関Istituto Ortopedico Rizzoliの診療記録ページを装うページがある。ページは導入手順の画像を表示し、アプリがGDPRと医療データ共有の同意を口実に権限を求める。Lotto Italiaを装うページは50ユーロのAmazonギフトカードが最大1,000枚当たると誘い、ページの大部分がAIで生成されている(出典: 1, 2)。Lotto Italiaを装うサブドメインは10月16日に初めて観測された(出典: 1)。\n 原報告は導入後の流れを第1段から第4段までの部品に分けて説明している。流れは次のとおり(出典: 1, 2)。\n\n \n 第1段のドロッパーが「検証アプリをインストール」ボタンで第2段のSmart Scanを導入する。ドロッパー経由の導入はGoogleのRestricted Settingsを回避する\n\n 第2段が「SIMの有効化確認」を装い、アクセシビリティ権限を要求する\n\n 許可されるとアクセシビリティ機能で権限ダイアログを自動操作し、通知の読み取り、提供元不明アプリのインストール、電池最適化の除外、複数のメーカーのAndroidでのバックグラウンド実行と自動起動、全ファイルへのアクセスを許可し、Play プロテクトを無効化する。連絡先、SMS、通話履歴、位置情報、ストレージ、カメラ、マイクなどのランタイム権限も自動で付与する。この間は偽の待機画面を重ね、アラーム、音楽、通知、システムアラートの音量をゼロにする\n\n ドロッパーが第2段を、ランチャーに表示されない偽の設定アイコンの第3段で上書きし、権限を維持する\n\n 遠隔のUNINSTALL命令で停止する。HARDの場合はドロッパーが第4段の空のアプリに置き換え、softの場合はアクセシビリティで自らを無効化する\n\n 取得できる情報はiOS版より多く、次のものが対象となる(出典: 1)。\n\n \n マイクの録音とVoIP通話の記録設定\n\n 前面と背面のカメラによる撮影\n\n 画面録画と特定アプリのスクリーンショット\n\n 指定パスのファイル\n\n 起動アプリの記録と主要ブラウザの閲覧履歴\n\n Gmailの通知\n\n 開いたWhatsApp、Telegram、Facebook Messengerのチャット\n\n 権限の取り消しやアンインストールを試みると、透明な層を重ねて入力を妨害する(出典: 1)。\n\n \n 収集データの送信先とIoC\n\n 両OS版は同じ通信プロトコルと保存先を使う。収集データはS3互換のオブジェクトストレージ(MinIO)へ送る。iOS版はデータをarchive.zipにまとめて送り、認証情報はアプリに同梱されている。Android版はC2からのINIT_CONNECTION命令でMinIOの認証情報を受け取る(出典: 1)。大半のドメインはAruba上の専用サーバーにあり、フィッシングページ、ショートカットの設定、帰属先とされるRobcoのテスト環境が同居していた(出典: 1)。\n\n 二つのOS版が監視を始めるまでの流れ \n\n原報告は防御目的でIoCを公表している。APKは事業者や口実ごとに別の検体があり、ハッシュだけに頼らないよう促している。代表は次のとおり(出典: 1)。\n\n \n \n 種別 \n 例 \n \n\n \n IPアドレス \n 80.211.135.203 \n \n\n \n ドメイン \n supportassistances[.]com、mobassistance[.]com(いずれもサブドメインを含む) \n \n\n \n Androidのパッケージ名 \n com.smart.scan.installer、com.smart.scan、com.app.smart.scan \n \n\n \n iOSのバンドルID \n com.mkv.MobAssistance \n \n\n \n\n \n Robco SpAへの帰属\n\n Osservatorio NessunoはUltraMobをRobco SpAによるものとしている。根拠はインフラの共用、名称の共通、過去のDNSと証明書の記録、企業登記上の同一管理者で、MKV Srlsは使い捨ての発行者名とみている。Makrovision Srlは監視分野で知られた事業者で、同じ管理者を共有する(出典: 1)。 *3 \n 404 Mediaは企業登記を確認し、Robco、Makrovision、MKV Srlsが同じ都市の同じ住所に登記され、同一人物が管理していることを伝えている。Robcoの事業内容には捜査や司法活動に有用な電子システムの研究、設計、賃貸、開発があり、登記書類には電話とオンラインの傍受ソフトを製造すると記載されている。同社はイタリアの政府顧客に技術を販売しているとみられる(出典: 2)。 *4 \n MKV Srlsは登記上は建設会社。404 Mediaが認証付きメールでRobcoとMakrovisionへ問い合わせたが回答はなかった(出典: 2)。\n\n \n App Storeからの削除\n\n Osservatorio Nessunoは10月1日、パートナー経由でAppleに初回連絡し、Amnestyの技術者が支援した(出典: 1, 2)。Appleは10月7日、調査を終えてMySupportをApp Storeから削除(出典: 1)。\n Appleは404 Mediaに対し、隠しコードが収集を開示せずにユーザーデータを集めるため、App Storeの規約に反するとして削除したと説明した。2025年には隠し機能を含む申請を22,000件超却下したという(出典: 2)。\n iOS版のダウンロード数はAppleが公表しておらず、Sensor Towerの推計では利用者5,000人未満に配信された(出典: 2)。Osservatorio Nessunoは感染した被害者を見つけていない(出典: 2)。\n\n \n 参考情報\n\n \n \n [1] 2026年11月30日 UltraMob: Android and iOS Spyware framework (Osservatorio Nessuno)\n\n [2] 2026年11月30日 Government Malware Was Just Sitting on the Apple App Store for Months (404 Media)\n\n (日付は公開元のものを記載しているため、現地時間等でずれている可能性があります。)\n\n \n 更新履歴\n\n \n \n 2026年12月4日 新規作成\n\n \n\n \n *1 : 標的がMySupportや偽サイトにたどり着いた経緯について、原報告が示しているのは偽サイトの口実と、Proコードの受け渡しの見方まで。 \n\n *2 : 原報告が入手できたAPKはVery Mobile版のSupportoVery.apkのみで、他の事業者の偽サイトのAPKは取得できなかった。 \n\n *3 : 原文: \"we attribute UltraMob to Robco SpA, with MKV Srls used as a disposable publisher identity\"。 \n\n *4 : 原文: \"The spyware maker appears to sell its technology to Italian government customers\"。",
+      "metrics": {
+        "hatena": 21
+      },
+      "sourceWeight": 5,
+      "feedCategory": "security",
+      "id": "429c3b9608df353e",
+      "lang": "ja",
+      "foundIn": [
+        "hatena",
+        "rss"
+      ],
+      "preScore": 0.945,
+      "popularityPercentile": 0.9090909090909091,
+      "matchedTopics": [
+        "セキュアな開発"
+      ],
+      "buzz": true,
+      "score": 82,
+      "titleJa": null,
+      "oneLiner": "UltraMobは正規アプリを装って配布された低価格スパイウェアだった。",
+      "takeaways": [
+        "UltraMobは正規アプリを装って配布された。",
+        "感染端末から音声や位置情報を集めた。",
+        "ゼロデイではなく利用者の許可を悪用した。"
+      ],
+      "keywords": [
+        "UltraMob",
+        "MySupport",
+        "App Store",
+        "スパイウェア",
+        "Osservatorio Nessuno",
+        "Citizen Lab"
+      ],
+      "category": "調査・考察",
+      "lane": "security",
+      "incident": "UltraMob スパイウェア攻撃",
+      "readingMinutes": 7,
+      "payoff": "aware",
+      "durability": "durable",
+      "tryPrompt": null
+    },
+    {
+      "source": "rss",
+      "sourceLabel": "BleepingComputer",
+      "title": "G.SKILL website hacked to distribute malware in software downloads",
+      "url": "https://www.bleepingcomputer.com/news/security/gskill-website-hacked-to-distribute-malware-in-software-downloads/",
+      "publishedAt": "2026-12-04T21:56:42.000Z",
+      "author": "Lawrence Abrams",
+      "authorDetail": {
+        "name": "Lawrence Abrams"
+      },
+      "tags": [
+        "Security"
+      ],
+      "snippet": "The official website of computer accessory manufacturer G.SKILL has been hacked, and threat actors have modified software download links to distribute malware that acts as a backdoor on Windows devices. [...]",
+      "metrics": {},
+      "sourceWeight": 3,
+      "feedCategory": "security",
+      "id": "848a9a2aec46a401",
+      "lang": "en",
+      "foundIn": [
+        "rss"
+      ],
+      "preScore": 0.615,
+      "popularityPercentile": 0.5,
+      "matchedTopics": [
+        "セキュアな開発"
+      ],
+      "buzz": false,
+      "score": 82,
+      "titleJa": "G.SKILL公式サイト改ざんでマルウェアを配布",
+      "oneLiner": "G.SKILLの公式サイトが改ざんされソフトウェアの配布リンクがマルウェアに置き換えられた。",
+      "takeaways": [
+        "G.SKILLの公式サイトが改ざんされた。",
+        "ソフトの入手先がWindows向けの裏口に変えられた。",
+        "利用者は正規配布を信じて感染した。"
+      ],
+      "keywords": [
+        "G.SKILL",
+        "公式サイト改ざん",
+        "マルウェア",
+        "バックドア",
+        "Windows"
+      ],
+      "category": "調査・考察",
+      "lane": "security",
+      "incident": "G.SKILL公式サイト改ざん",
+      "readingMinutes": 3,
+      "payoff": "aware",
+      "durability": "ephemeral",
+      "tryPrompt": null
+    },
+    {
+      "source": "rss",
+      "sourceLabel": "BleepingComputer",
+      "title": "OpenEMR healthcare software bugs exploited for credential theft",
+      "url": "https://www.bleepingcomputer.com/news/security/openemr-healthcare-software-bugs-exploited-for-credential-theft/",
+      "publishedAt": "2026-12-04T13:05:24.000Z",
+      "author": "Bill Toulas",
+      "authorDetail": {
+        "name": "Bill Toulas"
+      },
+      "tags": [
+        "Security",
+        "Healthcare"
+      ],
+      "snippet": "Threat actors began exploiting multiple vulnerabilities in the open-source OpenEMR electronic health records system within 24 hours of their public disclosure. [...]",
+      "metrics": {},
+      "sourceWeight": 3,
+      "feedCategory": "security",
+      "id": "b437f5b32d6a37bb",
+      "lang": "en",
+      "foundIn": [
+        "rss"
+      ],
+      "preScore": 0.275,
+      "popularityPercentile": 0.5,
+      "matchedTopics": [],
+      "buzz": false,
+      "score": 82,
+      "titleJa": "OpenEMRの脆弱性が認証情報窃取に悪用",
+      "oneLiner": "OpenEMRの複数の脆弱性が公開から24時間以内に認証情報の窃取へ悪用された。",
+      "takeaways": [
+        "OpenEMRの複数の欠陥が公開翌日に悪用された。",
+        "攻撃者は医療記録を扱う仕組みを狙った。",
+        "認証情報を盗む攻撃に使われた。"
+      ],
+      "keywords": [
+        "OpenEMR",
+        "電子健康記録",
+        "認証情報窃取",
+        "脆弱性悪用",
+        "Healthcare"
+      ],
+      "category": "調査・考察",
+      "lane": "security",
+      "incident": "OpenEMR 複数脆弱性悪用",
+      "readingMinutes": 3,
+      "payoff": "aware",
+      "durability": "durable",
+      "tryPrompt": null
+    },
+    {
+      "source": "rss",
+      "sourceLabel": "BleepingComputer",
+      "title": "Hackers now exploiting critical Veeam flaws patched in August",
+      "url": "https://www.bleepingcomputer.com/news/security/hackers-now-exploiting-critical-veeam-flaws-patched-in-august/",
+      "publishedAt": "2026-12-04T10:50:25.000Z",
+      "author": "Sergiu Gatlan",
+      "authorDetail": {
+        "name": "Sergiu Gatlan"
+      },
+      "tags": [
+        "Security"
+      ],
+      "snippet": "Two critical-severity Veeam vulnerabilities patched in August are now being actively exploited in attacks, according to the Canadian Centre for Cyber Security. [...]",
+      "metrics": {},
+      "sourceWeight": 3,
+      "feedCategory": "security",
+      "id": "5257cd1d3b3825d0",
+      "lang": "en",
+      "foundIn": [
+        "rss"
+      ],
+      "preScore": 0.7000000000000001,
+      "popularityPercentile": 0.5,
+      "matchedTopics": [
+        "クラウド / 本番環境構築"
+      ],
+      "buzz": false,
+      "score": 78,
+      "titleJa": "Veeamの重大な脆弱性が修正後に悪用",
+      "oneLiner": "8月に修正されたVeeamの重大な脆弱性が攻撃で悪用されている。",
+      "takeaways": [
+        "Veeamの重大な欠陥が修正後に悪用された。",
+        "攻撃者はバックアップ基盤を狙った。",
+        "カナダ当局が実際の攻撃を確認した。"
+      ],
+      "keywords": [
+        "Veeam",
+        "バックアップ",
+        "重大な脆弱性",
+        "Canadian Centre for Cyber Security",
+        "脆弱性悪用"
+      ],
+      "category": "調査・考察",
+      "lane": "security",
+      "incident": "Veeam 複数脆弱性悪用",
+      "readingMinutes": 3,
+      "payoff": "aware",
+      "durability": "durable",
+      "tryPrompt": null
+    },
+    {
+      "source": "rss",
+      "sourceLabel": "BleepingComputer",
+      "title": "Hackers use 820 YouTube videos to spread Roblox-themed malware",
+      "url": "https://www.bleepingcomputer.com/news/security/hackers-use-820-youtube-videos-to-spread-roblox-themed-malware/",
+      "publishedAt": "2026-12-04T14:15:23.000Z",
+      "author": "Bill Toulas",
+      "authorDetail": {
+        "name": "Bill Toulas"
+      },
+      "tags": [
+        "Security"
+      ],
+      "snippet": "A campaign targeting Roblox users has promoted malicious Chrome extensions through hundreds of YouTube videos, leading viewers to download extensions that delivered information-stealing malware. [...]",
+      "metrics": {},
+      "sourceWeight": 3,
+      "feedCategory": "security",
+      "id": "6cef6940f9967c1d",
+      "lang": "en",
+      "foundIn": [
+        "rss"
+      ],
+      "preScore": 0.615,
+      "popularityPercentile": 0.5,
+      "matchedTopics": [
+        "セキュアな開発"
+      ],
+      "buzz": false,
+      "score": 76,
+      "titleJa": "820本のYouTube動画でRoblox偽拡張機能を拡散",
+      "oneLiner": "攻撃者は820本のYouTube動画でRobloxを装う悪質な拡張機能を配布した。",
+      "takeaways": [
+        "攻撃者は820本の動画で利用者を誘導した。",
+        "Roblox向けを装う拡張機能が配布された。",
+        "導入後に情報を盗むプログラムが動いた。"
+      ],
+      "keywords": [
+        "Roblox",
+        "YouTube",
+        "Chrome拡張機能",
+        "情報窃取マルウェア",
+        "ソーシャルエンジニアリング"
+      ],
+      "category": "調査・考察",
+      "lane": "security",
+      "incident": "Roblox偽拡張機能マルウェア",
+      "readingMinutes": 4,
+      "payoff": "aware",
+      "durability": "ephemeral",
+      "tryPrompt": null
+    },
+    {
+      "source": "rss",
+      "sourceLabel": "CISA Advisories",
+      "title": "CISA Adds Three Known Exploited Vulnerabilities to Catalog",
+      "url": "https://www.cisa.gov/news-events/alerts/2026/12/04/cisa-adds-three-known-exploited-vulnerabilities-catalog",
+      "publishedAt": "2026-12-04T12:00:00.000Z",
+      "author": "CISA",
+      "authorDetail": {
+        "name": "CISA"
+      },
+      "tags": [],
+      "snippet": "CISA has added three new vulnerabilities to its Known Exploited Vulnerabilities (KEV) Catalog , based on evidence of active exploitation. CVE-2026-80325 Ping Identity PingIDM Incorrect Permission Assignment for Critical Resource Vulnerability CVE-2026-80326 Ping Identity PingIDM Improper Preservation of Permissions Vulnerability CVE-2026-139934 Microsoft Azure API Management Incorrect Authorizatio…",
+      "body": "CISA has added three new vulnerabilities to its Known Exploited Vulnerabilities (KEV) Catalog , based on evidence of active exploitation.\n\n \n \n \n \n CVE-2026-80325 Ping Identity PingIDM Incorrect Permission Assignment for Critical Resource Vulnerability\n\n \n \n CVE-2026-80326 Ping Identity PingIDM Improper Preservation of Permissions Vulnerability\n\n \n \n CVE-2026-139934 Microsoft Azure API Management Incorrect Authorization Vulnerability\n\n \n These types of vulnerabilities are a frequent attack vector for malicious cyber actors and pose significant risks to the federal enterprise.\n\n \n Binding Operational Directive (BOD) 26-04: Prioritizing Security Updates Based on Risk establishes vulnerability management requirements for Federal Civilian Executive Branch (FCEB) agencies. BOD 26-04 reinforces the importance of the KEV Catalog and requires federal agencies to prioritize rapid remediation of high-risk vulnerabilities, specifically those identified by Common Vulnerabilities and Exposures (CVEs) listed in CISA’s KEV Catalog on publicly exposed assets that grant total control of the asset post-exploitation, while deferring action for lower-risk vulnerabilities. BOD 26-04 further establishes basic expectations for when agencies must check whether threat actors compromised the system before the patch was applied.\n\n \n While BOD 26-04 applies only to FCEB agencies, CISA encourages all organizations to adopt risk-based vulnerability management and prioritize remediation of KEV Catalog vulnerabilities . CISA will continue to add vulnerabilities to the catalog that meet the specified criteria .\n\n \n Aware of an exploited vulnerability not currently listed in the KEV Catalog? Submit it for potential addition through CISA’s KEV Nomination Form . Potential KEV additions must have a CVE ID, evidence of exploitation, and clear mitigation guidance.",
+      "metrics": {},
+      "sourceWeight": 4,
+      "feedCategory": "security",
+      "id": "9d7059141328f67c",
+      "lang": "en",
+      "foundIn": [
+        "rss"
+      ],
+      "preScore": 0.565,
+      "popularityPercentile": 0.5,
+      "matchedTopics": [],
+      "buzz": false,
+      "score": 75,
+      "titleJa": "CISAが実際に悪用された3件の脆弱性を追加",
+      "oneLiner": "CISAはPingIDMとMicrosoft Azure API Managementの3件の脆弱性をKEVに追加した。",
+      "takeaways": [
+        "PingIDMの権限設定の欠陥が追加された。",
+        "Azureの管理機能の認可不備も対象になった。",
+        "3件すべてが実際の攻撃に使われている。"
+      ],
+      "keywords": [
+        "CISA",
+        "KEV",
+        "Ping Identity PingIDM",
+        "Microsoft Azure API Management",
+        "CVE-2026-80325",
+        "CVE-2026-80326",
+        "CVE-2026-139934"
+      ],
+      "category": "リリース/アップデート",
+      "lane": "security",
+      "incident": "Microsoft Azure APIM認証情報窃取",
+      "readingMinutes": 3,
+      "payoff": "aware",
+      "durability": "durable",
+      "tryPrompt": null
+    },
+    {
+      "source": "hatena",
+      "sourceLabel": "はてなブックマーク",
+      "title": "当社サービスへの不正アクセスに関するご報告 | ジョーシス - アイデンティティセキュリティ基盤",
+      "url": "https://www.josys.com/jp/news/notice-unauthorized-access-20261204",
+      "publishedAt": "2026-12-04T11:10:58.000Z",
+      "tags": [
+        "テクノロジー",
+        "あとで読む"
+      ],
+      "snippet": "このたび、当社が提供する「Josys」において第三者による不正アクセスが発生し、お客様にご登録いただいていた外部アプリケーション連携用のアクセスキーが窃取された可能性があることが判明いたしました。 ご利用企業の皆様、ならびに関係する皆様に多大なるご迷惑とご心配をおかけしておりますことを、深くお詫び申し...",
+      "metrics": {
+        "hatena": 11
+      },
+      "sourceWeight": 3,
+      "id": "1aca486c21352272",
+      "lang": "ja",
+      "foundIn": [
+        "hatena"
+      ],
+      "preScore": 0.044000000000000004,
+      "popularityPercentile": 0.2,
+      "matchedTopics": [],
+      "buzz": true,
+      "score": 75,
+      "titleJa": null,
+      "oneLiner": "ジョーシスは不正アクセスにより顧客の外部サービス連携用アクセスキーが窃取された可能性を公表した。",
+      "takeaways": [
+        "ジョーシスで第三者による不正アクセスが起きた。",
+        "顧客の外部サービス連携情報が盗まれた可能性がある。",
+        "連携先サービスにも影響する恐れがある。"
+      ],
+      "keywords": [
+        "Josys",
+        "ジョーシス",
+        "不正アクセス",
+        "アクセスキー",
+        "外部アプリケーション連携",
+        "情報漏えい"
+      ],
+      "category": "調査・考察",
+      "lane": "know",
+      "readingMinutes": 3,
+      "payoff": "aware",
+      "durability": "durable",
+      "tryPrompt": null
+    },
+    {
+      "source": "qiita",
+      "sourceLabel": "Qiita",
+      "title": "ChromeのECDSA P-256 CA鍵非信頼化方針に備える：暗号アジリティとPKI移行設計",
+      "url": "https://qiita.com/savor-speedup-dotage/items/eac446a72608af82f54e",
+      "publishedAt": "2026-12-04T20:46:59.000Z",
+      "author": "匿 名",
+      "authorDetail": {
+        "name": "匿 名",
+        "handle": "@savor-speedup-dotage",
+        "url": "https://qiita.com/savor-speedup-dotage",
+        "avatarUrl": "https://s3-ap-northeast-1.amazonaws.com/qiita-image-store/0/3767055/525ea1452d2b3f0baf3e8683a4dc0907c138e761/x_large.png?1795321757",
+        "bio": "Webアプリ開発を中心に、バックエンドからフロントエンドまで幅広く担当しています。",
+        "location": "地球",
+        "followers": 1,
+        "posts": 65,
+        "links": [
+          {
+            "label": "Web",
+            "url": "https://example.com"
+          }
+        ]
+      },
+      "tags": [
+        "Security",
+        "暗号",
+        "pki",
+        "TLS",
+        "Chrome"
+      ],
+      "snippet": "Googleは、Webブラウザ「Google Chrome」において、認証局（CA）の鍵がECDSA P-256（secp256r1）を使用している証明書チェーンの信頼を、2027年3月15日をもって停止する計画を発表した（The Hacker News, BleepingComputer）。 ECDSA P-256は、処理性能と安全性のバランスから、近年のTLS証明書やルート/中間認証局の署名鍵として広く採用されてきた。しかし、暗号解読技術の進化や耐量子暗号（Post-Quantum Cryptography: PQC）への移行期を見据えた安全基準の厳格化に伴い、特に長期間運用されるCA鍵におけるP-256の継続使用リスクが議論されている。 本稿では、このChromeの決定がWebエコシステムおよび企業の内部公開鍵基盤（PKI）に与える影響を技術的に整理し、暗号アジリティ（Crypto-…",
+      "body": "Googleは、Webブラウザ「Google Chrome」において、認証局（CA）の鍵がECDSA P-256（secp256r1）を使用している証明書チェーンの信頼を、2027年3月15日をもって停止する計画を発表した（The Hacker News, BleepingComputer）。\n\nECDSA P-256は、処理性能と安全性のバランスから、近年のTLS証明書やルート/中間認証局の署名鍵として広く採用されてきた。しかし、暗号解読技術の進化や耐量子暗号（Post-Quantum Cryptography: PQC）への移行期を見据えた安全基準の厳格化に伴い、特に長期間運用されるCA鍵におけるP-256の継続使用リスクが議論されている。\n\n本稿では、このChromeの決定がWebエコシステムおよび企業の内部公開鍵基盤（PKI）に与える影響を技術的に整理し、暗号アジリティ（Crypto-Agility）を向上させるためのPKI刷新・移行設計アプローチについて解説する。\n\n---\n\n背景と暗号学的な要請\n\n1. CA鍵とエンド entity 証明書のリスクモデルの違い\nTLSサーバー証明書（エンド entity 証明書）の有効期間が短減化傾向にある（最長398日から、90日以下への移行議論が進んでいる）のに対し、認証局（ルートCAおよび中間CA）の鍵は数年から数十年単位で運用される。CA鍵が侵害あるいは暗号学的に脆弱化した場合、そのCAが発行したすべての下位証明書の信頼性が崩壊する。\n\nGoogleが進める方針では、エンド entity 証明書そのもののアルゴリズムではなく、証明書チェーンに含まれるCA（認証局）の鍵タイプがECDSA P-256である場合に接続を拒否、あるいは警告を発する形になる予定とされている。\n\n2. 耐量子暗号（PQC）移行への布石\n今回の措置は、PQCアルゴリズム（NISTが標準化したML-DSA / 旧Dilithiumなど）への本格移行に向けたロードマップの一環として位置付けられている。現在実用化されている楕円曲線暗号（ECC）やRSAは、将来的な量子コンピュータ（Shorのアルゴリズム）によって解読されるリスクがあるため、まず移行に時間のかかるCAインフラストラクチャ側から高強度アルゴリズム（P-384等）への段階的シフト、ならびにPQCハイブリッド署名の準備を求める動きが加速している。\n\n---\n\n企業インフラおよびPKIに生じる影響\n\nこの変更は、外部のパブリック証明書を利用しているWebサイトだけでなく、企業が自社内で構築・運用しているプライベートPKIやTLS終端環境にも大きな影響を及ぼす。\n\n影響を受けるコンポーネント\n1. パブリックWebサービス\n パブリックCAから発行された証明書を利用している場合、認証局側がCA鍵をP-384やRSA 3072/4096、あるいはPQC対応の新しい認証局構造へ更新する必要がある。中間CAがP-256で署名されている場合、クライアント（Chrome）でSSL/TLSエラーが発生するリスクが生じる。\n2. 社内プライベートCA（Internal PKI）\n HashiCorp Vault、Active Directory Certificate Services（AD CS）、AWS Private CA、Cert-manager等を用いて自社でルート/中間CAを構築している場合、CA鍵の選定にP-256を使用しているケースが多い。従業員のChromeブラウザが社内WebアプリケーションやAPIゲートウェイに接続する際、非信頼エラーが発生する可能性がある。\n3. mTLS / サービス間通信\n マイクロサービス間の相互TLS（mTLS）で内部CAの証明書を検証する際、Ingress Controllerやサイドカープロキシ（Envoy等）がChromeの証明書検証ライブラリや同様の検証ルールに依存している場合、影響を受ける可能性がある。\n\n---\n\n企業の技術的対策と移行アーキテクチャ\n\n今回のポリシー変更に対応し、将来の暗号アルゴリズム非推奨化にも耐えうる「暗号アジリティ」を備えたインフラを設計するためのアプローチを示す。\n\n1. 影響を受けるCAおよび証明書チェーンの自動監査\n最初に、組織内で発行・運用されているすべての証明書チェーンにおいて、CA鍵がP-256（ecdsa-with-SHA256 かつ prime256v1 等）を使用していないかをインベントリ化する。\n\n以下は、openssl を用いてローカルの証明書ファイルまたはリモートエンドポイントの証明書チェーンから、各証明書およびIssuerの公開鍵アルゴリズムとパラメータを確認するシェルスクリプトの例である。\n\n [code] \n\n※ 上記スクリプトは標準的なOpenSSLコマンドで証明書情報を解析するものであり、実環境の検証時には環境に合わせてパスやパース処理を調整すること。\n\n2. CA鍵アルゴリズムの選定基準\n新規または再構築するプライベートCAにおいては、以下の鍵仕様への移行を検討する。\n・ECDSA P-384 (secp384r1): パフォーマンスと暗号強度のバランスが良く、現行の多くのPKIツールや標準ライブラリで広くサポートされている。\n・RSA 3072 / 4096 bit: 互換性が最も高いが、鍵長が大きくハンドシェイク時の署名検証負荷・ネットワークオーバーヘッドが増加するトレードオフがある。\n・PQC（ML-DSA等）ハイブリッド: 段階的導入が進んでいるが、クライアント側の実装状況を確認の上、プライベート環境での実験的利用にとどめるのが一般的である。\n\n3. Kubernetes環境（cert-manager）での移行例\nKubernetesクラスタ内で cert-manager を利用してプライベートCAを運用している場合、新しいIssuerまたはClusterIssuerをP-384以上の鍵タイプで再構築する。\n\n以下は、HashiCorp Vaultをバックエンドとする ClusterIssuer の構成、または内部Self-Signed CAの再作成例である。\n\n [code] \n\nこれにより、下位のエンド entity 証明書に署名を行うCA自体がP-384鍵を使用するように刷新される。\n\n---\n\n移行プロセスにおける注意点とトレードオフ\n\n1. レガシーデバイスとの互換性\n 古い組込み機器、スマートメーター、保守が終了した古いOS（Windows 7以前や特定の古いAndroidバージョンなど）は、ECDSA P-384や新しいルートCA証明書を信頼ストア（Trust Store）に保持していない、あるいはアクセラレーションに対応していない場合がある。B2B連携やIoT機器管理を行っているシステムでは、事前検証が必須となる。\n2. 証明書の入れ替えに伴うクロス署名（Cross-Signing）の考慮\n ルートCAを更新する場合、既存の信頼ストアとの互換性を保つために新旧のCA間でクロス署名を実施する運用パターンが存在する。しかし、チェーン内にP-256で署名された中間CAやルートCAが残存している場合、Chromeのルール検証ロジックで引っかかる可能性があるため、信頼チェーン全体からP-256 CAキーを完全に排除するタイムラインの策定が必要である。\n3. ハードウェアセキュリティモジュール（HSM）の対応要件\n CAの鍵をHSM（Hardware Security Module）やAWS KMS、Azure Key Vault等で保護・生成している場合、該当するHSMスロットおよびAPIがP-384やRSA 4096などの代替アルゴリズムに対応しているか確認を要する。\n\n---\n\nまとめ\n\nGoogle Chromeによる2027年3月15日予定の「ECDSA P-256 CA鍵の非信頼化」は、PKI基盤の刷新と暗号アジリティ確保を強要する重大なインフラ更新イベントである。\n\n単に証明書を再発行するだけでなく、以下の運用プロセスを確立することが求められる。\n・自社システム内および依存SaaS/パブリックCAのCA鍵アルゴリズムの可視化\n・P-384をはじめとする次世代暗号標準に対応したプライベートCAの構築\n・暗号アルゴリズムの更新を自動化・迅速化する証明書ライフサイクル管理の強化\n\n移行猶予期間を活用し、監査とプライベートPKIの設計見直しを早期に開始することが推奨される。\n\n参考リンク\n・Google Chrome to Distrust P-256 CA Keys in March 2027 Amid Growing Cryptography Concerns\n・Google Chrome to block ECDSA P-256 CA certs amid cryptography warnings\n\n---\nこの記事は生成AI（Gemini）の支援を受けて自動生成しています。コード例は実行確認していない場合があります。誤りにお気づきの際はコメントでお知らせください。",
+      "metrics": {
+        "likes": 0,
+        "stocks": 0,
+        "comments": 0
+      },
+      "sourceWeight": 3,
+      "lang": "ja",
+      "id": "9324f031af9ecc14",
+      "foundIn": [
+        "qiita"
+      ],
+      "preScore": 0.3147847769028872,
+      "popularityPercentile": 0.014173228346456693,
+      "matchedTopics": [],
+      "buzz": false,
+      "score": 72,
+      "titleJa": null,
+      "oneLiner": "Chromeは2027年3月15日から特定の暗号方式を使う認証局証明書を信頼しない方針を示した。",
+      "takeaways": [
+        "Chromeは認証局の古い暗号方式を信頼しなくなる。",
+        "対象は2027年3月15日から順次影響する。",
+        "企業の証明書基盤は移行計画が必要になる。"
+      ],
+      "keywords": [
+        "Google Chrome",
+        "ECDSA P-256",
+        "secp256r1",
+        "PKI",
+        "TLS",
+        "暗号アジリティ"
+      ],
+      "category": "設計・実装ノウハウ",
+      "lane": "know",
+      "readingMinutes": 10,
+      "payoff": "decide",
+      "durability": "durable",
+      "tryPrompt": null
+    },
+    {
+      "source": "qiita",
+      "sourceLabel": "Qiita",
+      "title": "SCS評価制度はなぜできた？ 相次ぐ『委託先経由』の漏えいから考える、サプライチェーンの攻撃面管理",
+      "url": "https://qiita.com/criminalip/items/f2221281fd241115dea4",
+      "publishedAt": "2026-12-04T06:02:27.000Z",
+      "author": "Criminal IP",
+      "authorDetail": {
+        "name": "Criminal IP",
+        "handle": "@criminalip",
+        "url": "https://qiita.com/criminalip",
+        "avatarUrl": "https://s3-ap-northeast-1.amazonaws.com/qiita-image-store/0/4241540/25eb1fd33de57f0a8b136414ef7e32e5fa0d29a7/x_large.png?1781246514",
+        "bio": "Criminal IPは、独自のデータに基づくサイバー脅威インテリジェンスと攻撃対象領域管理に関する技術情報を発信しています。\r\n\r\n本アカウントでは、OSINT、脆弱性分析、インターネット公開資産の調査、API活用例、サイバーセキュリティ動向など、エンジニアやセキュリティ担当者の実務に役立つ情報を共有します。",
+        "organization": "株式会社AI Spera Japan",
+        "followers": 6,
+        "posts": 22,
+        "links": [
+          {
+            "label": "Web",
+            "url": "https://www.criminalip.io/ja"
+          }
+        ]
+      },
+      "tags": [
+        "SCS評価制度",
+        "サプライチェーン",
+        "Security"
+      ],
+      "snippet": ":::note info この記事のまとめ ・SCS評価制度（サプライチェーン強化に向けたセキュリティ対策評価制度）は、取引先に求めるセキュリティ対策を共通の物差し（★3・★4）で見えるようにする制度です。登録申請の受付は2027年3月からの予定です。 ・制度ができた背景には、「委託先の対策が外から見えない」「委託先は発注元ごとに違うチェックリストに追われる」という、発注側・受注側の両方の悩みがあります。 ・2026年秋には、クラウドやSaaSなど、多くの会社が使う「1か所」が破られ、影響が数百〜数千社に広がる事案が続きました。 ・台帳や質問票だけでは「自分が知っている資産」しか管理できません。外からの見え方（攻撃面）を、グループや委託先まで同じ物差しで確認することが、サプライチェーン管理の土台になります。 ::: はじめに 2026年10月から11月にかけて、国内では不正アクセスによる情…",
+      "body": ":::note info\nこの記事のまとめ\n・SCS評価制度（サプライチェーン強化に向けたセキュリティ対策評価制度）は、取引先に求めるセキュリティ対策を共通の物差し（★3・★4）で見えるようにする制度です。登録申請の受付は2027年3月からの予定です。\n・制度ができた背景には、「委託先の対策が外から見えない」「委託先は発注元ごとに違うチェックリストに追われる」という、発注側・受注側の両方の悩みがあります。\n・2026年秋には、クラウドやSaaSなど、多くの会社が使う「1か所」が破られ、影響が数百〜数千社に広がる事案が続きました。\n・台帳や質問票だけでは「自分が知っている資産」しか管理できません。外からの見え方（攻撃面）を、グループや委託先まで同じ物差しで確認することが、サプライチェーン管理の土台になります。\n:::\n\nはじめに\n2026年10月から11月にかけて、国内では不正アクセスによる情報漏えいの公表が続きました。政府は11月6日に「サイバーセキュリティ緊急対策パッケージ」を決定しました。\n\nその概要では、多くの事案に共通する原因として、既知の脆弱性の放置、ウェブサイト等の設定不備、アプリケーション開発時のセキュリティ対策の不足など、「自組織・委託先」の基本的な対策の不備 を挙げています。ここで出てくるのが 「委託先」 という言葉です。\n\nそして、委託先を含むサプライチェーン全体の対策を底上げするために準備が進んでいるのが SCS評価制度 です。2026年12月下旬には評価機関などが公表される予定で（IPA）、2027年3月には★3・★4の登録申請の受付が始まる予定です（IPA リーフレット）。\n\nこの記事では、\n\n1. SCS評価制度とは何か\n2. なぜこの制度ができたのか\n3. 実際に「周り」から影響が広がった事例\n4. 「台帳で管理」だけでは足りない理由\n5. 攻撃面管理を「一元管理の物差し」にする\n\nの順番で整理します。\n\n1. SCS評価制度とは\nSCS評価制度は、経済産業省と内閣官房国家サイバー統括室が2026年3月に公表した構築方針にもとづく制度で、IPAが運営します（IPA：SCS評価制度の詳細情報）。\n\n取引のときに、委託元が委託先に「この段階（★）の対策をお願いします」と示し、実施状況を確認する という使い方が想定されています（IPA：SCS評価制度）。\n\n \n\n段階|評価のしかた|登録料（2028年3月31日までの申請）\n---|---|---\n★3|自己評価＋SCSセキュリティ専門家による確認|10,000円（1年分）\n★4|自己評価＋評価機関による第三者評価|60,000円（3年分）\n評価のしかたは IPAのリーフレット、登録料は IPAの料金表 をもとにしています。2028年4月1日以降の申請では、★3の登録料は20,000円（1年分）になります。★4は60,000円（3年分）のままです。\n\n経済産業省の構築方針の資料では、この制度は いわゆる「格付け」ではなく、発注のときなどに必要な対策の状況を見えるようにするためのものだと説明されています。\n\nスケジュール（2026年12月時点）\n時期|内容|出典\n---|---|---\n2026年10月28日|★3・★4 自己評価等ガイド、★4 第三者評価ガイド、★4 技術検証ガイド、要求事項・評価基準 解説書を公開|IPA プレス発表\n2026年12月下旬（予定）|評価機関・技術検証事業者・研修事業者を指定・公表|IPA\n2027年1月以降（予定）|SCSセキュリティ専門家の登録受付を開始|IPA 料金表\n2027年3月（予定）|★3・★4の登録申請の受付を開始|IPA リーフレット\n\n:::note warn\n不適切な勧誘に注意\n経済産業省は、SCS評価制度に関する不適切な勧誘について注意を呼びかけています。「この制度に対応しないと取引できなくなる」などと急がせる営業には気をつけましょう。\n:::\n\n2. なぜこの制度ができたのか\nIPAは、制度の背景として次の2つの課題を挙げています。\n・委託元：委託先のセキュリティ対策が見えにくく、チェックリストなどの要求が妥当なのかも判断しにくい\n・委託先：複雑なサプライチェーンの中で、いろいろな委託元からいろいろな要求をされ、負担が大きくなっている\n\n \n\nつまり、発注側は「相手が大丈夫か分からない」、受注側は「質問票の山に追われる」という、お互いにつらい状態でした。\n\nここに共通の物差しを入れて、サプライチェーン全体の対策水準を底上げしようというのがSCS評価制度のねらいです。\n\n3. 実際に「周り」から影響が広がった事例\n「委託先が危ない」と言われても、ピンとこないかもしれません。そこで、2026年秋に公表された事例を見てみます。\n\n:::note warn\n以下は各社の公表内容と、それを伝えた報道の範囲で書いています。原因や手口について、公表されていない推測はしません。\n:::\n\n事例① 顧客体験プラットフォーム「KARTE」\n・2026年11月13日未明に不正アクセスが発生しました。データ取得用の公開経路にある内部処理の脆弱性が悪用されたと、プレイドは説明しています（ビジネス+IT）。\n・利用企業が連携していたデータの一部が漏えいしたのは 570社、外部サービスとの連携に使う認証情報の一部が漏えいしたのは 754社 でした（テクノエッジ）。\n・漏えい、または漏えいのおそれがある利用企業は のべ約2,200社 にのぼると報じられています（NHK）。\n・契約終了後に削除するはずの、解約済み企業のデータ も含まれていました（テクノエッジ）。\n・全サービスが止まり、再開は2027年1月中旬からの段階的な実施が目標とされています（ビジネス+IT）。\n\n利用企業から見れば、自社のシステムは何も破られていないのに、預けていたデータが漏れた という事態です。\n\n事例② クラウド基盤「IDCFクラウド」\n・2026年10月7日、IDCフロンティアの「IDCFクラウド」がランサムウェア攻撃を受け、495の企業や自治体 に影響が出ました（Impress Watch）。\n・10月27日の調査結果では、認証システムで使っていた OSSの脆弱性 が悪用され、攻撃者が仮想化基盤の管理者権限を不正に取得したとされています（@IT）。\n・10月7日には、複数の自治体やスポーツ団体などで、Webサイトやサービスの障害が報告されました（@IT）。\n\nこちらは 「自社は攻撃されていないのに、サービスが止まる」 というケースです。\n\n事例③ 美容クリニックグループと外部予約サービス\nSBCメディカルグループは、自社のデータベースへの不正アクセスに加えて、利用していた 外部の予約サービスでも予約客の個人情報が不正に取得された と公表しました（Impress Watch）。\n\n事例④ 委託先の正規アカウントから\n大阪公立大学のランサムウェア被害は、NECの委託先への攻撃が発端 で、正規のアカウントが盗まれていたと報じられています（@IT）。\n\n1か所が破られると、影響は「預けていた会社の数」だけ広がる\nKARTEでは1回の不正アクセスで、のべ約2,200社に影響が広がりました（NHK）。IDCFクラウドでは1回のランサムウェア攻撃で、495の企業・自治体のサービスが止まりました（Impress Watch）。\n\nニュースで毎日のように社名が出ていた背景には、データやシステムが集まる「1か所」が破られると、そこを使っていた会社の数だけ被害と公表が出る という構造があります。\n\n \n\n本社にEDRやMFAを入れていても、\n・SaaSの連携キーや管理画面\n・存在を忘れられた検証環境や古いサイト\n・委託先の保守用VPNや共有アカウント\n・子会社や海外拠点の古いVPN機器・RDP\n\nといった「周り」から入られれば、最終的には同じデータにたどり着かれてしまいます。\n\n4. 「台帳で管理」だけでは足りない理由\nサプライチェーンの管理というと、資産台帳や委託先への質問票を思い浮かべる人が多いと思います。もちろん、これは必要です。SCS評価制度も、基本は自己評価と確認の仕組みです。\n\nただ、台帳や質問票には限界があります。\n\n \n\n台帳・質問票|外からの見え方（攻撃面）\n---|---\n申告ベース。更新は年1回など|攻撃者と同じ視点で確認できる\n自分が知っている資産しか載らない|台帳にない資産も見つかる\n設定が変わっても気づきにくい|定期的に見れば変化に気づける\n会社ごとに書き方がバラバラ|グループ・委託先を同じ物差しで比べられる\n\n緊急対策パッケージでも、総務省は地方公共団体に対して、委託先が提供するものを含むすべてのウェブシステム等とそのセキュリティ対策を把握すること を求めています（総務省）。\n\n「把握する」の出発点は、自分たちが何を外に出しているのかを、外から確かめることです。\n\nSCS評価制度の評価基準でも、CVSS基本値7.0以上で、攻撃が観測されている脆弱性には14日以内に対応すること が求められています（IPA：要求事項・評価基準の変更箇所）。また★4では、評価機関の委託を受けた技術検証事業者が 技術検証（脆弱性診断） を行います（IPA）。\n\nパッチが当たっているかどうかは、規程の文面ではなく、外から見えるかたちで結果が現れる 項目です。\n\n5. 攻撃面管理を「一元管理の物差し」にする\n攻撃面管理（アタックサーフェス管理） は、インターネットから見える自組織の資産（ドメイン、IPアドレス、公開サービス、証明書など）を見つけて、危ないものから順に対処していく考え方です。\n\nサプライチェーン管理に当てはめると、次の4ステップになります。\n\nステップ1：範囲を決める\n本社だけでなく、子会社・海外拠点、そして委託先が自社のために運用しているシステム まで含めて、「どこまでを自分たちの攻撃面とみなすか」を決めます。\n\nステップ2：外から見つける\nドメインやIPアドレスの範囲をもとに、公開されているサーバーやサービスを洗い出します。台帳と突き合わせて、載っていないもの を探すのがポイントです。\n\nステップ3：危ないものから見る\n特に優先したいのは、次のようなものです。\n・管理画面やログイン画面が、誰でもアクセスできる状態になっていないか\n・VPN機器やリモートデスクトップ（RDP）が外に出ていないか\n・脆弱性が公表された古いバージョンのソフトウェアが動いていないか\n\nステップ4：定点観測する\n攻撃面は、新しいキャンペーンサイトの公開や、委託先の設定変更などで日々変わります。一度調べて終わりではなく、同じ物差しで定期的に見る ことで、変化に気づけるようになります。\n\nCriminal IPで試してみる\nサイバー脅威インテリジェンス検索エンジン Criminal IP では、IPアドレスやドメイン、製品名、バージョンなどで、インターネットに公開されている資産を検索できます。\n\nたとえば、以前の記事では次のようなクエリで、日本で公開されているnginxのバージョン分布を調べました。\nCriminal IP検索クエリ ▶ product: nginx country: JP\n\n \n\n同じ考え方で、自社や自社グループのIPアドレス・ドメインを検索すれば、外から何が見えているか を確認できます。グループ会社や委託先の資産も同じ方法で見れば、「台帳では対応済みだが、外から見ると古いバージョンのまま」といったズレに気づくきっかけになります。\n\n:::note alert\n調べるのは、自分たちが管理している資産だけにしましょう\n他社の資産を許可なく調べたり、その結果を公開したりするのはやめましょう。委託先の資産を確認する場合は、契約や合意のうえで行ってください。\n:::\n\n外から見えるのは「一部」だけ\n誤解のないように書いておくと、攻撃面管理だけでSCS評価制度に対応できるわけではありません。\n\nSCS評価制度では、組織の体制、規程、従業員教育なども確認されます。外からのスキャンで分かるのは、公開されている資産の状態だけです。\n\nそれでも、\n・自己評価や質問票の回答が、実際の状態と合っているか を確かめる\n・グループ会社や委託先を 同じ物差しで比べる\n\nという点で、攻撃面は「中からの管理」を補う、分かりやすい指標になります。\n\n対策チェックリスト\n・[ ] SCS評価制度のアセスメントシートで、自社に足りない項目を洗い出す\n・[ ] 子会社・海外拠点・委託先が運用している、自社向けのシステムを一覧にする\n・[ ] SaaSとの連携キーやアクセストークンを洗い出し、不要なものは無効にする\n・[ ] 契約が終わった委託先・SaaSにデータが残っていないか確認する\n・[ ] 利用しているクラウドやSaaSが止まったときの代わりの手段を決めておく\n・[ ] 外から見える管理画面、VPN、RDPがないか確認する\n・[ ] CVSS基本値7.0以上で攻撃が観測されている脆弱性に、14日以内に対応できる体制か確認する\n・[ ] 外からの見え方を定期的に確認し、台帳との差分を見る\n\nまとめ\n・SCS評価制度は、委託元・委託先の両方の悩みを、共通の物差し（★3・★4）で解消しようとする制度です。受付は2027年3月からの予定です\n・2026年秋には、KARTEやIDCFクラウドのように、多くの会社が使う「1か所」が破られて影響が広がる事案が続きました\n・台帳や質問票だけでは、自分が知っている資産しか管理できません\n・外からの見え方（攻撃面）を、グループや委託先まで同じ物差しで確認することが、サプライチェーン管理の土台になります\n\n参考\n制度・政府資料\n・経済産業省：サプライチェーン強化に向けたセキュリティ対策評価制度（SCS評価制度）\n・経済産業省：SCS評価制度に関する制度構築方針（PDF）\n・IPA：SCS評価制度\n・IPA：SCS評価制度の詳細情報\n・IPA：SCS評価制度 リーフレット（PDF）\n・IPA：SCS評価制度 料金表（PDF）\n・IPA：要求事項・評価基準の変更箇所（PDF）\n・IPA：プレス発表 SCS評価制度の評価用ガイド等を公開\n・IPA：評価機関・技術検証事業者・研修事業者の指定申請について\n・内閣官房：サイバーセキュリティ緊急対策パッケージ（概要・PDF）\n・総務省：緊急対策パッケージ関連資料（PDF）\n\n報道\n・NHK：KARTE 不正アクセス 情報漏えいや漏えいおそれ のべ約2200社に\n・ビジネス+IT：KARTE不正アクセスの調査結果\n・テクノエッジ：KARTE不正アクセス、取り込みデータは570社、連携用の認証情報は754社\n・Impress Watch：IDCFクラウドの障害は「ランサムウェア攻撃」が原因 495の企業・自治体に影響\n・@IT：IDCフロンティアにランサムウェア、495社・自治体に影響\n・@IT：495社の仮想サーバを止めたIDCFランサムウェア攻撃の全容\n・Impress Watch：湘南美容クリニックなどのSBC、不正アクセスで約162万人の情報漏えい\n・@IT：大阪公立大のランサム被害、NEC委託先への攻撃が発端と判明\n\nCriminal IP\n・Criminal IP検索エンジン： https://search.criminalip.io/ja\n・Criminal IPホームページ： https://www.criminalip.io/ja\n・お問い合わせ:　https://www.criminalip.io/ja/contact-us",
+      "metrics": {
+        "likes": 0,
+        "stocks": 0,
+        "comments": 0
+      },
+      "sourceWeight": 3,
+      "lang": "ja",
+      "id": "cad1f06bf3728db5",
+      "foundIn": [
+        "qiita"
+      ],
+      "preScore": 0.5963438320209975,
+      "popularityPercentile": 0.521259842519685,
+      "matchedTopics": [
+        "セキュアな開発"
+      ],
+      "buzz": false,
+      "score": 72,
+      "titleJa": null,
+      "oneLiner": "SCS評価制度は委託先を含む企業の安全対策を共通基準で評価する仕組みとして2027年3月に申請受付を始める予定だ。",
+      "takeaways": [
+        "新制度は取引先の安全対策を星の数で評価する。",
+        "星3と星4の申請受付は2027年3月に始まる。",
+        "委託先の外部から見える弱点も評価対象になる。"
+      ],
+      "keywords": [
+        "SCS評価制度",
+        "サプライチェーン",
+        "IPA",
+        "攻撃面管理",
+        "委託先",
+        "セキュリティ評価"
+      ],
+      "category": "調査・考察",
+      "lane": "know",
+      "readingMinutes": 9,
+      "payoff": "decide",
+      "durability": "durable",
+      "tryPrompt": null
+    },
+    {
+      "source": "rss",
+      "sourceLabel": "AWS ブログ（日本）",
+      "title": "AWS DevOps Agent から AWS Ops Agent への進化",
+      "url": "https://aws.amazon.com/jp/blogs/news/aws-ops-agent-evolution-of-aws-devops-agent/",
+      "publishedAt": "2026-12-04T04:41:31.000Z",
+      "author": "Kyosuke Murata",
+      "authorDetail": {
+        "name": "Kyosuke Murata"
+      },
+      "tags": [
+        "Announcements",
+        "AWS re:Invent",
+        "Management Tools"
+      ],
+      "snippet": "AI によってソフトウェアのデリバリーが加速し、アプリケーションが複雑になるなか、運用チームにはアプリケーションの信頼性を損なわずに変化についていくことが求められます。AWS DevOps Agent は、エージェント主導の運用のコマンドセンターとなる AWS Ops Agent へと進化しました。本ブログでは、ネットワーク・FinOps・AI ワークロード運用の専門機能と Well-Architected optimization との連携、コード変更のリスク分析やチームをまたいだインシデント対応、メモリの追加・変更や過去の調査のリプレイといった新機能を紹介します。",
+      "body": "本ブログは、2026 年 12 月 2 日に公開された「 AWS Ops Agent: The Next Evolution of AWS DevOps Agent 」を翻訳したものです。\n \n 事後対応型から先回り型の運用への転換\n \n 本番環境の運用のあり方が根本から変わりつつあります。AI によってソフトウェアのデリバリーが加速する一方で、アプリケーションはより複雑になり、AWS、マルチクラウド、オンプレミスの各環境に分散しています。運用チームには、アプリケーションの信頼性を損なわずにこの変化についていくことが求められます。\n \n アプリケーションやインフラストラクチャの運用・保守・最適化に AI エージェントを使うチームが増えています。その効果はインシデント対応の迅速化だけに止まりません。本番環境に届く前に問題を見つけること、エンドユーザーに影響が出る前に問題を防ぐこと、信頼性を継続的に高めることにも役立ちます。これが、事後対応型（リアクティブ）から先回り型（プロアクティブ）の運用への転換です。\n \n AWS DevOps Agent は、お客様のこの転換を後押しするために作られました。2026 年 3 月に一般提供を開始して以来、数万のお客様が本番環境の運用に使っています。一部のお客様は最大で、平均解決時間を 75% 短縮し、調査を 80% 速め、根本原因の特定精度 94% を達成しています。Audible はインシデントを中央値 8.5 分で解決し、Nubank は災害復旧テスト全体を 40 分で実施してテストサイクルあたりのコストを 91% 下げ、Swissport は最初の対応までの時間が 60〜70% 短くなりました。\n \n 私たちが目指すのは、お客様が自律的な運用に近づけるよう支援することです。自律的な運用では、運用作業のより多くをエージェントが担い、重要な判断の主導権は引き続きお客様が握ります。そこに至るために、お客様からは自律性の向上、連携先の拡充、さらに先回りした運用、専門性の強化を求める声をいただいています。\n \n 本日、AWS DevOps Agent は、エージェント主導の運用のコマンドセンターとなる AWS Ops Agent へと進化します。すでに AWS DevOps Agent をお使いの場合は、追加の手順なしにこれまでどおり使い続けられます。\n \n AWS Ops Agent は、デプロイ前にコードの変更をレビューし、破壊的な変更が本番環境に届くのを防ぐ手助けをします。インシデントの調査と解決を支援し、アプリケーションの信頼性を継続的に高めることもできます。その土台にあるのがプロダクションインテリジェンス（本番環境についての知見）です。AWS Ops Agent は、アプリケーション、依存関係、運用のパターンを学習することで、タスクをこなすたびに精度を上げていきます。\n \n 今回の進化にあわせて、次の 4 つの領域で新機能を提供します。より深い専門分野の知見、インシデント対応の拡張、エージェント主導の運用を 1 か所で行うコマンドセンター、AWS Ops Agent をさらに活用するための新しい方法です。\n \n \n \n 専門分野ごとの機能による深掘り\n \n AWS Ops Agent に、ネットワーク、FinOps、AI ワークロードの運用についてのより深い専門知識が加わり、AWS Well-Architected optimization とも連携するようになりました。こうした専門知識が必要になったとき、AWS Ops Agent はチャット、調査、改善のそれぞれの場面で、その知識を作業に活かします。\n \n たとえば、決済アプリケーションで障害が起き始めたとします。リクエストの約半分がエラーを返しているのに、ロードバランサーではすべてのターゲットが正常と表示されています。AWS Ops Agent はアプリケーション層に問題が見つからないと判断すると、すぐにネットワークの接続性の調査に移ります。アカウントをまたいでトラフィックを追跡し、直近のデプロイで Transit Gateway の設定が変わったために、ファイアウォールが一部の応答をドロップしていたことを突き止めます。AWS Ops Agent は、ロールバック手順とデプロイテンプレートの更新を含む修正案を示し、お客様が承認するとそれを適用します。\n \n AWS Ops Agent for networking（プレビュー） \n \n AWS Ops Agent for networking は、アカウントやリージョンをまたいで使える AWS ネットワークの専門知識をチームにもたらします。自動推論（automated reasoning）を使って接続性の問題をより速く切り分け、ファイアウォールの欠落や設定の誤りを見つけ、ネットワークのレジリエンスを高める方法や監視の抜けを埋める方法を提案します。使い始めるには、Agent Space に Networking specialist を追加します。\n \n 訳注: プレビュー期間中、Networking specialist を追加できる Agent Space のリージョンと、調査の対象に選べるリージョンは、同じ 10 リージョンに限られます。アジアパシフィックでは東京は含まれますが、大阪は含まれません（ Supported Regions 、2026 年 12 月 3 日時点）。 \n \n AI ワークロード運用スキル（一般提供） \n \n AWS Ops Agent に、新しいスキルとランブックが加わりました。経験を積んだ AWS のエンジニアが、Amazon Bedrock、Amazon Bedrock AgentCore、Amazon SageMaker のデプロイのトラブルシューティングや改善に使っているものです。30,000 件を超える実際のサポートケースをもとにしたこれらのスキルは、設定と権限を確認し、トークン消費の内訳を示し、ガードレールの設定を検証し、検索（retrieval）の品質を追跡します。ログ記録、クォータ、ガードレール、アクセス、コストの各領域の不足を影響度の順に並べた運用準備状況レポートを生成することもできます。使い始めるには、AWS Ops Agent Skills Catalog から Agent Space に AI ワークロード運用スキル（AI workload operations skills）を追加します。\n \n 訳注: スキルによっては、AWS Ops Agent がアカウントにアクセスするときに使うロールへの AWS Identity and Access Management (IAM) の権限の追加や、MCP サーバーなどとの連携が必要です。必要なものは、Skills Catalog で各スキルの README.md（ない場合は SKILL.md）を開くと確認できます（ Skills Catalog 、2026 年 12 月 3 日時点）。 \n \n AWS Ops Agent for FinOps（プレビュー） \n \n AWS Ops Agent for FinOps（旧称 AWS FinOps Agent）は、コストに関する質問に答え、ライトサイジング、アイドル状態のリソース、Savings Plans についての推奨事項を示し、コストの異常を調査することもできます。AWS Organizations の組織全体に対して 1 つのエージェントを設定できるようになり、AWS コストと使用状況レポート（CUR）のデータについて、リソース別やタグ別のコストまで掘り下げて質問できます。\n \n 訳注: プレビュー期間中、FinOps specialist を追加できるのは米国東部（バージニア北部）リージョンの Agent Space だけです（ FinOps ）。コストと使用状況のデータは、組織内のすべてのアカウントを対象に読み取れます（ What is AWS Ops Agent for FinOps ）。いずれも 2026 年 12 月 3 日時点の内容です。 \n \n AWS Well-Architected optimization \n \n AWS Ops Agent は Well-Architected optimization と連携し、コスト、セキュリティ、パフォーマンス、信頼性の観点で、インフラストラクチャを AWS Well-Architected のベストプラクティスに照らして評価します。Well-Architected optimization は、ビジネス上の目標、見込まれる効果、修正にかかる手間に基づいて推奨事項に優先順位を付けます。対象となる修正は、すぐに使える AWS Systems Manager ランブックで自動化できます。AWS CloudFormation、Terraform、AWS Cloud Development Kit (AWS CDK) のファイルをアップロードして、Infrastructure as Code に対する具体的な推奨事項を得ることもできます。ガイド付きのセットアップにより AWS Organizations の組織全体への導入が簡単になり、評価はオンデマンドでもスケジュールでも更新できます。\n \n 訳注: Well-Architected optimization を追加するには、Business+、Enterprise On-Ramp、Enterprise、Unified Operations のいずれかの AWS サポートプランが必要です（ Well-Architected optimization 、2026 年 12 月 3 日時点）。 \n \n 根本原因分析の先へ進むインシデント対応\n \n AWS Ops Agent は、破壊的な変更が本番環境に届くのを防ぐ手助けをし、チームをまたいだインシデント対応を取りまとめるようになりました。また、お客様の承認を得ながら段階ごとに進める緩和計画を示し、より速い解決に導きます。\n \n コード変更のリスク分析（一般提供） \n \n コード変更のリスク分析（Code change risk analysis）は、接続されたリポジトリと環境から AWS Ops Agent が学習したコードの依存関係とアプリケーションのトポロジーを使い、デプロイ前にコードの変更を 1 件ずつレビューします。変更によって AWS やサードパーティーのオブザーバビリティのメトリクスやアラームが壊れないか、本番環境の IAM ポリシーやリソースポリシーに阻まれて変更後のコードが期待どおりに動かなくならないか、対象環境でデータフローが壊れないかを確認します。これにより、チームは問題がインシデントになる前に見つけられます。\n \n Deriv は、24 時間 365 日稼働する、規制対象のトレーディングプラットフォームです。本番環境に届く前のコード変更に、セキュリティ、暗号化、信頼性について厳しい基準を課しており、そのレビューにコード変更のリスク分析（旧称 release readiness review）を使っています。「AWS Ops Agent は今、エンジニアリング組織全体と複数の GitHub Organization にわたるすべてのプルリクエストで、そのレビューを自動で実行しています。当社のポリシーを自然言語のルールとして適用し、SAFE、CAUTION、BLOCK のいずれかの明確な判定を数分で返します。以前は、このレビューに通常数時間、ときには丸 1 日かかっていました。最近のレビューでは、見逃していたであろう重大な問題を検出しました。本番環境で気づかれないまま処理を失敗させていたはずのデータベースの権限の不足や、長時間稼働するサービスのメモリリークなどです。」 Deriv、Senior Engineer、Nihal Faisal 氏 \n \n チームをまたいだインシデント対応 \n \n インシデントが複数のチームにまたがると、引き継ぎのたびにコンテキストが失われ、対応が遅れがちです。本日提供を開始する新機能 Agent Space Constellations を使うと、AWS Ops Agent が調査を取りまとめます。リードとなる Agent Space がインシデントコマンダーの役を務め、他のチームの Agent Space を調査に加えて、各チームが所有するリソースを調べさせます。調査結果はリアルタイムに共有されるので、各チームは同じコンテキストを前提に作業できます。\n \n 「ログインのような 1 つのカスタマージャーニーでも、部門横断の多くのチームが管理する数百のコンポーネントが関わります。何かが壊れると、そのすべてのチームが調査しなければなりません。Constellations はチームごとの Agent Space をまたいでその対応を取りまとめ、根本原因に速くたどり着けるようにしてくれます。」 Capital One、Senior Staff Engineer、Prem Kumar Dhayalan 氏 \n \n 承認しながら進める緩和計画（Directed mitigation plans） \n \n AWS Ops Agent は緩和計画を作成し、各ステップを案内します。これにより、主導権を手放さずに、根本原因の特定から解決までを速く進められます。AWS Ops Agent が実行できるアクションはお客様が定義し、各アクションは実行前にお客様が承認します。AWS Ops Agent は各アクションをお客様のガードレールに照らして確認し、実行後に結果を検証し、進み具合をその場で表示します。\n \n 1 つのコマンドセンターからの運用\n \n AWS Ops Agent は、アプリケーション、依存関係、運用のパターンを学習してプロダクションインテリジェンスを築きます。オブザーバビリティツール、コードリポジトリ、CI/CD パイプライン、インシデント管理システムなど、チームがすでに使っているツールをまたいで、テレメトリ、コード、デプロイのデータを関連付けます。\n \n 創業 94 年で 910 万人を超える顧客を持つ金融機関の Banco Bmg は、AWS Ops Agent（旧称 AWS DevOps Agent）を使って、1 日あたり 350 件を超える本番環境のインシデントを調査しています。エージェントは、サービスとエンティティの間の 57,000 を超える関係を把握しています。「私たちがしているのは運用の自動化にとどまりません。パフォーマンス、信頼性、顧客体験に焦点を当てた、AI 主導の自律的な運用の基盤を築いているのです。」 Banco Bmg、Tech Manager、Jadson dos Reis Vieira 氏 \n \n AWS Ops Agent をさらに活用する方法\n \n AWS Ops Agent が知っていること・覚えていることの調整 \n \n AWS Ops Agent は、アプリケーション、依存関係、トポロジーを含むお客様の環境を理解し、それをメモリとして保存します。過去の調査をもとにしたメモリストアも作ります。これらのメモリによって AWS Ops Agent は時間とともに学習し、根本原因をより速く見つけ、より良い修正を提案できるようになります。今回から、メモリをお客様自身で追加・変更できるようになりました。用意済みのメモリファイルをカスタムメモリストアに直接アップロードすることも、ランブック、ポストモーテム（障害後の振り返り記録）、その他のファイルをチャットで取り込むこともできます。AWS Ops Agent はそれらをメモリに変換し、それぞれの保存先ストアを提案します。ただし、お客様が確認して承認するまでは何も保存しません。カスタムエージェントを使って、Confluence のページを Agent Space のメモリストアに自動で取り込むこともできます。\n \n 新しいナレッジグラフは、アラーム、そのアラームが属するコンポーネント、アラームの確認に使うクエリのように、関連するメモリどうしをつなぎます。AWS Ops Agent はタスクの実行中にこのつながりをたどり、必要なコンテキストを見つけます。ナレッジグラフブラウザーを使えば、Agent Space のメモリを把握して変更するのも簡単です。\n \n メモリドリーミング（memory dreaming）は、AWS Ops Agent のメモリを長く正確に保つための機能です。毎週、直近の調査でメモリがどう使われたかを振り返り、古くなった記述を削除し、重複をまとめ、矛盾を解消します。変更には理由と根拠が記録され、メモリの新しいバージョンとして確認できます。ディレクティブを使って、特定の記述を保護したり、統合されないようにしたりすることもできます。\n \n AWS Ops Agent の品質の改善 \n \n 品質とレイテンシーを示す新しいダッシュボードで、お使いの AWS Ops Agent ごとの性能がわかります。調査については、根本原因を見つけられた頻度、かかった時間、コンテキストが足りなかった箇所を追跡します。緩和については、最初の計画が出るまでの時間と、オペレーターが各計画をどう評価したかを追跡します。新しい採点エージェント（grader agent）が各調査を採点し、その結果をオペレーターの評価と比べます。そのため、両者が食い違うケースに絞って見られます。AWS Ops Agent は両方の評価をメモリとして保存し、以降のタスクで使います。\n \n 過去の調査をリプレイすれば、スキル、メモリ、ツール、エージェントインストラクションへの変更を、実際に使い始める前に試せます。AWS Ops Agent は現在の設定とライブデータを使って調査をやり直し、元の実行と結果を並べて表示します。リプレイしても、環境に変更が加わることはありません。採点スコア、所要時間、根本原因、各実行で使われたツールとスキルを比べられます。\n \n コミュニティのツールによる拡張 \n \n 追加したツールも、AWS Ops Agent 本体と同じプロダクションインテリジェンスを活用します。スキル、MCP（Model Context Protocol）サーバー、コネクター、カスタムエージェントで AWS Ops Agent の機能を拡張できます。 AWS Ops Agent Tools リポジトリ は、こうしたツールを AWS が厳選して 1 か所に集めたものです。品質管理済みですぐに使えるツールを AWS Ops Agent の設定に直接インポートして、調査の品質を高め、運用のコンテキストを加えられます。AWS Ops Agent のユーザー、パートナー、AWS のサービスチームとサポートチームから、すでに 100 を超えるツールが提供されています。この中には、Bluebox、Bronto、Celonis、ClickHouse Observability、Coralogix、Cribl、Elastic、Halo、Honeycomb、LaunchDarkly、Neo4j、Sumo Logic、Wiz といったパートナーが管理するコネクターも含まれます。\n \n 普段の作業場所からの利用 \n \n 対話型のチャットで、調査を始めたり、調査の方向を指示したりできます。チームが普段使っている Slack や Microsoft Teams から質問したり調査の方向を指示したりでき、Slack Code のコードチャネル（code channels）を使えば調査ごとに専用のチャネルが作られます。Kiro や Claude Code などのコーディングエージェントや IDE から AWS Ops Agent を使うことも、MCP、ACP（Agent Client Protocol）、A2A（Agent-to-Agent）の各プロトコルで他のアプリケーションやエージェントから呼び出すこともできます。\n \n AWS Ops Agent は、AI を活用したオブザーバビリティを提供する Amazon CloudWatch Omni にも組み込まれているので、アプリケーションを監視しているのと同じ画面から調査を始められます。また、問題を先回りして検出する CloudWatch の新機能 Observations とも連携します。Observations はテレメトリを継続的に分析して異常を検出し、重要な問題を浮かび上がらせます。AWS Ops Agent は生データではなく、こうして絞り込まれた検出結果を起点にするので、チームはインシデントをより速く解決できます。\n \n 使い始めるには\n \n Agent Space を開いて、これらの機能を試してみてください。AWS Ops Agent for networking や AWS Ops Agent for FinOps のように、有効にするには追加のセットアップが必要な機能もあります。AWS Ops Agent を初めて使う場合は、オブザーバビリティ、コード、インシデントのツールを接続して、プロダクションインテリジェンスの構築を始めてください。\n \n re:Invent 2026 にお越しの際は、AWS Ops Agent の実際の動作をぜひご覧ください。最新の機能については リリース履歴 をご覧ください。\n \n 著者について\n \n \n \n \n \n \n Adeline Chan\n \n Adeline Chan は、AWS でエージェント主導の運用のプロダクトマーケティングを率いています。お客様が AI エージェントを使って運用をシンプルにし、アプリケーションの信頼性を高め、事後対応型から先回り型の管理に移れるよう支援することに力を注いでいます。\n \n\n \n \n \n \n \n \n Bill Fine\n \n Bill Fine は、AWS のエージェント型 AI 担当のプロダクトマネジメントリーダーで、AWS DevOps Agent のプロダクト戦略とお客様とのエンゲージメントを率いています。\n \n\n \n \n \n \n \n \n Mohit Srivastava\n \n Mohit Srivastava は AWS のプロダクトマネジメントリーダーで、新しいカテゴリーの AI エージェントを構築するチームを率いています。このエージェントは、お客様がソフトウェアをより速く、より安心してデリバリー・保護・運用できるよう支援するものです。IDE、SDK、クラウドの開発者向けサービス、そして現在ではソフトウェア開発ライフサイクル全体で働くエージェントなど、ビルダーが日々使うツールやサービスを 20 年以上にわたって世に出してきました。\n \n\n \n \n \n \n \n \n Saket Gupta\n \n Saket Gupta は Amazon Web Services (AWS) のプロダクトリーダーで、クラウドネイティブな開発者体験と AI を活用したクラウド運用に取り組んでいます。AWS では、AWS マネジメントコンソールや Amazon Q Developer for AWS など、ビルダー向けのプロダクトを担うチームを率いてきました。AWS と Microsoft で 15 年以上の経験を持ち、クラウドのオブザーバビリティ、DevOps、開発者ツール、クラウドの最適化にわたるエージェント型のプロダクトを作ってきました。開発者の生産性と、クラウドのエコシステムでエージェント型 AI がソフトウェア開発ライフサイクル全体を変える可能性に、強い関心を寄せています。ワシントン州シアトルを拠点としています。\n \n\n \n 翻訳はソリューションアーキテクトの村田が行いました。",
+      "metrics": {},
+      "sourceWeight": 3,
+      "id": "9e4b0ce6db4509e8",
+      "lang": "ja",
+      "foundIn": [
+        "rss"
+      ],
+      "preScore": 0.9550000000000001,
+      "popularityPercentile": 0.5,
+      "matchedTopics": [
+        "クラウド / 本番環境構築",
+        "AIエージェント構築"
+      ],
+      "buzz": false,
+      "score": 68,
+      "titleJa": null,
+      "oneLiner": "AWSはAWS DevOps AgentをAWS Ops Agentへ改称し本番運用を先回りする機能群として拡張した。",
+      "takeaways": [
+        "AWS DevOps AgentがAWS Ops Agentへ変わった。",
+        "障害が起きる前に問題を見つける運用を目指す。",
+        "一部顧客では解決時間が最大75％短縮した。"
+      ],
+      "keywords": [
+        "AWS Ops Agent",
+        "AWS DevOps Agent",
+        "AWS re:Invent",
+        "AIエージェント",
+        "本番運用",
+        "インシデント対応"
+      ],
+      "category": "リリース/アップデート",
+      "lane": "know",
+      "readingMinutes": 6,
+      "payoff": "aware",
+      "durability": "ephemeral",
+      "tryPrompt": null
+    },
+    {
+      "source": "hatena",
+      "sourceLabel": "はてなブックマーク",
+      "title": "aws-vaultからAWS Credential Daemonへ移行してみた | DevelopersIO",
+      "url": "https://dev.classmethod.jp/articles/migrate-aws-vault-to-aws-credential-daemon/",
+      "publishedAt": "2026-12-04T13:47:07.000Z",
+      "tags": [
+        "テクノロジー",
+        "AWS",
+        "あとで読む",
+        "セキュリティ"
+      ],
+      "snippet": "aws loginの平文キャッシュが気になりaws-vaultを使い続けていた方へ。re:Invent 2026で登場したAWS Credential Daemon(aws-loginプロバイダー)なら、長期キー廃止とセキュアな保管を両立できます。設定比較や誤アカウント防止の検証結果を紹介します データ事業本部の大谷(おおや)です。 これまでローカル開発の AWS 認...",
+      "metrics": {
+        "hatena": 27
+      },
+      "sourceWeight": 3,
+      "id": "03059a2ebac23167",
+      "lang": "ja",
+      "foundIn": [
+        "hatena"
+      ],
+      "preScore": 0.5218,
+      "popularityPercentile": 0.44,
+      "matchedTopics": [
+        "クラウド / 本番環境構築"
+      ],
+      "buzz": true,
+      "score": 64,
+      "titleJa": null,
+      "oneLiner": "記事はaws-vaultからAWS Credential Daemonへ移行し長期キーを使わず安全にAWS認証情報を管理する手順を紹介した。",
+      "takeaways": [
+        "ローカルのAWS認証情報を安全に保管する方法を比べた。",
+        "長期間使える秘密鍵に頼らない構成へ移行する。",
+        "誤ったAWSアカウントを操作する事故も検証した。"
+      ],
+      "keywords": [
+        "aws-vault",
+        "AWS Credential Daemon",
+        "aws-login",
+        "AWS認証",
+        "長期アクセスキー",
+        "re:Invent 2026"
+      ],
+      "category": "設計・実装ノウハウ",
+      "lane": "know",
+      "readingMinutes": 8,
+      "payoff": "apply",
+      "durability": "ephemeral",
+      "tryPrompt": null
+    },
+    {
+      "source": "hatena",
+      "sourceLabel": "はてなブックマーク",
+      "title": "楽天証券の情報漏えい、原因は検証環境に置いた未加工の本番データ　WAFの設定漏れを突かれSQLインジェクションで侵入 | テクノエッジ TechnoEdge",
+      "url": "https://www.techno-edge.net/article/2026/12/04/5908.html",
+      "publishedAt": "2026-12-04T08:12:27.000Z",
+      "tags": [
+        "テクノロジー",
+        "セキュリティ",
+        "あとで読む",
+        "security",
+        "楽天",
+        "事例",
+        "データベース",
+        "diary"
+      ],
+      "snippet": "楽天証券は12月4日、11月17日に公表した顧客情報の漏えいについて、経緯と原因をまとめた第3報を公表しました。公開前の最終確認に使うステージング環境に外部から不正アクセスがあり、基幹データベースの更新試験のために保存していた本番データの一部を攻撃者が持ち出したと説明しています。 漏えいした情報は11月24日...",
+      "metrics": {
+        "hatena": 130
+      },
+      "sourceWeight": 3,
+      "id": "c156121cab837b6c",
+      "lang": "ja",
+      "foundIn": [
+        "hatena"
+      ],
+      "preScore": 0.1936,
+      "popularityPercentile": 0.88,
+      "matchedTopics": [],
+      "buzz": true,
+      "score": 62,
+      "titleJa": null,
+      "oneLiner": "楽天証券は検証環境に置いた本番データが攻撃者に持ち出された原因を公表した。",
+      "takeaways": [
+        "楽天証券の検証環境から本番データが漏れた。",
+        "攻撃者は設定不備を突いてデータベースへ侵入した。",
+        "検証環境に未加工データを置く危険性が表面化した。"
+      ],
+      "keywords": [
+        "楽天証券",
+        "SQLインジェクション",
+        "WAF",
+        "ステージング環境",
+        "本番データ",
+        "情報漏えい"
+      ],
+      "category": "調査・考察",
+      "lane": "know",
+      "readingMinutes": 5,
+      "payoff": "decide",
+      "durability": "durable",
+      "tryPrompt": null
+    },
+    {
+      "source": "github_repo",
+      "sourceLabel": "GitHub 急上昇リポジトリ",
+      "title": "lumtekvn/lumreels — Text to vertical video in 100+ styles: AI codes each scene (HTML/SVG/WebGL), renders a 9:16 MP4 with music and English/Vietnamese voice. MCP, CLI and REST for AI agents.",
+      "url": "https://github.com/lumtekvn/lumreels",
+      "publishedAt": "2026-11-27T17:34:40.000Z",
+      "author": "lumtekvn",
+      "authorDetail": {
+        "name": "lumtekvn",
+        "url": "https://github.com/lumtekvn",
+        "avatarUrl": "https://github.com/lumtekvn.png?size=120",
+        "bio": "Text to vertical video in 100+ styles: AI codes each scene (HTML/SVG/WebGL), renders a 9:16 MP4 with music and English/Vietnamese voice. MCP, CLI and REST for AI agents."
+      },
+      "tags": [
+        "JavaScript",
+        "ai-agents",
+        "claude",
+        "mcp",
+        "reels",
+        "short-video",
+        "text-to-video",
+        "video-generation"
+      ],
+      "snippet": "Text to vertical video in 100+ styles: AI codes each scene (HTML/SVG/WebGL), renders a 9:16 MP4 with music and English/Vietnamese voice. MCP, CLI and REST for AI agents.",
+      "metrics": {
+        "stars": 527
+      },
+      "sourceWeight": 3,
+      "lang": "en",
+      "id": "906db39674abc2b8",
+      "foundIn": [
+        "github_repo"
+      ],
+      "preScore": 0.3432608695652174,
+      "popularityPercentile": 0.17391304347826086,
+      "matchedTopics": [
+        "AIエージェント構築"
+      ],
+      "buzz": false,
+      "score": 88,
+      "titleJa": "lumreels — 文章から縦型動画を作る基盤",
+      "oneLiner": "lumreelsが文章から場面別の縦型動画を生成する仕組みを公開した",
+      "takeaways": [
+        "文章から縦型動画を自動生成できる。",
+        "場面ごとの画面をAIがコードで組み立てる。",
+        "英語とベトナム語の音声を付けて動画にできる。"
+      ],
+      "keywords": [
+        "lumreels",
+        "MCP",
+        "REST",
+        "CLI",
+        "text-to-video",
+        "WebGL"
+      ],
+      "category": "新機能・新ツール",
+      "lane": "build",
+      "readingMinutes": 3,
+      "payoff": "apply",
+      "durability": "ephemeral",
+      "tryPrompt": "# 試すこと\nlumtekvn/lumreels — Text to vertical video in 100+ styles: AI codes each scene (HTML/SVG/WebGL), renders a 9:16 MP4 with music and English/Vietnamese voice. MCP, CLI and REST for AI agents. を動かして、README の最初の出力まで到達する\nhttps://github.com/lumtekvn/lumreels\n\n# 手順\n1. git clone --depth 1 https://github.com/lumtekvn/lumreels\n2. cd lumreels && ls\n3. README の手順どおりに依存を入れ、最初の出力が出るまで進める\n\n# 確認したいこと\n- README の手順だけで、最初の出力まで到達できるか\n- 動かすのに別途何が必要か（API キー・GUI・別のツール）\n\n# 前提・注意\n- git が入っていること\n- README にビルド手順が無ければ、リポジトリの package.json / Makefile を見る"
+    },
+    {
+      "source": "qiita",
+      "sourceLabel": "Qiita",
+      "title": "【緊急】Qwen4が動いた！！【すぐ使える】",
+      "url": "https://qiita.com/tobisako/items/9cf8d151e44c1eb24eb3",
+      "publishedAt": "2026-12-04T14:50:11.000Z",
+      "author": "ryuichi tobisako",
+      "authorDetail": {
+        "name": "ryuichi tobisako",
+        "handle": "@tobisako",
+        "url": "https://qiita.com/tobisako",
+        "avatarUrl": "https://qiita-image-store.s3.amazonaws.com/0/280104/profile-images/1554274512",
+        "bio": "AI駆動開発、マーケティング支援開発、ブロックチェーン・NFT開発等、色々やっています。",
+        "organization": "GridJapan株式会社/GridWorld合同会社代表",
+        "location": "東京",
+        "followers": 8,
+        "posts": 20,
+        "links": [
+          {
+            "label": "GitHub",
+            "url": "https://github.com/tobisako"
+          },
+          {
+            "label": "Web",
+            "url": "https://ai.gridjapan.com/"
+          }
+        ]
+      },
+      "tags": [
+        "ローカルLLM",
+        "Qwen",
+        "opencode",
+        "llama.cpp",
+        "Mac"
+      ],
+      "snippet": "この記事について :::note info ・Apple シリコンの Mac で Qwen4 を動かしたい人向け ・Qwen4 をサクッと動作確認できる ・OpenCode から Qwen4 を使う設定をそのまま写してつなげられる ・この記事で公開しているリポジトリ ・gOpenLocalLLMManager: Mac で Qwen4 を動かす、ローカルLLM管理ウィンドウ。L2 フォルダが Qwen4 専用 ::: はじめに GridJapan の飛峪です。今、緊急で動画を回しているんですけれども、 12月3日、ついに Qwen4の軽量版「Qwen4-35B-A3B」が公開されました！ さっそく MacBook で動かしてみたら…… めっちゃ速い！ビビりました。 ・OpenCode で爆速で使えます（約45 tok/s） ・コンテキストを 1M（1,048,576）にしても、メモリは約3…",
+      "body": "この記事について\n\n:::note info\n・Apple シリコンの Mac で Qwen4 を動かしたい人向け\n・Qwen4 をサクッと動作確認できる\n・OpenCode から Qwen4 を使う設定をそのまま写してつなげられる\n・この記事で公開しているリポジトリ\n・gOpenLocalLLMManager: Mac で Qwen4 を動かす、ローカルLLM管理ウィンドウ。L2 フォルダが Qwen4 専用\n:::\n\nはじめに\n\nGridJapan の飛峪です。今、緊急で動画を回しているんですけれども、\n\n \n\n12月3日、ついに Qwen4の軽量版「Qwen4-35B-A3B」が公開されました！\nさっそく MacBook で動かしてみたら……\n\nめっちゃ速い！ビビりました。\n・OpenCode で爆速で使えます（約45 tok/s）\n・コンテキストを 1M（1,048,576）にしても、メモリは約38GB。256K のときとの差は約9GB（え、たった9GB？）\n\nQwen4 がすぐ使える github 公開中！\n\nこれを自分だけ使うのはもったいない。\n\nそこで、Qwen4 を Mac でサクッと動かせる一式を GitHub に公開しました。\n\ngOpenLocalLLMManager は、Mac で Qwen4 を動かし、OpenCode から使うための管理ウィンドウです。\n\nhttps://github.com/GridJapan/gOpenLocalLLMManager/tree/main/L2\n\nこの GITHUB リンクを AI に渡して「Qwen4セットアップして」といえばOK！すぐに使えます。\n・llama.cpp のビルド・モデルのダウンロード・起動・動作確認のスクリプト\n・管理ウィンドウ（起動・停止と、メモリ・速さの監視）\n・OpenCode の設定例と、AI 向けの手順書 AGENTS.md\n\n \n\n作ったもの（ローカルLLM管理ウィンドウ L2）\n\n誰でも簡単に Qwen4 が使える様に、管理アプリを作りました。\n\nこの「ローカルLLM管理ウィンドウ L2」は、Mac で Qwen4-35B-A3B を起動・停止し、メモリと速さを監視するための小さなアプリです。リポジトリの L2/ フォルダに入っています。ライセンスは MIT です。\n・コマンド4つで、llama.cpp のビルド・モデルのダウンロード・起動・動作確認まで進みます\n・窓は Mac 標準の部品（Swift の WKWebView）で作りました。Node も Electron も必要ありません\n・管理サーバーは Python の標準ライブラリで動きます。追加の Python パッケージは不要です\n・使わないまま5分たつとスリープしてメモリを空け、依頼が来ると復帰します\n・コンテキストの長さを 32K〜1M から選べます（既定は 256K）\n\n<img src=\"https://qiita-image-store.s3.ap-northeast-1.amazonaws.com/0/280104/99cce02f-0238-49eb-ad29-586d3e694ff2.png\" alt=\"画像：ローカルLLM管理ウィンドウ L2（Qwen4）。Qwen4-35B-A3B UD-Q4KXL が「読み込み済み（すぐ答えます）」。CPU 1%・メモリ 27.6GB・読む／書く（毎秒）155／54。グラフの下に API 接続先 http://127.0.0.1:8240/v1 とモデル名 qwen4、起動・停止・再起動・終了のボタン\" width=\"480\">\n\n画面には、CPU・メモリと、読み込み（Prefill）・生成（Decode）の速度がグラフで出ます。\n\n試し方（clone から動作確認まで）\n\n手作業なら、Qwen4 に対応した版の llama.cpp をビルドし、ファイルを3つダウンロードして、起動の引数を組み立てることになります。L2 なら、コマンド4つです。\n\n必要な環境\n\n| 項目 | 説明 |\n|---|---|\n| Apple シリコンの Mac | M1 以降。Intel の Mac では動きません |\n| メモリ | 48GB 以上を推奨。モデルが約29GB を使います。確かめたのは 96GB の Mac 1台です |\n| ディスクの空き | 約40GB（モデルが約34.6GiB） |\n| コマンドライン・デベロッパツール | 無ければ、ターミナルで xcode-select --install |\n| cmake | 無ければ、Homebrew で brew install cmake |\n\nPython は、macOS に入っている python3（3.9 以上）をそのまま使います。\n\nモデルは unsloth の GGUF（UD-Q4KXL）です。画像も入力できます。モデルのライセンスは Apache-2.0 です。\n\nHomebrew の llama.cpp（0.9.0）では、Qwen4 をロードできません。12月3日に llama.cpp 本体へ入った対応（#33626）が必要です。下の setup.command が、確認済みの版（59b716523）をビルドします。\n\nAI に頼む場合\n\nリポジトリには、AI 向けの手順書 AGENTS.md と、頼み方の文を置きました。Claude Code などのコーディングエージェントには、こう頼みます。\n\n [code] \n\nモデルのダウンロード・Homebrew での cmake の追加・OpenCode の設定の書き換えは、AI が実行する前に聞くように AGENTS.md に書いてあります。デベロッパツールが無い・ポートが使われている・メモリが足りない・SHA-256 が合わない、のように止まったときの対処も書きました（ついでに Uncensored 版設定情報も入れてます）。\n\n自分で入れる場合\n\nターミナルで、上から順に実行します。\n\n1. リポジトリを clone して、L2 に移動します\n\n [code] \n\n2. 準備します。Mac の環境を確かめ、llama.cpp をビルドします（数分）。最後に「準備ができました」と出ます\n\n [code] \n\n3. モデルをダウンロードします。3つのファイルで約34.6GiB です。ダウンロードしてよいかを聞かれるので y と答えます。SHA-256 を照合し、「モデルを置けました」と出ます。途中で止まったら、同じコマンドをもう一度実行すると続きから再開します\n\n [code] \n\n4. 管理ウィンドウを開き、ウィンドウの「起動」を押します。丸が青から緑に変わり、「読み込み済み（すぐ答えます）」と出ます。最初はモデルのロードに1分ほどかかることがあります\n\n [code] \n\n5. 別のターミナルで、文字と画像の依頼を1つずつ送って確かめます。「文字: 「2」」「画像: 「赤」」と出て、最後に「✔ 文字も画像も答えました」と出れば完了です\n\n [code] \n\n「停止」を押すとモデルを止めてメモリを解放し、「終了」を押すとウィンドウとモデルの両方を終了します。窓のボタン（起動・停止・再起動・終了）は、ターミナルの l2ctl.command からも押せます。zsh l2ctl.command status で状態を確かめ、zsh l2ctl.command wait で使える状態になるまで待てます。\n\nOpenCode からの使い方\n\nAI に頼む場合\n\nOpenCode の設定のしかたも、リポジトリに入っています。AI には、こう頼みます。\n\n [code] \n\nAI は、すでにある OpenCode の設定を上書きせずに足し、書き換える前に確かめます。\n\n自分で設定する場合\n\n接続先は http://127.0.0.1:8240/v1、モデル名は qwen4 です（OpenAI 互換）。OpenCode では、次の設定を /.config/opencode/opencode.jsonc に書きます。同じファイルが、リポジトリの L2/opencode/opencode.example.jsonc にあります。\n\n [code] \n\nOpenCode を開き直すと、モデルの一覧に「Qwen4-35B-A3B UD-Q4KXL」が出ます。\n\n別の PC の OpenCode から使う\n\nモデルを動かす Mac を1台決めておけば、同じネットワークにある別の PC の OpenCode からも使えます。こうすれば、PCの負荷を分散できて便利ですね。\n\n1. モデルを動かす Mac で、別の PC から使える形にし、接続先と API キーを表示します\n\n [code] \n\n2. OpenCode を使う PC に、API キーだけを1行書いたファイル /.config/opencode/credentials/l2-api-key を置きます。リポジトリの L2/opencode/opencode.remote.example.jsonc を /.config/opencode/opencode.jsonc に写し、アドレスを1で表示されたものに置き換えます\n\n細かい手順は、リポジトリの L2/README.md の「同じネットワークの別の PC から使う」にあります。通信は暗号化されていないので、インターネットには出さないでください。\n\n速さ（OpenCode からの10往復）\n\n| 項目 | 値 |\n|---|---|\n| 答え1つの生成 | 0.2〜1.2秒（11〜56トークン） |\n| 最後の俳句の生成 | 3.2秒（145トークン。思考の文が長い） |\n| 生成速度 | 44.5〜45.9 tok/s（10個とも） |\n| セッションの最初の1回 | OpenCode が最初に送る定型のプロンプト（約9,000トークン）の読み込みに約13秒（693 tok/s） |\n\n \n\n設定は、全層を GPU に載せ（-ngl 99）、Flash Attention を有効にし、KV キャッシュを q80、-ub 512、-np 1、コンテキスト 256K にしています。\n\n速度を測ると、生成が約49〜51 tok/s、読み込みが 725〜735 tok/s でした。\n\n1M コンテキスト！\n\nQwen4 から、ついに「1Mコンテキスト」に対応しました！\n\nコンテキストを 1,048,576 にして起動できました。メモリは約37.6GB です。256K のとき（27.8〜28.9GB）と比べて、長さは4倍、メモリの増え方は約9GB です。\n\n秘密は作りにあります。Qwen4-35B-A3B は、35B のパラメータのうち、1トークンごとに働くのが約3B です（A3B）。コンテキストの長さに比例してメモリを使う KV キャッシュを持つ通常のアテンションは、たった10層。残りの40層は線形アテンションです。\n\n| 1M のときのメモリの内訳 | 大きさ |\n|---|--:|\n| KV キャッシュ（10層） | 10,880MiB |\n| K だけを持つ10層 | 2,720MiB |\n| 線形アテンションの状態（40層） | 63MiB |\n| 計算用 | 4,480MiB |\n\n40層ぶんの状態が、合わせて63MiB です。\n\n401,898トークンの文書の 10%・50%・90% の位置に合言葉を埋め、temperature: 0 で尋ねると、3つとも正しく答えました。\n\nこれまで手元で動かしたモデルと、コンテキストの長さを並べます。\n\n| モデル | リリース | コンテキスト最大 | メモリ |\n|---|---|---|---|\n| Qwen4-35B-A3B UD-Q4KXL | 2026年12月 | 1,048,576（標準） | 256K で約29GB・1M で約38GB |\n| Inkling 2 Mini AD-Q4K | 2026年11月 | 1M | 256K で約22GB |\n| Qwen3.8 Flash Next IQ3XXS | 2026年8月 | 262,144（拡張すると 1,000,000） | 約51GB |\n| Qwen3.8-27B orcarouter 8bit ＋ DFlash2 | 2026年8月 | 262,144（拡張すると 1,000,000） | 約35GB |\n| DeepSeek-V4-Pro Qwen3.5-9B Q4KM | 2026年7月 | 262,144（元の Qwen3.5-9B は拡張すると 1,010,000） | 約3.3GB |\n| Qwen3.6-35B-A3B froggeric 8bit | 2026年4月 | 262,144（拡張すると 1,010,000） | 約39GB |\n| Qwen2.5-7B/14B-Instruct-1M | 2025年1月 | 1,010,000（1M だけど古すぎ） | 記録なし |\n\nこの中で、1M まで広げてメモリが 40GB を下回ったモデルは Qwen4 の1つです。ほかのモデルは、512K で約75GB を使ったり、50万トークンでメモリが足りなくなったりしていました。\n\nパフォーマンス比較\n\n速さは、PC・量子化・思考の有無で変わります。条件の違う値は、順位にしていません。\n\n| モデル | リリース | 形式 | 大きさ | 生成速度（tok/s） | メモリ |\n|---|---|---|--:|---|---|\n| Qwen4-35B-A3B UD-Q4KXL | 2026年12月 | GGUF 4bit（2分割） | 約34GB | 約45〜51 | 256K で約29GB |\n| Inkling 2 Mini AD-Q4K | 2026年11月 | GGUF 4bit | 16.5GB | 未掲載 | 256K で約22GB |\n| Qwen3.8 Flash Next IQ3XXS | 2026年8月 | GGUF 約3bit | 約76.8GB | 記録なし | 約51GB |\n| Qwen3.8-27B orcarouter ＋ DFlash2 | 2026年8月 | MLX 8bit | 33.4GB | コード 63.9・日本語 18.3 | 約35GB |\n| DeepSeek-V4-Pro Qwen3.5-9B Q4KM | 2026年7月 | GGUF 4bit | 5.6GB | 約47〜53 | 3.3GB |\n| Qwen3.6-35B-A3B froggeric 8bit | 2026年4月 | MLX 8bit | 37.7GB | 35〜85 | 約39GB |\n\n同じ M2 Max で比べられる Qwen3.6-35B-A3B（froggeric 8bit）は 35 tok/s、Qwen4 は約45〜51 tok/s でした。メモリも約10GB 少なく済みます（ただし量子化が 8bit と 4bit で異なる）。\n\n主力だった Flash Next（約51GB）と比べると、約22GB 少ないメモリで、同じ 256K を扱えます。一方、M5 の Mac で動かした Qwen3.6（85 tok/s）のほうが、数字は上です。\n\nうまくいかなかったこと\n\n1M の読み込み時間\n\n40万トークンの読み込みに680秒（約11分・593 tok/s）かかりました。3万トークンなら43秒（732 tok/s）です。1M 全部は30分前後の見込みで、試していません。ふだんは 256K で使っています。\n\n入力が長いと、生成も遅くなります。3万トークンのあとは 47.7 tok/s、40万トークンのあとは 30.6 tok/s でした。\n\nまとめ\n\nQwen4-35B-A3B 、公開の翌日に私の Mac で動かして、メモリ使用は約38GB。Qwen3.6並みにサクサク動き、Qwen3.8FlashNextより賢い。正直、ここまでサクサク動くとは思っていませんでした。1M まで広げてメモリが 40GB を下回ったモデルは、これまで動かした中で Qwen4 だけでした。\n\n一式は GitHub に置いてあります。ぜひ試してみてください。\n\nhttps://github.com/GridJapan/gOpenLocalLLMManager\n\n参考\n・OpenCode\n・unsloth/Qwen4-35B-A3B-GGUF（Hugging Face）\n・llama.cpp\n・Homebrew",
+      "metrics": {
+        "likes": 3,
+        "stocks": 0,
+        "comments": 0
+      },
+      "sourceWeight": 3,
+      "lang": "ja",
+      "id": "cf8e5d985badbbd8",
+      "foundIn": [
+        "qiita"
+      ],
+      "preScore": 0.6408425196850394,
+      "popularityPercentile": 0.9811023622047244,
+      "matchedTopics": [],
+      "buzz": false,
+      "score": 86,
+      "titleJa": null,
+      "oneLiner": "Qwen4-35B-A3BをAppleシリコンのMacで約45 tok/sで動かせる環境が公開された",
+      "takeaways": [
+        "Qwen4-35B-A3BをMacで動かせるようになった。",
+        "長い会話履歴を扱っても使用メモリは約38GBだった。",
+        "OpenCodeからすぐ使える設定と管理画面が公開された。"
+      ],
+      "keywords": [
+        "Qwen4-35B-A3B",
+        "Qwen4",
+        "gOpenLocalLLMManager",
+        "OpenCode",
+        "llama.cpp",
+        "Apple Silicon"
+      ],
+      "category": "リリース/アップデート",
+      "lane": "build",
+      "readingMinutes": 5,
+      "payoff": "apply",
+      "durability": "ephemeral",
+      "tryPrompt": null
+    },
+    {
+      "source": "qiita",
+      "sourceLabel": "Qiita",
+      "title": "MacのコンテナでローカルLLMを爆速で動かす（ネイティブ並み）",
+      "url": "https://qiita.com/ogukei/items/777fafe91ccc79204181",
+      "publishedAt": "2026-12-04T17:31:26.000Z",
+      "author": "ogukei",
+      "authorDetail": {
+        "name": "ogukei",
+        "handle": "@ogukei",
+        "url": "https://qiita.com/ogukei",
+        "avatarUrl": "https://avatars2.githubusercontent.com/u/25946200?v=3",
+        "followers": 4,
+        "posts": 4,
+        "links": [
+          {
+            "label": "GitHub",
+            "url": "https://github.com/ogukei"
+          },
+          {
+            "label": "X",
+            "url": "https://x.com/ogukei_t"
+          }
+        ]
+      },
+      "tags": [
+        "LLM",
+        "container",
+        "Mac",
+        "llama.cpp",
+        "GPU"
+      ],
+      "snippet": "デモ MacのコンテナでGemma 3 4B（Q4KM）が約60t/sで動きました（Mac mini M4 Pro, 64GB）。 動機 ローカルLLMを円滑に動かすためにはGPUアクセラレーションが欠かせません。Apple SiliconのMacはユニファイドメモリのおかげでGPUメモリの要件をクリアしやすく、この点において相性が良いと言えます。 また、再現性の高い開発環境の構築にはコンテナ技術が欠かせません。例えばホスト環境にPythonの複雑なライブラリ群を直接インストールすると依存関係地獄が問題になることがあります。 そのため、Macでコンテナ内部からGPUアクセラレーションを利用したくなることがあります。 一般的にLinux/WSL2では、NVIDIAのGPUであればnvidia-container-toolkitを使ってコンテナにGPUを渡せます。 しかし、Macにおいてネイテ…",
+      "body": "デモ\nMacのコンテナでGemma 3 4B（Q4KM）が約60t/sで動きました（Mac mini M4 Pro, 64GB）。\n\n \n\n動機\nローカルLLMを円滑に動かすためにはGPUアクセラレーションが欠かせません。Apple SiliconのMacはユニファイドメモリのおかげでGPUメモリの要件をクリアしやすく、この点において相性が良いと言えます。\n\nまた、再現性の高い開発環境の構築にはコンテナ技術が欠かせません。例えばホスト環境にPythonの複雑なライブラリ群を直接インストールすると依存関係地獄が問題になることがあります。\n\nそのため、Macでコンテナ内部からGPUアクセラレーションを利用したくなることがあります。\n\n一般的にLinux/WSL2では、NVIDIAのGPUであればnvidia-container-toolkitを使ってコンテナにGPUを渡せます。\n\nしかし、Macにおいてネイティブ並みの速度でコンテナからGPUを利用できるような手段を探しましたが見つけることができませんでした（2026年12月現在）。\n\n概要\n\nそこで自前で、MacのコンテナでGPUアクセラレーションを利用できる環境を整えました。GPUアクセラレーションの対象はllama.cpp（GGML）のみですが、ネイティブ比98%の速度で動きます。\n\n以下のリポジトリからHomebrewでインストールできます。インストール手順はREADMEにあります。\n\nhttps://github.com/ogukei/virtgpu-container\n\n後に触れますが、高速化の技術は上流に存在するもののすぐに使える形にはなっていませんでした。そのため必要な部品をパッケージにまとめ、brew installで入れて起動すれば、docker runでそのまま使えるようにしています。\n\n仕組み\nAPI Remoting[^api-remoting][^api-remoting-improve]と呼ばれる技術を使用します。Red HatのKevin Pouget氏が開発を進められていた技術で、llama.cppの命令をホスト側で解釈してMetalの演算を実行することでネイティブと同等のGPUパフォーマンスを出します。データは共有メモリで渡してコピーしないなどのオーバーヘッドを抑える工夫がされています。\n\nGPUの処理の流れは以下の図のようになります。\n\n [code] \n\nVMの中ではpodmanがコンテナを動かします。操作はdockerコマンドでできます。\n\nコンテナのllama.cppは演算を自分では実行しません。remoting frontendが演算の命令をバイト列にして、VMの仮想GPUデバイス（virtio-gpu）からVMの外へ送ります。Mac側では、VMを管理しているlibkrunが命令を受け取り、virglrendererがremoting backendに渡します。remoting backendは命令を復元してggml-metalを呼び、ggml-metalがMetalで演算を実行します。ggml-metalはMacでllama.cppを直接動かすときと同じものなので、ネイティブとほぼ同じ速度が出ます。\n\nこのうちvirglrendererのAPI Remoting対応は、上流にまだ取り込まれていません。Homebrewのlibkrunにも入っていないため、自分でビルドして組み込む必要があります。virtgpu-containerはAPI Remoting周りの部品をビルド済みで同梱し、VMの起動時に読み込む設定まで済ませています。\n\n私はパッケージにまとめただけで、GGMLや仮想化およびGPUバックエンドなどの技術は全て上流の成果物です。\n\nいろいろなモデルが動く\n\nllama.cpp（GGML）の汎用性のおかげで、テキスト生成の他にも以下の様々な入出力に対応できています。\n\n| 種類 | 動かしたモデル |\n| --- | --- |\n| 画像入力 | Gemma 3 4B |\n| 埋め込み | EmbeddingGemma 300M |\n| 音声生成 | Qwen3-TTS |\n| 画像生成 | Qwen-Image 2.1（stable-diffusion.cpp） |\n\n他の手法との比較\nAPI Remotingと他の手法の比較です。\n\n| 手法 | テキスト生成（t/s） | ネイティブ比 |\n| --- | ---: | ---: |\n| ネイティブ | 96.7 | - |\n| API Remoting（virtgpu-container） | 94.4 | 98% |\n| Vulkan（RamaLama） | 66.8 | 69% |\n| 準仮想化GPU（TartのmacOS VM） | 14.0 | 14% |\n\nVulkanは、コンテナのVulkanの命令をVMの外へ渡す方法です。llama.cppのVulkan backendと、VulkanをMetalに変換する層（MoltenVK）を通るため、ネイティブの7割ほどになります。準仮想化GPUは、macOSのVMに仮想のGPUを見せるAppleの仕組みです。LinuxのコンテナではなくmacOSのVMで動かす方法で、仮想のGPUは使える機能が限られるため、ネイティブの1〜2割ほどになります。\n\n計測の条件は以下の通りです。\n・ハードウェア: Mac mini M4 Pro, 64GB\n・OS: macOS 26.7.3\n・モデル: Llama 3.2 3B Instruct（Q4KM）\n・ツール: llama-bench -p 512 -n 128 -r 5 -ngl 99\n\n今後の展望\nAPI Remotingは素晴らしい技術ですが、GPUアクセラレーションがllama.cpp（GGML）に限定されるというトレードオフがあります。Macのコンテナで汎用的にGPUを使うには現状まだいくつか壁があります。\n\n理想は、コンテナ内部でVulkanがネイティブ並みの速さで使えるようになることだと思っています。\n\n現在MacのGPU周辺技術は過渡期にあると考えています。ミドルレイヤーとしてMoltenVKはdeprecatedとなり[^moltenvk]、KosmicKrispが主流になろうとしています[^KosmicKrisp]。これらの整備が進めばコンテナ内部でついにネイティブ並みの速さで汎用的にGPUを使える時代が来るかもしれません。\n\nまとめ\nGemma 3 4BなどのモデルがMacのコンテナ内部で高速に動作しました。実用的な速度が出ていると思います。\n\nMacでローカルLLMを動かす際にぜひ利用してみてください。\n\n[^api-remoting]: Reach native speed with MacOS llama.cpp container inference（Red Hat Developer）\n[^api-remoting-improve]: How we improved AI inference on macOS Podman containers（Red Hat Developer）\n[^moltenvk]: From Portability to Conformance: A New Chapter for Layered Vulkan on Apple（Khronos Blog）\n[^KosmicKrisp]: KosmicKrisp（LunarG）",
+      "metrics": {
+        "likes": 1,
+        "stocks": 0,
+        "comments": 0
+      },
+      "sourceWeight": 3,
+      "lang": "ja",
+      "id": "d4a10d4261186acc",
+      "foundIn": [
+        "qiita"
+      ],
+      "preScore": 0.7962913385826773,
+      "popularityPercentile": 0.9149606299212598,
+      "matchedTopics": [
+        "クラウド / 本番環境構築"
+      ],
+      "buzz": false,
+      "score": 85,
+      "titleJa": null,
+      "oneLiner": "virtgpu-containerがMacのコンテナ内でllama.cppをネイティブ比98%の速度で動かした",
+      "takeaways": [
+        "Macのコンテナ内でローカルAIを高速に動かせる。",
+        "Gemma 3 4Bが毎秒約60トークンで動作した。",
+        "ホスト環境を汚さず再現性のある実行環境を作れる。"
+      ],
+      "keywords": [
+        "virtgpu-container",
+        "llama.cpp",
+        "GGML",
+        "Gemma 3 4B",
+        "Apple Silicon",
+        "GPUアクセラレーション"
+      ],
+      "category": "設計・実装ノウハウ",
+      "lane": "build",
+      "readingMinutes": 8,
+      "payoff": "apply",
+      "durability": "durable",
+      "tryPrompt": null
+    },
+    {
+      "source": "qiita",
+      "sourceLabel": "Qiita",
+      "title": "Remotion × AIエージェント動画制作を差分レンダリング化する「rereel」Alpha版を公開しました（ハンズオン付き）",
+      "url": "https://qiita.com/mathru/items/68e74cf07ea4dfaf36da",
+      "publishedAt": "2026-12-04T07:14:07.000Z",
+      "author": "広瀬 マサル",
+      "authorDetail": {
+        "name": "広瀬 マサル",
+        "handle": "@mathru",
+        "url": "https://qiita.com/mathru",
+        "avatarUrl": "https://qiita-image-store.s3.ap-northeast-1.amazonaws.com/0/3493844/profile-images/1688191167",
+        "bio": "広瀬マサル （mathru@かにみそP）\r\n\r\nFlutter・Unityエンジニア/ボカロP/株式会社ORPHEに在籍中/ココナラでプロ認定エンジニアとして活動中\r\n\r\n#アプリ開発に関する相談に乗ります\r\n#楽曲の利用については公式サイトをご覧ください\r\nFlutter/Dart/Firebase/Unity/C#/GCP/AWS/楽曲・映像制作/小説執筆",
+        "organization": "株式会社ORPHE",
+        "location": "千葉県",
+        "followers": 16,
+        "posts": 23,
+        "links": [
+          {
+            "label": "GitHub",
+            "url": "https://github.com/mathrunet"
+          },
+          {
+            "label": "X",
+            "url": "https://x.com/mathru"
+          },
+          {
+            "label": "Web",
+            "url": "https://mathru.net"
+          }
+        ]
+      },
+      "tags": [
+        "remotion",
+        "ffmpeg",
+        "TypeScript",
+        "AI",
+        "OSS"
+      ],
+      "snippet": "Remotion と AI コーディングエージェント（Claude Code / Codex / Cursor 等）で動画を制作するときに起きがちな Git リポジトリの肥大化・1箇所修正での全編再レンダリング・破壊的な音声編集 を解消する Video-as-Code ツールキット rereel（@mathrunet/rereel） を Alpha 版（v0.1.0） として公開しました。 ・GitHub: https://github.com/mathrunet/rereel ・公式ドキュメント: https://rereel.dev ・ライセンス: MIT この記事では、手元で rereel を動かして「テロップを 1 行変えたときに影響チャンクだけが再描画される体験」を試すまでの手順と、主要コマンドの使い方をまとめます。 @mathrunet/rereel は Remotion と連…",
+      "body": "Remotion と AI コーディングエージェント（Claude Code / Codex / Cursor 等）で動画を制作するときに起きがちな Git リポジトリの肥大化・1箇所修正での全編再レンダリング・破壊的な音声編集 を解消する Video-as-Code ツールキット rereel（@mathrunet/rereel） を Alpha 版（v0.1.0） として公開しました。\n・GitHub: https://github.com/mathrunet/rereel\n・公式ドキュメント: https://rereel.dev\n・ライセンス: MIT\n\nこの記事では、手元で rereel を動かして「テロップを 1 行変えたときに影響チャンクだけが再描画される体験」を試すまでの手順と、主要コマンドの使い方をまとめます。\n@mathrunet/rereel は Remotion と連携する独立したコミュニティ製ツールです。Alpha 版時点では npm 公開準備中のため、GitHub リポジトリからクローンして利用できます。\n\n---\n\nrereel でできること\n\n| 課題 | rereel のアプローチ |\n|---|---|\n| PNG・WAV・MP4 で Git が数 GB に膨らむ | Git には設計 JSON と rereel.lock.json のみ保存し、media/・build/ は .gitignore |\n| テロップ 1 文字の修正で全編再レンダリング | チャンク単位のスライスハッシュで差分レンダリング＋ ffmpeg -c copy 結合 |\n| チャンク結合時の音声ノイズ・破壊的 WAV 編集 | 映像は --muted 描画し、単一 FFmpeg パスで非破壊音声ミックス・ダッキング・2 パス loudnorm |\n| 無音・リテイク削除の手作業 | Whisper JSON + FFmpeg silencedetect で非破壊カット計画を生成（cut-retakes） |\n| AI エージェントによるタイムライン編集ズレ | inspect / patch（ripple-shift 等）で JSON・SRT を一括同期更新 |\n\n---\n\n動作要件\n・Node.js 22 以上\n・ffmpeg / ffprobe が PATH に通っていること\n\n---\n\nハンズオン：同梱サンプルで差分レンダリングを試す\n\nリポジトリにはローカル Remotion テンプレート付きの 10 秒サンプル（examples/minimal-short、1080×1920・30fps・300 フレーム・150 フレーム×2 チャンク）が同梱されています。\n\n1. クローンとビルド\n\n [code] \n\n2. 初回ビルド（2 チャンクともレンダリング）\n\n [code] \n\n完了すると examples/minimal-short/build/output.mp4 が生成されます。\n\n3. 冒頭テロップだけ編集して再ビルド\n\nexamples/minimal-short/props.json の hook.text（0〜3 秒に表示されるテキスト）を変更します。\n\n [code] \n\nもう一度 build を実行します。\n\n [code] \n\n今度は 0〜3 秒を含む 先頭チャンク（0〜149 フレーム）だけが再描画 され、変更の影響を受けない後半チャンク（150〜299 フレーム）はキャッシュから再利用されます。\n\n---\n\n主要コマンド一覧\n\n手元の Remotion プロジェクトに組み込むときの基本的なワークフローは次のとおりです。\n\n| コマンド | 用途 |\n|---|---|\n| rereel freeze | 作業ディレクトリからメディアを抽出し、rereel.json / rereel.lock.json を生成 |\n| rereel validate | ロックファイルと参照の整合性を検証（CI でもバイナリ不要で実行可能） |\n| rereel hydrate | rereel.lock.json から media/ へバイナリを復元（SHA-256 検証付き） |\n| rereel build [--out ] [--offline] | 水和 → 差分チャンク描画 → FFmpeg 音声コンパイル → MP4 出力 |\n| rereel inspect | カット・字幕・音声・尺を AI エージェント向けの要約 JSON で出力 |\n| rereel patch | ripple-shift / trim-segment / swap-asset をタイムライン全体へ適用 |\n| rereel cut-retakes --input | 無音・言い直しを検出し、元音声を壊さないカットセグメント JSON を出力 |\n\n自分のプロジェクトを freeze → validate → build する例\n\n [code] \n\n非破壊の無音・リテイクカット（cut-retakes）\n\n [code] \n\n元の WAV / MP4 は書き換えず、srcStartSec / durationSec / timelineStartSec / fadeInSec / fadeOutSec を持つセグメント配列を出力します。\n\n---\n\nストレージ設定（rereel.storage.json）と .gitignore\n\nプロジェクトルートに rereel.storage.json を置くと、Cloudflare R2・AWS S3・GCS・HTTP・カスタム CLI などをアセットの保存・復元先として切り替えられます。\n\n [code] \n\n.gitignore には次の 2 行を追加しておけば、リポジトリを常に軽量な状態に保てます。\n\n [code] \n\n---\n\nAI エージェント向けスキルも同梱\n\nリポジトリ内の skills/rereel/SKILL.md に、Claude Code / Codex / Cursor 向けの運用ガイドを同梱しています。「バイナリをコミットしない」「まず inspect する」「尺変更時は ripple-shift を使う」といったルールをエージェントにそのまま渡せます。\n\n---\n\nまとめ\n\nrereel は現在 Alpha 版（v0.1.0）です。コマンドの詳細仕様やファイルフォーマットは公式ドキュメントにまとめています。実際に試して気になった点や要望があれば、GitHub Issues からぜひお寄せください。\n・GitHub: https://github.com/mathrunet/rereel\n・公式ドキュメント: https://rereel.dev",
+      "metrics": {
+        "likes": 0,
+        "stocks": 0,
+        "comments": 0
+      },
+      "sourceWeight": 3,
+      "lang": "ja",
+      "id": "3d62a01923bb09aa",
+      "foundIn": [
+        "qiita"
+      ],
+      "preScore": 0.783244094488189,
+      "popularityPercentile": 0.4692913385826772,
+      "matchedTopics": [
+        "AIエージェント構築",
+        "フロントエンドの新技術"
+      ],
+      "buzz": false,
+      "score": 83,
+      "titleJa": null,
+      "oneLiner": "rereelがRemotion動画の変更箇所だけを再描画する差分レンダリングを実現した",
+      "takeaways": [
+        "動画の一部だけを作り直せるようになった。",
+        "字幕を1行直しても全編の再生成が不要になった。",
+        "大きな素材をGitに保存せず制作状態を管理できる。"
+      ],
+      "keywords": [
+        "rereel",
+        "Remotion",
+        "@mathrunet/rereel",
+        "ffmpeg",
+        "TypeScript",
+        "差分レンダリング"
+      ],
+      "category": "設計・実装ノウハウ",
+      "lane": "build",
+      "readingMinutes": 10,
+      "payoff": "apply",
+      "durability": "durable",
+      "tryPrompt": null
+    },
+    {
+      "source": "github_repo",
+      "sourceLabel": "GitHub 急上昇リポジトリ",
+      "title": "google-deepmind/robotics-antigravity-plugin — GDM Robotics Skills for agentic robotics workflows across simulation and real robots.",
+      "url": "https://github.com/google-deepmind/robotics-antigravity-plugin",
+      "publishedAt": "2026-11-16T18:50:28.000Z",
+      "author": "google-deepmind",
+      "authorDetail": {
+        "name": "google-deepmind",
+        "url": "https://github.com/google-deepmind",
+        "avatarUrl": "https://github.com/google-deepmind.png?size=120",
+        "bio": "GDM Robotics Skills for agentic robotics workflows across simulation and real robots."
+      },
+      "tags": [
+        "Python",
+        "ai",
+        "antigravity",
+        "gemini",
+        "mujoco",
+        "robotics"
+      ],
+      "snippet": "GDM Robotics Skills for agentic robotics workflows across simulation and real robots.",
+      "metrics": {
+        "stars": 515
+      },
+      "sourceWeight": 3,
+      "lang": "en",
+      "id": "c9c805841b964c5e",
+      "foundIn": [
+        "github_repo"
+      ],
+      "preScore": 0.41833333333333333,
+      "popularityPercentile": 0,
+      "matchedTopics": [
+        "AIエージェント構築",
+        "言語 / ランタイム"
+      ],
+      "buzz": false,
+      "score": 82,
+      "titleJa": "robotics-antigravity-plugin — ロボット作業向けGDM Robotics Skills",
+      "oneLiner": "Google DeepMindが仮想環境と実機を扱うロボット向け作業部品を公開した",
+      "takeaways": [
+        "Google DeepMindのロボット作業用部品が公開された。",
+        "仮想環境と実際のロボットを同じ流れで扱える。",
+        "AIがロボット作業を進める構成を想定している。"
+      ],
+      "keywords": [
+        "robotics-antigravity-plugin",
+        "Google DeepMind",
+        "GDM Robotics Skills",
+        "Gemini",
+        "MuJoCo",
+        "agentic robotics"
+      ],
+      "category": "新機能・新ツール",
+      "lane": "build",
+      "readingMinutes": 2,
+      "payoff": "aware",
+      "durability": "ephemeral",
+      "tryPrompt": "# 試すこと\ngoogle-deepmind/robotics-antigravity-plugin — GDM Robotics Skills for agentic robotics workflows across simulation and real robots. を動かして、README の最初の出力まで到達する\nhttps://github.com/google-deepmind/robotics-antigravity-plugin\n\n# 手順\n1. git clone --depth 1 https://github.com/google-deepmind/robotics-antigravity-plugin\n2. cd robotics-antigravity-plugin && ls\n3. README の手順どおりに依存を入れ、最初の出力が出るまで進める\n\n# 確認したいこと\n- README の手順だけで、最初の出力まで到達できるか\n- 動かすのに別途何が必要か（API キー・GUI・別のツール）\n\n# 前提・注意\n- git が入っていること\n- README にビルド手順が無ければ、リポジトリの package.json / Makefile を見る"
+    },
+    {
+      "source": "qiita",
+      "sourceLabel": "Qiita",
+      "title": "Claude Code / Cursor / Codex に画像・動画・OCR・SVG 生成を追加するホステッド MCP 導入ガイド",
+      "url": "https://qiita.com/wqtfdmscd/items/a5d4024cfba646623e3f",
+      "publishedAt": "2026-12-04T15:12:21.000Z",
+      "author": "wqtfdmscd",
+      "authorDetail": {
+        "name": "wqtfdmscd",
+        "handle": "@wqtfdmscd",
+        "url": "https://qiita.com/wqtfdmscd",
+        "avatarUrl": "https://lh3.googleusercontent.com/a/ACg8ocKrPujfBABnIGi-9oIfdqcQXEZfHNheE5pFnVYga4D86W7IZXE=s96-c",
+        "followers": 0,
+        "posts": 2,
+        "links": []
+      },
+      "tags": [
+        "MCP",
+        "ClaudeCode",
+        "cursor",
+        "OCR",
+        "AI"
+      ],
+      "snippet": "Claude Code・Cursor・Codex などのコーディングエージェントはコード生成に優れていますが、実装の途中で「ヒーロー画像を作りたい」「ロゴ画像を 3KB の編集可能な SVG に変換したい」「PDF の表を Markdown と LaTeX に起こしたい」「短いデモ動画を生成したい」となると、別ツールを開いて手動でダウンロードする手間が発生します。 本記事では、ホステッド MCP サーバー（https://api.apimodels.app/mcp）を使い、ローカルへのパッケージ追加なしでコーディングエージェントにマルチモーダルツールとプリペイド予算上限を組み込む方法を紹介します。 開示：筆者は APIMODELS（apimodels.app） の開発・運用に関わっています。料金は 2026-12-04 時点の確認値です。 1. ホステッド HTTP MCP とローカル s…",
+      "body": "Claude Code・Cursor・Codex などのコーディングエージェントはコード生成に優れていますが、実装の途中で「ヒーロー画像を作りたい」「ロゴ画像を 3KB の編集可能な SVG に変換したい」「PDF の表を Markdown と LaTeX に起こしたい」「短いデモ動画を生成したい」となると、別ツールを開いて手動でダウンロードする手間が発生します。\n\n本記事では、ホステッド MCP サーバー（https://api.apimodels.app/mcp）を使い、ローカルへのパッケージ追加なしでコーディングエージェントにマルチモーダルツールとプリペイド予算上限を組み込む方法を紹介します。\n\n開示：筆者は APIMODELS（apimodels.app） の開発・運用に関わっています。料金は 2026-12-04 時点の確認値です。\n\n1. ホステッド HTTP MCP とローカル stdio の使い分け\n\n| 方式 | 設定 / コマンド | 認証方式 | 向いている環境 |\n|---|---|---|---|\n| ホステッド HTTP MCP | https://api.apimodels.app/mcp | ブラウザ OAuth（設定ファイルに平文キー不要） | Claude Code / Cursor / Codex / VS Code |\n| 一括インストーラー | npx -y apimodels-mcp install | OAuth または APIMODELSAPIKEY | 複数エディタをまとめて自動設定したい場合 |\n| ローカル stdio | npx -y apimodels-mcp | 環境変数 APIMODELSAPIKEY | Claude Desktop やリモート HTTP 非対応環境 |\n\n2. Claude Code / Cursor / Codex の最短セットアップ\n\nClaude Code\n [code] \n\nCursor（/.cursor/mcp.json）\n [code] \n\n一括設定（ドライラン確認付き）\n [code] \n\n3. 開発フローで特に便利な 2 つの専用モデル（OpenAI SDK 互換）\n\n汎用ビジョン LLM に PDF を丸投げしたり、Potrace などのピクセルトレーサーで 200KB の編集不能なパスを作ったりする代わりに、専用モデルを同じ API キーと残高から呼び出せます。\n・Unlimited-OCR-2（$0.001 / ページ・1,000 ページで $1）：画像または最大 20 ページの PDF を HTML テーブル・LaTeX 数式・レイアウト座標付き Markdown に変換。斜めに撮ったスマホ写真も自動回転して補正します。\n・Unlimited-SVG（$0.01 / 枚）：ビットマップのロゴやアイコンを 1〜5 KB の編集可能な SVG（実 やグラデーション、日本語・中国語はグリフアウトライン化）に変換します。\n\n [code] \n\n4. 自律エージェントの暴走課金を防ぐ設計\n\n自律ループに画像・動画生成ツールを渡す際に最も怖いのが、夜間ループによる後払いクレジットカードの青天井課金です。APIMODELS では以下の 3 層で上限を制御できます。\n\n1. 完全プリペイド + HTTP 402 強制停止：$10 からの前払い残高（新規 $0.20 試用枠）のみで動作し、残高ゼロで自動停止（超過自動引き落としなし）。\n2. 無料の残高・保留額チェック：GET https://api.apimodels.app/v1/balance で利用可能残高 balance と実行中ジョブの予約額 frozen をリアルタイム監視可能。\n3. リクエスト単位の実課金監査 + 失敗時 $0：レスポンスヘッダー x-apimodels-request-id を GET /v1/records/{id} に渡せば正確な USD 課金額を検証でき、失敗・タイムアウト時は課金されません。\n・MCP 公式ドキュメント：apimodels.app/docs/mcp\n・Unlimited-OCR-2 & Unlimited-SVG ガイド：apimodels.app/blog/unlimited-ocr-2-and-unlimited-svg-api-guide\n・公開ベンチマーク & n8n テンプレート：github.com/apimodels/video-api-benchmarks",
+      "metrics": {
+        "likes": 1,
+        "stocks": 0,
+        "comments": 0
+      },
+      "sourceWeight": 3,
+      "lang": "ja",
+      "id": "c8ab544592b040f5",
+      "foundIn": [
+        "qiita"
+      ],
+      "preScore": 0.8743622047244095,
+      "popularityPercentile": 0.8834645669291339,
+      "matchedTopics": [
+        "AI支援開発・品質",
+        "AIエージェント構築"
+      ],
+      "buzz": false,
+      "score": 78,
+      "titleJa": null,
+      "oneLiner": "ホステッドMCPを使ってClaude CodeやCursorに画像動画OCRの機能を追加する手順が紹介された",
+      "takeaways": [
+        "コード作成中に画像や動画をその場で作れるようになる。",
+        "画像から編集可能な図形や文書の文字を生成できる。",
+        "外部サービスの利用額に上限を設定できる。"
+      ],
+      "keywords": [
+        "APIMODELS",
+        "Claude Code",
+        "Cursor",
+        "Codex",
+        "MCP",
+        "OCR"
+      ],
+      "category": "設計・実装ノウハウ",
+      "lane": "build",
+      "readingMinutes": 8,
+      "payoff": "apply",
+      "durability": "ephemeral",
+      "tryPrompt": null
+    }
+  ],
+  "stats": {
+    "collected": 954,
+    "afterDedupe": 917,
+    "afterPreScore": 130,
+    "ranked": 130,
+    "bySource": {
+      "qiita": 636,
+      "zenn": 64,
+      "hatena": 28,
+      "hackernews": 61,
+      "devto": 15,
+      "github_release": 6,
+      "github_repo": 79,
+      "rss": 64,
+      "changelog": 1
+    },
+    "byLane": {
+      "security": 9,
+      "know": 8,
+      "build": 8
+    },
+    "estimatedReadMinutes": 46
+  },
+  "topics": [
+    "クラウド / 本番環境構築",
+    "AI支援開発・品質",
+    "セキュアな開発",
+    "AIプロダクトのUI/UX",
+    "AIエージェント構築",
+    "フロントエンドの新技術",
+    "FDE / 業務改革",
+    "成果の測り方・評価",
+    "データ基盤",
+    "言語 / ランタイム"
+  ],
+  "models": {
+    "rank": "gpt-5.6-luna",
+    "summary": "gpt-5.6-luna"
+  },
+  "usage": {
+    "stages": {
+      "community": {
+        "model": "gpt-5.6-luna",
+        "requests": 1,
+        "inputTokens": 4556,
+        "outputTokens": 1137,
+        "cacheReadTokens": 0,
+        "elapsedMs": 9090,
+        "estimatedCostUsd": 0.0022756
+      },
+      "radar:resolve": {
+        "model": "gpt-5.6-luna",
+        "requests": 1,
+        "inputTokens": 3147,
+        "outputTokens": 1897,
+        "cacheReadTokens": 0,
+        "elapsedMs": 14658,
+        "estimatedCostUsd": 0.0029058
+      },
+      "radar:pitch": {
+        "model": "gpt-5.6-luna",
+        "requests": 1,
+        "inputTokens": 2808,
+        "outputTokens": 381,
+        "cacheReadTokens": 0,
+        "elapsedMs": 4136,
+        "estimatedCostUsd": 0.0010188
+      },
+      "release": {
+        "model": "gpt-5.6-luna",
+        "requests": 1,
+        "inputTokens": 7050,
+        "outputTokens": 3343,
+        "cacheReadTokens": 0,
+        "elapsedMs": 23440,
+        "estimatedCostUsd": 0.0054216
+      },
+      "score:know": {
+        "model": "gpt-5.6-luna",
+        "requests": 3,
+        "inputTokens": 17913,
+        "outputTokens": 1927,
+        "cacheReadTokens": 3574,
+        "elapsedMs": 18875,
+        "estimatedCostUsd": 0.00596648
+      },
+      "score:build": {
+        "model": "gpt-5.6-luna",
+        "requests": 3,
+        "inputTokens": 16237,
+        "outputTokens": 1737,
+        "cacheReadTokens": 3728,
+        "elapsedMs": 17528,
+        "estimatedCostUsd": 0.005406360000000001
+      },
+      "score:security": {
+        "model": "gpt-5.6-luna",
+        "requests": 2,
+        "inputTokens": 6133,
+        "outputTokens": 1209,
+        "cacheReadTokens": 1598,
+        "elapsedMs": 12975,
+        "estimatedCostUsd": 0.00270936
+      },
+      "describe:security": {
+        "model": "gpt-5.6-luna",
+        "requests": 2,
+        "inputTokens": 20955,
+        "outputTokens": 4401,
+        "cacheReadTokens": 0,
+        "elapsedMs": 32229,
+        "estimatedCostUsd": 0.0094722
+      },
+      "describe:know": {
+        "model": "gpt-5.6-luna",
+        "requests": 2,
+        "inputTokens": 13668,
+        "outputTokens": 3324,
+        "cacheReadTokens": 8064,
+        "elapsedMs": 25314,
+        "estimatedCostUsd": 0.0068836800000000005
+      },
+      "describe:build": {
+        "model": "gpt-5.6-luna",
+        "requests": 2,
+        "inputTokens": 13540,
+        "outputTokens": 4182,
+        "cacheReadTokens": 8057,
+        "elapsedMs": 34478,
+        "estimatedCostUsd": 0.00788754
+      },
+      "deep:security": {
+        "model": "gpt-5.6-luna",
+        "requests": 3,
+        "inputTokens": 19606,
+        "outputTokens": 8688,
+        "cacheReadTokens": 24824,
+        "elapsedMs": 71014,
+        "estimatedCostUsd": 0.01484328
+      },
+      "deep:know": {
+        "model": "gpt-5.6-luna",
+        "requests": 2,
+        "inputTokens": 19372,
+        "outputTokens": 5385,
+        "cacheReadTokens": 11987,
+        "elapsedMs": 39309,
+        "estimatedCostUsd": 0.01057614
+      },
+      "deep:build": {
+        "model": "gpt-5.6-luna",
+        "requests": 2,
+        "inputTokens": 21776,
+        "outputTokens": 6285,
+        "cacheReadTokens": 15805,
+        "elapsedMs": 47768,
+        "estimatedCostUsd": 0.0122133
+      },
+      "digest-summary": {
+        "model": "gpt-5.6-luna",
+        "requests": 1,
+        "inputTokens": 5017,
+        "outputTokens": 337,
+        "cacheReadTokens": 0,
+        "elapsedMs": 3853,
+        "estimatedCostUsd": 0.0014078000000000003
+      },
+      "digest-outlook": {
+        "model": "gpt-5.6-luna",
+        "requests": 1,
+        "inputTokens": 5955,
+        "outputTokens": 369,
+        "cacheReadTokens": 0,
+        "elapsedMs": 2993,
+        "estimatedCostUsd": 0.0016338
+      }
+    },
+    "totalCostUsd": 0.0906
+  },
+  "notes": []
+}
