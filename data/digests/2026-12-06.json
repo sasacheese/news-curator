@@ -1,0 +1,2711 @@
+{
+  "date": "2026-12-06",
+  "generatedAt": "2026-12-06T03:13:00.141Z",
+  "window": {
+    "start": "2026-12-04T22:00:00.000Z",
+    "end": "2026-12-05T22:00:00.000Z"
+  },
+  "summary": [
+    "セキュリティ関連が9件と最多で、調査・考察も12件に集中した。",
+    "依存関係から検証環境、運用対応まで、攻撃面の広さが浮かんだ。",
+    "AI・エージェントは4件あり、攻撃自動化と権限管理の両面が焦点になった。",
+    "検証環境の無加工本番データ流出は、環境境界と監視を同時に問う事例だった。"
+  ],
+  "outlook": "現状は、脆弱性の即時悪用や依存・検証環境からの侵入が続き、AIエージェントも攻撃と業務自動化の両面で本番資産になりつつある。今後は、環境境界・権限・秘密情報・証跡を一体で統制し、変更や委託先まで継続検証する運用が焦点になりそうだ。",
+  "top": [
+    {
+      "source": "qiita",
+      "sourceLabel": "Qiita",
+      "title": "楽天証券は本番環境から漏れていない――STGに置いた無加工データが抜かれた",
+      "url": "https://qiita.com/maees/items/1f55f5ba00b54a4b384d",
+      "publishedAt": "2026-12-05T12:06:51.000Z",
+      "author": "maees",
+      "authorDetail": {
+        "name": "maees",
+        "handle": "@maees",
+        "url": "https://qiita.com/maees",
+        "avatarUrl": "https://lh3.googleusercontent.com/a/ACg8ocKAmn-cxPOWf_y2XpLJMpKwVQvzD74dU1ANkiKJtav4PAkKGg=s96-c",
+        "followers": 1,
+        "posts": 124,
+        "links": [
+          {
+            "label": "X",
+            "url": "https://x.com/mnnsna66615724"
+          }
+        ]
+      },
+      "tags": [
+        "Java",
+        "初心者",
+        "Security",
+        "SQLインジェクション",
+        "テスト"
+      ],
+      "snippet": "楽天証券は本番環境から漏れていない――STGに置いた無加工データが抜かれた 楽天証券の第3報（2026年12月4日）で、本番環境の基幹データベースへの侵入は確認されていないとされた。抜かれたのはステージング環境（STG）に置いた、検証用の無加工の本番データである。 守りが弱い環境に本物のデータを置くと、その環境の水準がそのままデータの水準になる。この記事では経緯を、経路の問題とデータの問題に分けて読む。 同じ「置き場の弱さ」はメディカルノートの受信メールでも起きた。メディカルノート57.7万件、漏れた範囲はDBだけじゃない 時系列は検知まで20日、持ち出し後も5日 第3報の公表値で並べる。 | 日付（2026年） | 出来事 | |---|---| | 10月27日 | STGの外部業者提供APIへの不正アクセス開始 | | 11月8日 | STGから内部へ侵入 | | 11月11日 | …",
+      "body": "楽天証券は本番環境から漏れていない――STGに置いた無加工データが抜かれた\n\n楽天証券の第3報（2026年12月4日）で、本番環境の基幹データベースへの侵入は確認されていないとされた。抜かれたのはステージング環境（STG）に置いた、検証用の無加工の本番データである。\n守りが弱い環境に本物のデータを置くと、その環境の水準がそのままデータの水準になる。この記事では経緯を、経路の問題とデータの問題に分けて読む。\n同じ「置き場の弱さ」はメディカルノートの受信メールでも起きた。メディカルノート57.7万件、漏れた範囲はDBだけじゃない\n\n時系列は検知まで20日、持ち出し後も5日\n\n第3報の公表値で並べる。\n\n| 日付（2026年） | 出来事 |\n|---|---|\n| 10月27日 | STGの外部業者提供APIへの不正アクセス開始 |\n| 11月8日 | STGから内部へ侵入 |\n| 11月11日 | 1回目の持ち出しを確認 |\n| 11月15〜16日 | 2回目の持ち出しを確認 |\n| 11月16日 | システム担当者が気づき、STG全サーバ停止と攻撃元遮断 |\n\n攻撃開始から検知まで20日、侵入から8日、最初の持ち出しから5日である。STGは監視の頻度が本番と同等ではなかったと第3報自身が書いている。検知の遅れは偶然ではなく、置いた監視の水準の結果として読める。\n\nゲートは3条件とも独立に落とす\n\nSTGへ本番データを置く可否は、申請の有無だけでは決まらない。経路・監視・期限は別々に落とす条件にする。\n\n [code] \n\n今回の条件を入れると違反は3件（異例申請なし、WAF迂回経路あり、監視が本番未満）で当然落とす。逆に異例申請を通しても、WAFを経由しない経路が開いていれば落とす。承認はデータの置き方への許可であって、経路の穴を塞ぐものではないからである。ここを1つの申請書でまとめて通す設計が弱い。私ならゲートは機械判定にし、申請は「無加工を使う理由と期限」だけに絞る。\n\n無加工が必要だった理由は試験の都合である\n\n第3報によると、基幹データベースのソフトウェア更新で、更新前後で処理の結果と性能が変わらないことを確かめる試験だった。マスキングすると結果を一致させることが困難と判断し、無加工で使ったという。\n判断自体は理解できる。ただし「結果の一致」と「性能の一致」は分けて考えられる。結果の一致は、氏名そのものではなく値の分布・長さ・結合関係で決まる部分が多い。決定的マスキング（同じ元の値に同じ置換先を割り当てる）なら結合関係は保てる。性能は行数と値の分布で近づけられる。本物の値が本当に要るのは、特定の実データでしか出ない不具合の再現くらいに限られるはずで、その場合は全件ではなく対象の数件に絞れる。\n全件を無加工で置く前に、項目ごとに「本物の値が要るか」を割る作業が抜けていた、というのがこの事案のデータ側の読み方である。\n\nWAFは最後の層で、壊れたのは順番である\n\n侵入の直接の手口はSQLインジェクションだった。STGの一部で、WAFを経由しないアクセスを遮断する設定が漏れていた。\nOWASPのSQLインジェクション防止は、第一の防御をパラメータ化クエリに置く。WAFは追加の層である。つまり順番は「コード側で注入を成立させない → 経路はWAF経由だけに絞る → 監視で異常を見る」であり、WAFの設定漏れは最後の層の穴でしかない。外部業者提供のAPIだった点も同じで、提供元が誰でも、自分の環境に入れた時点で経路と監視は自分の責任になる。\nビューカードの事案でも、止まった範囲と止まらなかった範囲の切り分けが論点になった。ビューカード4,838件は小さい漏洩じゃない\n\n自分の環境で数えるもの\n・STG・検証環境にある本番由来データの件数と、無加工の項目名。数えられないなら、それ自体が管理外である。\n・WAFを経由しないで到達できる経路の数。設定ではなく、実際に外から到達できるかで数える。\n・例外利用の申請に期限が付いているか。期限切れのデータが残っていないか。\n・環境ごとの監視の差。検知までの日数は、監視の頻度と範囲からほぼ決まる。今回の20日はその実測例である。\n\n検証環境\n\n楽天証券の第3報（2026年12月4日公表）を一次資料として経緯・原因・日付を確認した。本番環境への侵入が確認されていない点、ログインパスワードと取引暗証番号の漏えいが確認されていない点も同報の記述による。漏えい件数は第2報の範囲とし、この記事では更新していない。\nゲートの判定コードはOpenJDK 21.0.13.1でコンパイル・実行して確認した。本番事案の条件を入れたケース、異例申請があってもWAF迂回で落とすケース、保持期限超過で落とすケース、日付差分（20日・8日・5日・12日）を含む14件すべてが想定通りだった（検証コードは verify-2026-12-05-evening-stg-gate.java）。実在のシステムへの侵入や注入の再現はしていない。\n\n参考資料\n・お客様情報漏えいに関する経緯と今後の対応について（第3報）｜楽天証券\n・SQL Injection Prevention Cheat Sheet｜OWASP\n・Data Controls in the Testing Environment｜FFIEC IT Examination Handbook",
+      "metrics": {
+        "likes": 0,
+        "stocks": 0,
+        "comments": 0
+      },
+      "sourceWeight": 3,
+      "lang": "ja",
+      "id": "525787cd6ec58c79",
+      "foundIn": [
+        "qiita"
+      ],
+      "preScore": 0.6036932108218479,
+      "popularityPercentile": 0.29709035222052066,
+      "matchedTopics": [
+        "クラウド / 本番環境構築"
+      ],
+      "buzz": false,
+      "score": 92,
+      "titleJa": null,
+      "oneLiner": "楽天証券では本番データがステージング環境から流出し、検知まで20日を要した。",
+      "takeaways": [
+        "楽天証券の本番データが検証環境から流出した。",
+        "攻撃者は外部業者のAPI経由で内部へ入った。",
+        "検知まで20日かかり持ち出しは2回起きた。"
+      ],
+      "keywords": [
+        "楽天証券",
+        "ステージング環境",
+        "SQLインジェクション",
+        "本番データ",
+        "WAF",
+        "情報漏えい"
+      ],
+      "category": "調査・考察",
+      "lane": "security",
+      "incident": "楽天証券 STG情報漏えい",
+      "readingMinutes": 8,
+      "payoff": "decide",
+      "durability": "durable",
+      "rank": 1,
+      "deep": {
+        "summary": "楽天証券の第3報では、本番環境の基幹データベースへの侵入は確認されず、ステージング環境（STG）に置かれていた無加工の本番データが持ち出されたとされています。攻撃は2026年10月27日にSTGの外部業者提供APIから始まり、11月8日にSTG内部へ侵入、11月11日と11月15〜16日に持ち出しが確認され、11月16日に検知されました。直接の手口はSQLインジェクションで、STGの一部にWAFを経由しないアクセス経路が残っていました。原因は、無加工データを置く判断に加え、WAF迂回経路と本番未満の監視が同時に存在したことです。本番データを検証環境で使う場合は、データ項目ごとのマスキング、WAF経由の強制、期限付きの例外申請、環境間で同等の監視を独立したゲートとして判定する必要があります。",
+        "prerequisites": [
+          {
+            "term": "STG",
+            "stumblingPoint": "記事は「ステージング環境（STG）」と書くが、STGを本番環境と分ける理由を知らないと被害の境界が読めない。",
+            "explanation": "STGは本番投入前の検証環境です。本番と同じデータを置いても、通常は本番と同じ監視・経路制御・運用体制が保証されません。この記事では、本番DBへ侵入されなくても、STGに複製したデータが攻撃対象になったことを意味します。"
+          },
+          {
+            "term": "無加工の本番データ",
+            "stumblingPoint": "「無加工の本番データ」が抜かれたとあるが、マスキング済みデータと何が違い、なぜ被害を広げるのかが読み取りにくい。",
+            "explanation": "無加工の本番データは、氏名などの実値を置換せず、そのまま複製したデータです。マスキング済みなら漏えいしても実在人物との直接の対応を減らせますが、無加工では検証環境の侵害がそのまま実データの漏えいになります。記事は、全項目を無加工にするのではなく、本物の値が必要な項目だけを切り分けるべきだったと述べています。"
+          },
+          {
+            "term": "決定的マスキング",
+            "stumblingPoint": "記事は「決定的マスキングなら結合関係は保てる」と書くが、置換しても試験結果を比較できる理由が分かりにくい。",
+            "explanation": "決定的マスキングは、同じ元の値を常に同じ置換値へ変換する方法です。複数テーブルにある同じ顧客IDなどが同じ値へ置換されるため、実値を隠してもテーブル間の結合関係を維持できます。この記事の文脈では、処理結果の一致に必要な構造を残しながら、実在する値そのものは持ち込まない選択肢です。"
+          },
+          {
+            "term": "WAF",
+            "stumblingPoint": "記事は「WAFは最後の層」とするが、WAFだけでSQLインジェクションを防ぐ設計ではないことを知らないと順番の意味を誤る。",
+            "explanation": "WAFはWeb通信を検査して、攻撃らしいリクエストを遮断する追加防御です。記事が示す第一の防御は、コード側でパラメータ化クエリを使い、SQLインジェクション自体を成立させないことです。今回のWAF迂回経路は、追加防御を抜ける経路が残っていたという問題であり、コード側の防御の代替にはなりません。"
+          },
+          {
+            "term": "パラメータ化クエリ",
+            "stumblingPoint": "「コード側で注入を成立させない」とあるが、SQL文と入力値を分離する仕組みを知らないと対策の実装箇所が分からない。",
+            "explanation": "パラメータ化クエリは、SQL文の構造と利用者から受け取った値を別々にDBへ渡す仕組みです。入力値をSQL文の文字列連結に混ぜないため、入力にSQL構文が含まれていても命令として解釈されにくくなります。この記事では、WAF設定より先に、外部業者提供APIの実装側でこの防御を確認すべきだという意味です。"
+          },
+          {
+            "term": "異例申請",
+            "stumblingPoint": "「異例申請を通しても、WAFを経由しない経路が開いていれば落とす」とあるが、申請承認と技術的な安全性が別判定である理由が必要になる。",
+            "explanation": "異例申請は、無加工データを使う業務上の理由と期限を承認するものです。承認されても、外部からSTGへ到達できる経路や監視不足が安全になるわけではありません。この記事のゲート設計では、データ利用の許可、経路、監視、期限を独立条件として判定します。"
+          },
+          {
+            "term": "本番未満の監視",
+            "stumblingPoint": "「検知まで20日」と「本番未満の監視」が結び付けられているが、監視水準が漏えい期間に影響する仕組みが省略されている。",
+            "explanation": "監視の頻度や対象ログが少ないと、不正アクセスや持ち出しが発生しても調査対象として上がるまで時間がかかります。今回の記事で確認されているのは、攻撃開始から検知まで20日、最初の持ち出しから検知まで5日という実測値です。STGを本番データの置き場にするなら、本番より弱い監視を前提にしてはいけないという判断材料になります。"
+          }
+        ],
+        "visual": {
+          "type": "flow",
+          "title": "侵入から検知まで",
+          "steps": [
+            {
+              "label": "API侵入開始",
+              "detail": "10月27日、STGの外部業者提供APIへ不正アクセス"
+            },
+            {
+              "label": "内部侵入",
+              "detail": "11月8日、STGから内部へ侵入"
+            },
+            {
+              "label": "1回目持ち出し",
+              "detail": "11月11日、STGからの持ち出しを確認"
+            },
+            {
+              "label": "2回目持ち出し",
+              "detail": "11月15〜16日、再度の持ち出しを確認"
+            },
+            {
+              "label": "検知と遮断",
+              "detail": "11月16日、全STGサーバ停止と攻撃元遮断"
+            }
+          ]
+        },
+        "figures": [],
+        "code": null,
+        "relatedLinks": [],
+        "readingMinutes": 7,
+        "lane": "security",
+        "whatHappened": [
+          "楽天証券のSTGから無加工の本番由来データが持ち出された。",
+          "2026-10-27に攻撃開始、2026-11-16に検知・STG全サーバ停止。",
+          "本番基幹DBへの侵入、ログインパスワードと取引暗証番号の漏えいは確認されていない。",
+          "漏えい件数は本文で第2報の範囲とされ、具体的な件数は記載されていない。"
+        ],
+        "attackChain": [
+          {
+            "stage": "initial-access",
+            "detail": "STGの外部業者提供APIへ不正アクセス。直接の手口はSQLインジェクション。"
+          },
+          {
+            "stage": "lateral-movement",
+            "detail": "2026-11-08、STGから内部へ侵入。"
+          },
+          {
+            "stage": "exfiltration",
+            "detail": "2026-11-11に1回目、11月15〜16日に2回目の持ち出しを確認。"
+          },
+          {
+            "stage": "impact",
+            "detail": "2026-11-16、システム担当者が検知しSTG全サーバ停止と攻撃元遮断。"
+          }
+        ],
+        "personal": [
+          "楽天証券利用者は公式サイトで取引履歴と登録情報を確認し、不審な取引を証券会社へ連絡する。",
+          "楽天証券と同じパスワードを他サービスで使っていれば、各公式サイトから固有のパスワードへ変更する。",
+          "不審なメールのリンクからログインせず、ブックマークした公式サイトや公式アプリから確認する。",
+          "証券口座で提供される二要素認証・ログイン通知・取引通知を設定し、身に覚えのない通知を保存する。"
+        ],
+        "organization": [
+          {
+            "kind": "tech",
+            "action": "initial-accessを止めるため、外部業者提供APIのSQL文をパラメータ化クエリにし、入力値の文字列連結を廃止する。"
+          },
+          {
+            "kind": "tech",
+            "action": "initial-accessを止めるため、STGの全外部経路を棚卸しし、WAFを経由しない到達経路をネットワーク設定で遮断する。"
+          },
+          {
+            "kind": "tech",
+            "action": "exfiltrationを早期検知するため、STGでもAPIアクセス・DBクエリ・外向き通信を本番同等の頻度と範囲で監視する。"
+          },
+          {
+            "kind": "ops",
+            "action": "exfiltrationの長期化を防ぐため、異常な大量取得と外部送信のアラートに対する担当者通知・サーバ停止手順を用意する。"
+          },
+          {
+            "kind": "org",
+            "action": "impactを限定するため、無加工データの利用理由と期限だけを異例申請にし、マスキング・経路・監視を独立した機械判定にする。"
+          }
+        ],
+        "relevance": [
+          "STG・検証環境に本番由来データを置いている企業",
+          "外部業者提供APIを自社環境へ接続している企業",
+          "SQL文の文字列連結やWAF非経由の外部経路が残るシステム"
+        ],
+        "unknowns": [
+          "漏えいした具体的なデータ項目と件数は本文に記載なし。",
+          "攻撃者の身元、利用したSQL文、侵入後の具体的な操作は未公表。",
+          "WAFを迂回できた具体的な設定箇所やAPIエンドポイントは不明。"
+        ],
+        "whatsNew": null
+      }
+    },
+    {
+      "source": "rss",
+      "sourceLabel": "The Hacker News",
+      "title": "CISA Warns of 3 Critical PingIDM and Azure API Management Flaws Under Active Exploitation",
+      "url": "https://thehackernews.com/2026/12/cisa-warns-of-3-critical-pingidm-and.html",
+      "publishedAt": "2026-12-05T05:51:09.000Z",
+      "author": "info@thehackernews.com (The Hacker News)",
+      "authorDetail": {
+        "name": "info@thehackernews.com (The Hacker News)"
+      },
+      "tags": [],
+      "snippet": "The U.S. Cybersecurity and Infrastructure Security Agency (CISA) on Friday added three flaws impacting Ping Identity PingIDM (formerly ForgeRock Identity Management) and Microsoft Azure API Management to its Known Exploited Vulnerabilities (KEV) catalog, giving federal agencies time till December 7, 2026, to patch them. The vulnerabilities are listed below - CVE-2026-80325 (CVSS score: 9.3)",
+      "body": "Ravie LakshmananDec 05, 2026Vulnerability / API Security\nThe U.S. Cybersecurity and Infrastructure Security Agency (CISA) on Friday added three flaws impacting Ping Identity PingIDM (formerly ForgeRock Identity Management) and Microsoft Azure API Management to its Known Exploited Vulnerabilities (KEV) catalog, giving federal agencies time till December 7, 2026, to patch them.\n\nThe vulnerabilities are listed below -\n\n  CVE-2026-80325 (CVSS score: 9.3) - An incorrect permission assignment for a critical resource vulnerability in PingIDM that could allow an authenticated user to use policy object validation to execute arbitrary scripts on the IDM server and gain unauthorized control over the application.\n  CVE-2026-80326 (CVSS score: 9.3) - An improper preservation of permissions vulnerability that could allow a lower privileged user to bypass field-level access controls through managed object copying and allow the user to obtain elevated privileges or gain unauthorized control over the application.\n  CVE-2026-139934 (CVSS score: 9.8) - An incorrect authorization vulnerability in Microsoft Azure API Management that could allow an unauthenticated remote attacker to send specially crafted requests to affected APIM Classic instances and perform unauthorized administrative operations, including secrets-management operations\n\nNeither CISA nor Ping Identity has publicly released indicators of compromise (IoCs) associated with the exploitation activity, victim details, or threat actor attribution. Ethiack security researcher Bruno Mendes has been credited with discovering and reporting the flaws.\n\nAs for CVE-2026-139934, its addition to KEV catalog comes a little over a week after Norway's National Security Authority (NSM) disclosed that the security flaw was being used to target energy companies in the country. The issue impacts only the APIM classic tier. APIM v2 and Consumption tiers are not affected.\n\n\"An unauthorized attacker could send specially crafted requests over a network to an affected Azure API Management (APIM) instance,\" Microsoft said in an advisory released this week. \"Successful exploitation could allow an actor to perform administrative operations, including secrets management, against Azure API Management services.\"\n\nThe tech giant also confirmed that the platform issue was addressed on November 19, 2026, and noted that there is no downloadable security update available. However, it cautioned the remediation does not invalidate previously exposed credentials.\n\n\"For exposed instances, rotate credentials and secrets stored in APIM, and rotate secrets stored in Azure Key Vault that are referenced by APIM,\" it added. \"Investigate any unexpected activity on the systems and services these credentials and secrets grant access to.\"\n\nFound this article interesting?  Follow us on Google News, Twitter and LinkedIn to read more exclusive content we post.",
+      "metrics": {},
+      "sourceWeight": 3,
+      "feedCategory": "security",
+      "id": "c309735231bee48a",
+      "lang": "en",
+      "foundIn": [
+        "rss"
+      ],
+      "preScore": 0.8133333333333334,
+      "popularityPercentile": 0.5,
+      "matchedTopics": [
+        "クラウド / 本番環境構築"
+      ],
+      "buzz": false,
+      "score": 82,
+      "titleJa": "PingIDMとAzure API Managementの脆弱性悪用",
+      "oneLiner": "CISAはPingIDMとAzure API Managementの悪用中の脆弱性3件をKEVに追加した。",
+      "takeaways": [
+        "PingIDMとAzure API Managementの3件が悪用された。",
+        "攻撃者は認証情報を盗める弱点を突いた。",
+        "CISAは連邦機関に12月7日までの修正を求めた。"
+      ],
+      "keywords": [
+        "CISA",
+        "PingIDM",
+        "Microsoft Azure API Management",
+        "CVE-2026-80325",
+        "KEV",
+        "認証情報窃取"
+      ],
+      "category": "リリース/アップデート",
+      "lane": "security",
+      "incident": "Microsoft Azure APIM認証情報窃取",
+      "readingMinutes": 4,
+      "payoff": "aware",
+      "durability": "durable",
+      "imageUrl": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgJHtrZ34R5gZH2s3YhEhnJjtm0f-ReoFEdQyikh2JamXW-nbW_HBSFfBiiqXWZZxnF0gVLOxCmr-21hv21UCpYaP_Vq8F1ORrHmnZka5rmvJU8kqVySq9-fYtKNBZKRDmfqdHQY8YGzWicMyRSon0zqoGVYuvLVW8oNNaiy-3jL4OCPv5sStpq7JRGu2rs/s1700-nu-rw-lo-l85-e365/cisaa.png",
+      "rank": 2,
+      "deep": {
+        "summary": "CISAは2026-12-05、Ping IdentityのPingIDMとMicrosoft Azure API Management（APIM）にある3件の脆弱性をKnown Exploited Vulnerabilities（KEV）カタログへ追加し、米国連邦機関に2026-12-07までの対応を求めた。PingIDMでは、認証済みユーザーがpolicy object validationを悪用して任意スクリプトを実行できるCVE-2026-80325と、managed object copyingでfield-level access controlsを回避できるCVE-2026-80326があり、いずれもCVSS 9.3である。CVE-2026-139934はAPIM Classicだけに影響し、未認証のリモート攻撃者が細工したリクエストで管理操作やsecrets managementを実行できるCVSS 9.8の脆弱性である。MicrosoftはAPIMの経路を2026-11-19に修正したが、露出済み資格情報は自動失効しないため、影響組織はAPIMと参照先Azure Key Vaultの秘密情報をローテーションし、到達可能なシステムの不審な活動を調査する必要がある。IoC、被害組織、攻撃者の帰属は公表されていない。",
+        "prerequisites": [
+          {
+            "term": "PingIDM",
+            "stumblingPoint": "記事はPingIDMを「formerly ForgeRock Identity Management」と書くが、製品の改称を知らないと対象製品を特定できない。",
+            "explanation": "PingIDMは、旧ForgeRock Identity Managementにあたるアイデンティティ管理製品です。この記事では製品名が変わっていても同じ系統のサーバーを指すため、旧名称で運用中の環境も棚卸し対象になります。"
+          },
+          {
+            "term": "CVE-2026-80325",
+            "stumblingPoint": "CVE-2026-80325は「policy object validationで任意スクリプト」とだけ説明され、どの権限の利用者が何を得るかを読み解く必要がある。",
+            "explanation": "CVE-2026-80325は、すでに認証された利用者がポリシーオブジェクトの検証処理を悪用し、PingIDMサーバー上で任意スクリプトを実行できる脆弱性です。未認証侵入ではなく、既存アカウントの権限を足掛かりにアプリケーションの不正制御へ進む点が、アクセス監視と権限分離に関係します。"
+          },
+          {
+            "term": "CVE-2026-80326",
+            "stumblingPoint": "記事は「managed object copying」と「field-level access controls」を並べるが、コピー操作が権限回避につながる理由が省略されている。",
+            "explanation": "CVE-2026-80326は、managed objectのコピー時に権限情報が適切に維持されず、低権限ユーザーがフィールド単位のアクセス制御を回避できる脆弱性です。つまり、通常は読めない属性を含むオブジェクトを複製することで、権限昇格やアプリケーションの不正制御につながります。"
+          },
+          {
+            "term": "CVE-2026-139934",
+            "stumblingPoint": "CVE-2026-139934は「incorrect authorization」とあるが、APIM Classicへの未認証リクエストで管理操作まで可能になる点が核心である。",
+            "explanation": "CVE-2026-139934は、Azure API Managementの認可判定が誤ることで、認証していないリモート攻撃者の細工したリクエストが管理操作として扱われる脆弱性です。対象がAPIM Classicに限られる一方、secrets managementまで実行可能とされており、APIの背後にあるサービス認証情報へ影響が及びます。"
+          },
+          {
+            "term": "APIM Classic",
+            "stumblingPoint": "記事は「APIM v2 and Consumption tiers are not affected」と書くため、APIMのtierを確認しないと自社の該当性を判定できない。",
+            "explanation": "APIM ClassicはAzure API Managementの旧世代tierで、今回のCVE-2026-139934の影響対象です。APIM v2とConsumption tiersは記事上の影響対象外ですが、同じAzure契約内にClassicインスタンスが残っていないかをインスタンス単位で確認する必要があります。"
+          },
+          {
+            "term": "KEV",
+            "stumblingPoint": "CISAが3件をKEVへ追加したことが、単なる脆弱性公開より緊急性が高い理由を知らないと対応優先度を判断しにくい。",
+            "explanation": "KEV（Known Exploited Vulnerabilities）は、実際に悪用された既知の脆弱性をCISAが掲載するカタログです。今回の追加は攻撃利用が確認された扱いであり、米国連邦機関には2026-12-07までの対応期限が示されています。自社でも通常のパッチ待ちではなく、該当資産と認証情報の緊急確認を優先します。"
+          },
+          {
+            "term": "Azure Key Vault",
+            "stumblingPoint": "MicrosoftはAPIMだけでなくAzure Key Vaultの秘密情報もローテーションせよと述べるが、参照関係を知らないと対象を漏らす。",
+            "explanation": "Azure Key Vaultは秘密情報を保管するサービスで、APIMがそこに保存されたsecretを参照している場合があります。APIM側の資格情報だけを変更しても、同じsecretを参照するKey Vault側の値が露出していれば利用を継続されるため、APIMの参照設定から対象を洗い出して両方を更新します。"
+          }
+        ],
+        "visual": {
+          "type": "flow",
+          "title": "脆弱性悪用から対応まで",
+          "steps": [
+            {
+              "label": "APIMを悪用",
+              "detail": "未認証の細工リクエストをClassicへ送信"
+            },
+            {
+              "label": "管理操作",
+              "detail": "管理操作やsecrets managementを実行"
+            },
+            {
+              "label": "標的化を確認",
+              "detail": "NSMがエネルギー企業への悪用を公表"
+            },
+            {
+              "label": "経路を修正",
+              "detail": "Microsoftが2026-11-19に不正経路を閉鎖"
+            },
+            {
+              "label": "資格情報を更新",
+              "detail": "APIMとAzure Key Vaultの秘密をローテーション"
+            }
+          ]
+        },
+        "figures": [],
+        "code": null,
+        "relatedLinks": [],
+        "readingMinutes": 4,
+        "lane": "security",
+        "whatHappened": [
+          "2026-12-05、CISAが3脆弱性をKEVへ追加",
+          "PingIDMの2件はCVSS 9.3、APIMはCVSS 9.8",
+          "米国連邦機関の対応期限は2026-12-07"
+        ],
+        "attackChain": [
+          {
+            "stage": "initial-access",
+            "detail": "PingIDMでは認証済みユーザーが脆弱性を悪用"
+          },
+          {
+            "stage": "impact",
+            "detail": "policy object validationで任意スクリプトを実行"
+          },
+          {
+            "stage": "privilege-escalation",
+            "detail": "managed object copyingでフィールド権限を回避"
+          },
+          {
+            "stage": "initial-access",
+            "detail": "APIM Classicへ未認証の細工リクエストを送信"
+          },
+          {
+            "stage": "impact",
+            "detail": "APIMの管理操作やsecrets managementを実行"
+          }
+        ],
+        "personal": [
+          "管理するAzure環境でAPIMのtierを確認し、Classicなら資産名を一覧化する。",
+          "APIMのNamed Values、subscription keys、参照先Azure Key Vaultのsecretをローテーションする。",
+          "PingIDM利用時はCVE-2026-80325/80326の修正版適用状況と認証済み管理者の操作ログを確認する。",
+          "APIMやPingIDMの管理操作・資格情報利用に身に覚えのない記録があれば、該当secretを即時無効化して管理者へ報告する。"
+        ],
+        "organization": [
+          {
+            "kind": "tech",
+            "action": "APIM Classicを棚卸しし、Microsoftの修正済み状態を確認して未対応インスタンスを閉鎖・更新する。"
+          },
+          {
+            "kind": "tech",
+            "action": "APIMのNamed Values、subscription keys、管理API tokensと参照先Azure Key Vaultのsecretを一括ローテーションする。"
+          },
+          {
+            "kind": "ops",
+            "action": "CVE-2026-139934の管理操作段階を検知するため、APIMの管理監査ログとAzure側の不審な操作を調査する。"
+          },
+          {
+            "kind": "tech",
+            "action": "PingIDMのCVE-2026-80325/80326を修正し、policy object validationとmanaged object copyingの操作を監視する。"
+          },
+          {
+            "kind": "org",
+            "action": "漏洩した資格情報から到達できるAPI、IDプロバイダー、OpenID Connect providerを特定して影響範囲を調査する。"
+          }
+        ],
+        "relevance": [
+          "Azure API ManagementのAPIM Classicを使う組織",
+          "PingIDMまたは旧ForgeRock Identity Managementを使う組織",
+          "APIMからAzure Key Vaultや外部サービスのsecretを参照する環境"
+        ],
+        "unknowns": [
+          "CISAとPing IdentityはIoCを公表していない",
+          "被害組織と攻撃者の帰属は未公表",
+          "PingIDMの悪用時期・侵入経路の詳細は不明"
+        ],
+        "whatsNew": "今回、CISAがPingIDMのCVE-2026-80325/80326とAPIMのCVE-2026-139934をKEVへ追加し、米国連邦機関の対応期限を2026-12-07とした。PingIDMの脆弱性の具体的な権限回避・スクリプト実行条件と、3件に共通するIoC・被害組織・攻撃者情報は引き続き公表されていない。"
+      }
+    },
+    {
+      "source": "rss",
+      "sourceLabel": "BleepingComputer",
+      "title": "GL.iNet admits using reverse shells on routers during breach response",
+      "url": "https://www.bleepingcomputer.com/news/security/glinet-admits-using-reverse-shells-on-routers-during-breach-response/",
+      "publishedAt": "2026-12-05T15:05:15.000Z",
+      "author": "Lawrence Abrams",
+      "authorDetail": {
+        "name": "Lawrence Abrams"
+      },
+      "tags": [
+        "Security"
+      ],
+      "snippet": "GL.iNet has confirmed it initiated reverse-shell connections to customer routers while responding to a November security breach, using an IP address security researchers had previously flagged as suspicious. [...]",
+      "body": "GL.iNet has confirmed it initiated reverse-shell connections to customer routers while responding to a November security breach, using an IP address security researchers had previously flagged as suspicious.\n\nThe disclosure raises questions about how the networking equipment manufacturer remotely accessed customer-owned devices, whether users authorized the activity, and whether the connections exposed devices to additional security risks.\n\nAs BleepingComputer previously reported, hackers exploited a vulnerability in GL.iNet's GoodCloud remote management platform in November to infect customers' routers and KVM devices with custom malware.\n\nGoodCloud lets customers remotely manage supported devices, including computers and servers connected to GL.iNet's KVM products.\n\nFollowing the disclosure, customers and security researchers discovered malware infections on compromised routers, as well as reverse shells that connected to the IP address 170.39.226[.]219 with root privileges.\n\nResearchers at RemoteToHome Consulting also reported suspicious activity on 152 of 183 routers they examined, including 24 with root-level reverse shells, 47 with an older persistent backdoor, and 81 showing evidence of remote command execution.\n\nAt the time, the reverse shells were believed to be associated with the attackers behind the GoodCloud compromise.\n\nGL.iNet behind the reverse shells\n\nHowever, in a December 4 incident update, GL.iNet acknowledged that connections to 170.39.226.219 between November 20 and November 21, including reverse shells, were part of its own investigation and remediation efforts.\n\nReverse shells allow a remote computer to establish a command-line connection to another device, potentially giving the remote user full control over its operating system.\n\n\"Some users reviewing their device logs may see outbound investigation connections, including reverse-shell connections,\" the company said.\n\n\"We have confirmed that the activity matching these details was conducted as part of our investigation and remediation of this incident.\"\n\nThe company said the connections occurred between November 20 at 19:13 UTC and November 21 at 12:57 UTC, using specific TCP ports. It also confirmed that port 5088 was used for device repair.\n\nGL.iNet acknowledged that these connections may have triggered security alerts and caused customers and researchers to mistakenly identify its remediation activity as malicious.\n\n\"We apologize for the confusion and concern this may have caused. We should have communicated this information earlier,\" the company said.\n\nThe company also provided new details about the original breach, confirming that attackers exploited a permission configuration error in GoodCloud's messaging service to send unauthorized commands to connected devices.\n\nGL.iNet says it fixed the cloud-side vulnerability on November 20 at 05:44 UTC and began additional remediation efforts targeting affected routers later that day.\n\nHowever, in an updated analysis, RemoteToHome Consulting claims GL.iNet exploited the same AstroWarp/SD-WAN command injection vulnerability the threat actors used to establish root-level reverse shells on customers' routers during its incident response.\n\nAccording to the researchers, these connections were unencrypted, potentially allowing someone who intercepted the traffic to monitor commands or gain control over affected devices.\n\nRemoteToHome also says it demonstrated in laboratory testing that an attacker who could redirect the connections could obtain root-level access to a router.\n\nThe researchers reported that some routers continued attempting to establish these connections for days after GL.iNet's stated remediation period ended.\n\nHowever, RemoteToHome says it has found no evidence that third parties actually intercepted or hijacked the connections.\n\nThe findings raise questions about whether GL.iNet obtained permission from customers before remotely accessing their devices and executing commands.\n\nWhile GL.iNet has confirmed they were behind the reverse shells, the company has not explained how it initiated the connections, what commands it executed, how many customer devices it accessed, or whether device owners authorized the activity.\n\nThe company also revealed that some KVM devices had GoodCloud services enabled by default, even before being linked to a cloud account, raising additional questions about which devices may have been exposed.\n\nGL.iNet says it has engaged an independent security firm to review its firmware, cloud services, and source code, and is arranging a separate forensic investigation through legal counsel.\n\nAs the investigation continues, the company has yet to disclose how many devices were compromised in the original attack or determine whether computers connected to infected KVM devices were also accessed.\n\nIn the meantime, GL.iNet has released security firmware updates for affected routers and KVM devices and recommends that customers update their firmware and change potentially exposed credentials. Those who suspect their devices were compromised should reinstall the firmware without retaining existing settings.\n\nBleepingComputer previously contacted GL.iNet about the incident and sent further questions today but did not receive a response.\n\n\t   \n\n    \n            \n        \n    \n    \n        \n            3,000 AI builds later, ask us anything\n        \n        On December 15th, join Eoin Hinchy, our co-founder and CEO; Martin Moroney, our Head of AI Transformation; and Christina Troy, our Sr. Manager, IT for an open conversation about what worked, what didn't, and what we learned along the way.Bring your questions and get candid insights!\n        Register and ask your question",
+      "metrics": {},
+      "sourceWeight": 3,
+      "feedCategory": "security",
+      "id": "223935cb3e7b9825",
+      "lang": "en",
+      "foundIn": [
+        "rss"
+      ],
+      "preScore": 0.275,
+      "popularityPercentile": 0.5,
+      "matchedTopics": [],
+      "buzz": false,
+      "score": 72,
+      "titleJa": "GL.iNetが顧客ルーターへ行った遠隔接続",
+      "oneLiner": "GL.iNetは侵害対応中に不審視されていた接続先を使って顧客ルーターへ遠隔接続した。",
+      "takeaways": [
+        "GL.iNetは侵害対応で顧客ルーターへ遠隔接続した。",
+        "使った接続先は研究者が以前から不審視していた。",
+        "対応側の操作が攻撃者の通信と見分けにくくなった。"
+      ],
+      "keywords": [
+        "GL.iNet",
+        "ルーター",
+        "リバースシェル",
+        "侵害対応",
+        "BleepingComputer"
+      ],
+      "category": "調査・考察",
+      "lane": "security",
+      "incident": "GL.iNet ルーター侵害",
+      "readingMinutes": 4,
+      "payoff": "aware",
+      "durability": "durable",
+      "imageUrl": "https://www.bleepstatic.com/content/hl-images/2026/11/22/routers-kvms.jpg",
+      "rank": 3,
+      "deep": {
+        "summary": "GL.iNetは、11月のGoodCloud侵害への調査・復旧対応として、顧客ルーターへreverse shell接続を行い、接続先IP 170.39.226.219を使ったことを12月4日に認めた。顧客や研究者は当初、この通信を攻撃者によるものと判断していたが、GL.iNetは11月20日19:13 UTCから11月21日12:57 UTCまでの接続の一部が自社対応だったと説明した。元の侵害では、GoodCloudのmessaging serviceの権限設定ミスにより、攻撃者が接続済みデバイスへ未承認コマンドを送信した。RemoteToHome Consultingは、対応時の接続が暗号化されておらず、AstroWarp/SD-WAN command injection脆弱性を悪用した可能性を指摘したが、第三者による実際の傍受・乗っ取りの証拠は確認していない。GL.iNetは影響機器向けfirmware更新と、侵害が疑われる場合の設定を引き継がないfirmware再インストール、露出した認証情報の変更を推奨している。",
+        "prerequisites": [
+          {
+            "term": "GoodCloud",
+            "stumblingPoint": "記事は「GoodCloud remote management platform」を前提にしているが、これを知らないと、クラウドの設定ミスが顧客ルーターへのコマンド実行につながる経路を読み取れない。",
+            "explanation": "GoodCloudは、GL.iNet製ルーターやKVM製品を遠隔管理するクラウドサービスです。この記事では単なる管理画面ではなく、messaging serviceを通じて接続済みデバイスへコマンドを届ける経路として登場します。その権限設定を誤ったため、正規の管理経路が攻撃者のコマンド配送経路になりました。"
+          },
+          {
+            "term": "KVM",
+            "stumblingPoint": "記事は「KVM devices」から接続されたコンピューターやサーバーにも触れているが、KVMを知らないと、ルーター単体を超える影響範囲を理解しにくい。",
+            "explanation": "KVMは、キーボード・画面・マウスを遠隔操作してコンピューターやサーバーを管理する機器です。この記事では、KVM自体のGoodCloudサービスが未連携時から有効だった製品があり、感染したKVMに接続されたコンピューターまでアクセスされた可能性が未確定のまま残っています。"
+          },
+          {
+            "term": "reverse shell",
+            "stumblingPoint": "記事は「reverse-shell connections」にroot privilegesが付いていたと書くが、reverse shellの向きと、なぜ通常の遠隔管理より危険なのかが省略されている。",
+            "explanation": "reverse shellは、対象機器側から外部の相手へ接続を開始し、その接続を通じて相手が対象のコマンドラインを操作する仕組みです。外向き通信としてファイアウォールを通過しやすく、root privilegesで動けばOS全体を操作できます。今回の接続は当初攻撃者のものと見られましたが、GL.iNetは一部が自社の調査・修復だったと認めました。"
+          },
+          {
+            "term": "root privileges",
+            "stumblingPoint": "「24 with root-level reverse shells」とあるが、root privilegesが付くことで被害の可能性がどう変わるかを知らないと、件数の重大性を比較できない。",
+            "explanation": "root privilegesは、ルーターの設定変更、プロセス実行、ファイル変更などをほぼ制限なく行える管理者権限です。したがってroot-level reverse shellは、単なるログ閲覧ではなく、機器の永続化や通信設定変更まで可能な状態を示します。RemoteToHomeは183台中24台でこの状態を確認しました。"
+          },
+          {
+            "term": "AstroWarp/SD-WAN",
+            "stumblingPoint": "記事は「AstroWarp/SD-WAN command injection vulnerability」を挙げるが、これが元のGoodCloud権限ミスと同じものか別経路かが読み取りにくい。",
+            "explanation": "AstroWarp/SD-WAN command injection vulnerabilityは、研究者が、攻撃者とGL.iNetの対応時通信の双方に使われた可能性を指摘した脆弱性です。command injectionは、入力に紛れ込ませた命令を機器側で実行させる問題です。記事では、元の侵害の確定原因はGoodCloud messaging serviceの権限設定ミスであり、対応時に同じ脆弱性をGL.iNetが使ったという点は研究者の主張として扱われています。"
+          },
+          {
+            "term": "port 5088",
+            "stumblingPoint": "記事は「port 5088 was used for device repair」とだけ書くが、ポート番号が接続の識別にどう役立つかが省略されている。",
+            "explanation": "port 5088は、GL.iNetが修復に使ったと認めたTCPポートです。顧客はルーターの通信ログや検知アラートで、接続先170.39.226.219とこのポート、接続時刻を照合できます。ただし、port 5088の通信がすべて正当だった、または他のポートが安全だったとは記事から判断できません。"
+          }
+        ],
+        "visual": {
+          "type": "flow",
+          "title": "侵害と対応の時系列",
+          "steps": [
+            {
+              "label": "権限設定ミス",
+              "detail": "GoodCloud messaging serviceで権限を誤設定"
+            },
+            {
+              "label": "未承認コマンド",
+              "detail": "攻撃者が接続済み機器へ命令を送信"
+            },
+            {
+              "label": "機器感染",
+              "detail": "ルーターやKVMにカスタムマルウェア"
+            },
+            {
+              "label": "脆弱性利用の指摘",
+              "detail": "研究者がroot-level reverse shellを確認"
+            },
+            {
+              "label": "GL対応を公表",
+              "detail": "自社調査・修復接続だったと12月4日説明"
+            }
+          ]
+        },
+        "figures": [],
+        "code": null,
+        "relatedLinks": [],
+        "readingMinutes": 6,
+        "lane": "security",
+        "whatHappened": [
+          "GL.iNetのGoodCloud侵害でルーターとKVMにカスタムマルウェア感染",
+          "11月20〜21日、170.39.226.219へのreverse shellをGL.iNetが自社対応と認定",
+          "183台中152台で不審活動、24台でroot-level reverse shellを確認",
+          "12月4日、GL.iNetが調査・修復用接続の説明遅延を謝罪"
+        ],
+        "attackChain": [
+          {
+            "stage": "initial-access",
+            "detail": "GoodCloud messaging serviceの権限設定ミスで未承認コマンドを送信"
+          },
+          {
+            "stage": "other",
+            "detail": "攻撃者が接続済みルーターやKVMへカスタムマルウェアを感染"
+          },
+          {
+            "stage": "other",
+            "detail": "感染機器で170.39.226.219へのroot-level reverse shellを確認"
+          },
+          {
+            "stage": "other",
+            "detail": "GL.iNetが11月20〜21日に調査・修復接続を実施"
+          }
+        ],
+        "personal": [
+          "GL.iNet機器は公式firmwareへ更新し、侵害が疑われる場合は既存設定を引き継がず再インストールする。",
+          "機器の管理者パスワード、GoodCloud認証情報、接続先で再利用したパスワードを変更する。",
+          "ログで170.39.226.219への通信、root-level reverse shell、port 5088を11月20〜21日の時刻と照合する。",
+          "KVMに接続したコンピューターやサーバーは、認証情報変更と不審な遠隔操作ログの確認を行う。"
+        ],
+        "organization": [
+          {
+            "kind": "tech",
+            "action": "GoodCloudのmessaging serviceで、管理対象・送信元・操作ごとの権限を分離し、未承認コマンドの配送を止める。"
+          },
+          {
+            "kind": "tech",
+            "action": "影響ルーターとKVMを公式firmwareへ更新し、侵害機器は設定を保持しない再インストールでマルウェアと永続化を除去する。"
+          },
+          {
+            "kind": "tech",
+            "action": "GL.iNet管理用・機器用・接続先システムの認証情報をローテーションし、侵害後も使われた資格情報の再利用を止める。"
+          },
+          {
+            "kind": "tech",
+            "action": "修復用reverse shellは暗号化・相互認証・署名付きコマンドに限定し、接続先IPとTCPポートを固定して傍受・乗っ取りを防ぐ。"
+          },
+          {
+            "kind": "ops",
+            "action": "ルーターとKVMの外向き接続を監視し、170.39.226.219や未知の管理先へのroot権限通信を検知・隔離する。"
+          }
+        ],
+        "relevance": [
+          "GL.iNetのルーターやKVMをGoodCloudで管理している人",
+          "GoodCloud接続のKVMにコンピューターやサーバーを接続している企業",
+          "170.39.226.219への外向き通信を検知した組織"
+        ],
+        "unknowns": [
+          "元の攻撃者が使った具体的な侵入手口の全容は未公表",
+          "GL.iNetが実行したコマンドとアクセスした機器数は未公表",
+          "顧客の許可を得ていたかは未説明",
+          "接続が第三者に傍受・乗っ取りされた証拠は未確認",
+          "感染KVM経由で接続先コンピューターへ侵入したかは未確定"
+        ],
+        "whatsNew": null
+      }
+    },
+    {
+      "source": "qiita",
+      "sourceLabel": "Qiita",
+      "title": "【Spring Boot】Spring Boot 4でも起きるSQLインジェクション：HibernateのJSON関数（CVE-2026-133442）",
+      "url": "https://qiita.com/ham-nao/items/240af2a80fa0fd0898f7",
+      "publishedAt": "2026-12-05T16:25:16.000Z",
+      "author": "ham-nao",
+      "authorDetail": {
+        "name": "ham-nao",
+        "handle": "@ham-nao",
+        "url": "https://qiita.com/ham-nao",
+        "avatarUrl": "https://s3-ap-northeast-1.amazonaws.com/qiita-image-store/0/3100833/164d15540c8b4c82ba942e568479baef91ca6021/x_large.png?1784539468",
+        "bio": "開発エンジニアです。\r\n\r\n自著\r\nTerraformで学ぶ AWSインフラ構築 実践ガイド:\r\nhttps://amzn.asia/d/0fq6vfbS\r\n\r\nITパスポート 新試験対応 体系テキスト＋過去問\r\nhttps://amzn.asia/d/0e86uHA6",
+        "followers": 9,
+        "posts": 144,
+        "links": []
+      },
+      "tags": [
+        "Java",
+        "SpringBoot",
+        "Hibernate",
+        "SQLインジェクション",
+        "Security"
+      ],
+      "snippet": "はじめに 前回の記事では、Hibernate 5 系の CVE-2026-0603 を例に、PreparedStatement を使っていても SQL インジェクションが起きる仕組みを解説しました。 2026年11月には、Spring Boot 4 が使っている Hibernate 7 系 でも、SQL インジェクションの脆弱性 CVE-2026-133442 が公表されました。 脆弱性があったのは、HQL の JSON 関数 です。この記事では、実際の Hibernate のソースを見ながら、なぜ JSON 関数で SQL インジェクションが起きたのか、Spring Boot のアプリで何を確認すればよいのかを整理します。 結論 ・CVE-2026-133442 は、HQL の JSON 関数（jsonvalue など）を MySQL / MariaDB で使ったときに起きる SQL イ…",
+      "body": "はじめに\n\n前回の記事では、Hibernate 5 系の CVE-2026-0603 を例に、PreparedStatement を使っていても SQL インジェクションが起きる仕組みを解説しました。\n\n2026年11月には、Spring Boot 4 が使っている Hibernate 7 系 でも、SQL インジェクションの脆弱性 CVE-2026-133442 が公表されました。\n\n脆弱性があったのは、HQL の JSON 関数 です。この記事では、実際の Hibernate のソースを見ながら、なぜ JSON 関数で SQL インジェクションが起きたのか、Spring Boot のアプリで何を確認すればよいのかを整理します。\n\n結論\n・CVE-2026-133442 は、HQL の JSON 関数（jsonvalue など）を MySQL / MariaDB で使ったときに起きる SQL インジェクションです。影響は Hibernate 7.0〜7.4 系、修正版は 7.2.26.Final / 7.4.17.Final です\n・JSON パスに passing 句を使うときなど、Hibernate は JSON パスの値を取り出して SQL 文字列に埋め込みます。パラメータで渡した値も同じです。そのときのエスケープがシングルクォートだけで、MySQL のバックスラッシュを考慮していませんでした\n・HQL の JSON 関数は、Hibernate 7 系ではデフォルトで無効です。有効にしている Spring Boot 4 のアプリは、修正版に上げます。2026年11月19日リリースの Spring Boot 4.0.10 / 4.1.3 / 4.2.0 は、まだ修正前の Hibernate を使っているので、バージョンの上書きが必要です\n\nHQL の JSON 関数とは\n\nHibernate 7 では、HQL から JSON 型のカラムを扱う関数が使えるようになりました。たとえば、jsonvalue で JSON の中の値を取り出せます。\n\n [code] \n\n'$.color' の部分を JSON パス といいます。JSON 文書の中の「どの値を取り出すか」を表す式です。\n\nこの JSON 関数は、Hibernate では テクニカルプレビュー（試験的な機能） の扱いで、デフォルトでは無効です。使うには、次の設定で有効にします。\n\n [code] \n\nJSON パスはバインドされない\n\n前回の記事のポイントは、「PreparedStatement が守れるのは、プレースホルダー（?）にバインドした値だけ」ということでした。\n\nJSON パスは、この「バインドされない値」になることがあります。たとえば、JSON パスの中で変数を使う passing 句を書くと、Hibernate は DB に合わせて JSON パスを組み立て直し、その結果を SQL 文字列に直接書き込みます。\n\n [code] \n\n注意したいのは、JSON パスをパラメータで渡しても、埋め込まれる ことです。Hibernate の SQL 生成処理（AbstractSqlAstTranslator）には、パラメータに設定された値を取り出す getLiteralValue() というメソッドがあります。\n\n [code] \n\nリテラルならその値を、パラメータなら バインドされた値 を返します。JSON パスを組み立て直す処理は、このメソッドで JSON パスの値を取り出し、SQL 文字列に埋め込みます。\n\nつまり、JSON パスを :path のようなパラメータにしていても、組み立て直しが必要な場面では、その値はバインド変数としてではなく、SQL の文字列リテラルとして埋め込まれます。\n\nこの「埋め込み」のときのエスケープが不十分だったのが、今回の脆弱性です。\n\n該当箇所のソース\n\nここからは、GitHub の hibernate-orm リポジトリのタグ 7.2.25（修正前）と 7.2.26（修正後）のソースを比べます（コメントなどは省略しています）。\n\nMySQL の jsonvalue\n\nMySQL 用の jsonvalue は、MySQLJsonValueFunction が SQL を組み立てます。JSON パスに passing 句（JSON パスの中で変数を使う書き方）があるときは、JsonPathHelper に処理を任せます。\n\n [code] \n\nJsonPathHelper：JSON パスを SQL に埋め込む\n\nJsonPathHelper は、getLiteralValue() で JSON パスの値を取り出し、concat('$', '…', …) の形の SQL に組み立てます。\n\n [code] \n\nJSON パスの文字列は、appendSingleQuoteEscapedString() で SQL の文字列リテラルにしています。\n\npassing 句に渡した値を JSON パスに埋め込む処理も、同じようにシングルクォートだけを重ねていました。\n\n [code] \n\nJSON パスの文字列で使っている appendSingleQuoteEscapedString() の中身は、次のとおりです。\n\n [code] \n\nシングルクォートを '' に重ねているだけで、ほかの文字は何もエスケープしていません。\n\nMySQL のバックスラッシュ\n\n標準の SQL では、文字列リテラルの中のシングルクォートは '' と重ねて書きます。シングルクォートを重ねるだけのエスケープは、標準の SQL としては正しい処理です。\n\nところが MySQL と MariaDB では、デフォルトで バックスラッシュ（\\）もエスケープ文字 として扱われます。\\' は「シングルクォートという文字」を表します。\n\nこのため、値にバックスラッシュが入っていると、シングルクォートを重ねるだけのエスケープでは文字列リテラルを閉じられてしまいます。\n\n [code] \n\nMySQL はこれを次のように読みます。\n・'.x で文字列が始まる\n・\\' は「シングルクォートという文字」\n・次の ' で文字列が閉じる\n・残りの or 1=1 -- は SQL の構文 として解釈される\n\nシングルクォートは正しく重ねたのに、直前のバックスラッシュが重ねたクォートの1つ目を「文字」にしてしまい、2つ目のクォートで文字列が閉じてしまいます。\n\n修正後のコード\n\n修正版の 7.2.26 では、JsonPathHelper の文字列リテラルの組み立てが、appendLiteral() に変わっています。\n\n [code] \n\nappendLiteral() は、DB ごとの方言（Dialect）にエスケープを任せます。\n\n [code] \n\nMySQL の方言（MySQLDialect）では、バックスラッシュも重ねてエスケープします。MariaDB の方言（MariaDBDialect）は MySQLDialect を継承しているので、同じ処理になります。\n\n [code] \n\n先ほどの値は、次のようになります。\n\n [code] \n\n\\\\ は「バックスラッシュという文字」、'' は「シングルクォートという文字」になるので、全体が1つの文字列リテラルのまま閉じられ、構文は変わりません。\n\nMySQL で NOBACKSLASHESCAPES モードが有効なときは、バックスラッシュはエスケープ文字ではなくなるので、重ねる処理も行いません。DB の設定まで見てエスケープを切り替えているわけです。\n\nなお、修正（Hibernate の課題番号 HHH-21164）では、jsonvalue 以外の JSON 関数や、ほかの DB 向けの処理も同じように方言のエスケープを使う形に直されています。ここで紹介したのは、その一例です。\n\n修正に追加されたテスト\n\n修正のコミットには、バックスラッシュを使った攻撃を再現するテストが追加されています。たとえば、passing 句に渡す値に \\'-- を入れるテストです。\n\n [code] \n\n:val は普通のパラメータとして渡していますが、修正前はこの値がエスケープ不十分のまま SQL に埋め込まれていました。同じコミットには、JSON パスそのものを :path パラメータで渡すテスト（値は $\\'--）も追加されています。\n\nSpring Boot での影響\n\n対象バージョン\n\n公表されている影響範囲と修正版は、次のとおりです。\n\n| Hibernate | 影響を受けるバージョン | 修正版 |\n|---|---|---|\n| 7.0〜7.2 系 | 7.0.0.Beta2〜7.2.25.Final | 7.2.26.Final |\n| 7.3〜7.4 系 | 7.3.0.CR1〜7.4.16.Final | 7.4.17.Final |\n| 8.0 系 | 8.0.0.Alpha1〜8.0.0.CR1 | 8.0.0.CR2 |\n\nHibernate のアドバイザリでは、深刻度は High（CVSS 8.6）とされています。Hibernate 6 系以前は影響を受けません。\n\nSpring Boot の最新版（2026年11月19日リリース）が管理している Hibernate のバージョンは、次のとおりです。\n\n| Spring Boot | 管理している Hibernate | 状態 |\n|---|---|---|\n| 4.0.10 | 7.2.25.Final | 修正前 |\n| 4.1.3 | 7.4.15.Final | 修正前 |\n| 4.2.0 | 7.4.15.Final | 修正前 |\n| 3.x | 6.x | 影響なし |\n\nHibernate の修正版も同じ11月19日のリリースで、Spring Boot にはまだ取り込まれていません。JSON 関数を有効にしている場合は、Spring Boot を最新にしただけでは直らないので注意が必要です。\n\n影響を受ける条件\n\nHibernate のアドバイザリでは、次の条件がすべてそろうと影響を受けるとされています。\n・Hibernate 7.0.0.Beta2 以降で hibernate.query.hql.jsonfunctionsenabled を true にしている（8.0.0.Alpha1 以降は設定なしで該当）\n・DB が MySQL または MariaDB\n・jsonvalue(…, '$[$a]' passing :val as a) のように passing 句を使い、:val に信頼できない文字列を渡している\n\nHibernate 7 系では JSON 関数はデフォルトで無効なので、設定を変えていなければ、この経路は通りません。ただし、JSON 型のカラムを使うために有効にしている場合は、すぐに確認が必要です。\n\n対策\n・Hibernate を修正版（7.2.26.Final / 7.4.17.Final）に上げる。Spring Boot の管理するバージョンがまだ修正版になっていなければ、hibernate.version を上書きして上げる\n・すぐに上げられない場合は、JSON パスに利用者の入力を入れない。固定の文字列にするか、許可リストで決まった値に変換する\n・JSON 関数を使っていないなら、hibernate.query.hql.jsonfunctionsenabled は無効（デフォルト）のままにする\n\nGradle で Hibernate のバージョンを上書きする例です。\n\n [code] \n\nまとめ\n・CVE-2026-133442 は、Hibernate 7 系の HQL JSON 関数を MySQL / MariaDB で使ったときに起きる SQL インジェクション\n・passing 句を使うときなど、Hibernate は JSON パスの値を取り出して SQL 文字列に埋め込む。パラメータで渡した値も同じ\n・埋め込むときのエスケープがシングルクォートだけで、MySQL のバックスラッシュを考慮していなかった\n・修正版では、DB ごとの方言にエスケープを任せ、MySQL ではバックスラッシュも重ねるようになった\n・JSON 関数は Hibernate 7 系ではデフォルトで無効。有効にしている Spring Boot 4 のアプリは、Hibernate のバージョンを上書きして修正版にする\n\n前回の CVE-2026-0603 と同じく、今回も「値を SQL 文字列に埋め込む経路」がフレームワークの内部にありました。しかも今回は、Spring Boot 4 が使う最新の Hibernate 7 系です。\n\n「PreparedStatement を使っているから大丈夫」「新しいバージョンだから大丈夫」で終わらせず、使っているフレームワークやライブラリの脆弱性情報をキャッチアップし、修正版が出たら速やかにパッチを適用することが大切です。\n\n参考\n・Hibernate ORM：GHSA-v5mr-59hq-7mvm\n・IBM：Security Bulletin: Hibernate ORM is vulnerable to SQL injection (CVE-2026-133442)\n・OpenCVE：CVE-2026-133442\n・Hibernate ORM：Releases\n・GitHub：hibernate/hibernate-orm\n・MySQL：Server SQL Modes（NOBACKSLASHESCAPES）\n\n関連記事\n・【Spring Boot】PreparedStatementを使っていてもSQLインジェクションは起きる：Hibernateの2次SQLインジェクション（CVE-2026-0603）",
+      "metrics": {
+        "likes": 0,
+        "stocks": 0,
+        "comments": 0
+      },
+      "sourceWeight": 3,
+      "lang": "ja",
+      "id": "48dac3c478998751",
+      "foundIn": [
+        "qiita"
+      ],
+      "preScore": 0.3592036753445636,
+      "popularityPercentile": 0.08728943338437979,
+      "matchedTopics": [
+        "セキュアな開発"
+      ],
+      "buzz": false,
+      "score": 82,
+      "titleJa": null,
+      "oneLiner": "Hibernate 7系のHQL JSON関数にSQLインジェクション脆弱性が見つかり、修正版が公開された。",
+      "takeaways": [
+        "Hibernate 7系のJSON機能で攻撃が成立した。",
+        "MySQLとMariaDBを使う場合に影響する。",
+        "7.2.26.Finalか7.4.17.Final以降で修正された。"
+      ],
+      "keywords": [
+        "CVE-2026-133442",
+        "Hibernate 7",
+        "Spring Boot 4",
+        "HQL",
+        "MySQL",
+        "MariaDB"
+      ],
+      "category": "調査・考察",
+      "lane": "know",
+      "readingMinutes": 8,
+      "payoff": "apply",
+      "durability": "durable",
+      "rank": 1,
+      "deep": {
+        "summary": "CVE-2026-133442 は、Hibernate 7 系の HQL JSON 関数を MySQL / MariaDB で使った際に起きる SQL インジェクションです。passing 句などで JSON パスを組み立てると、Hibernate はパラメータ値でも getLiteralValue() で取り出し、SQL 文字列へ埋め込みます。修正前のエスケープはシングルクォートだけで、MySQL のバックスラッシュ解釈により文字列リテラルを閉じられる余地がありました。7.2.26.Final と 7.4.17.Final では appendLiteral() と DB 方言を使う実装に変わり、MySQL / MariaDB ではバックスラッシュも処理されます。Spring Boot 4.0.10・4.1.3・4.2.0 は修正前の Hibernate を管理しているため、JSON 関数を有効化しているアプリは依存バージョンの上書きが必要です。",
+        "prerequisites": [
+          {
+            "term": "HQL JSON 関数",
+            "stumblingPoint": "記事は「HQL の JSON 関数」と書いているが、通常のSQL関数との違いを知らないと影響範囲が読めない。",
+            "explanation": "HQL JSON 関数は、Hibernate の HQL から JSON 型カラムの値を検索・抽出するための機能です。この記事では特に jsonvalue などが対象で、HQLをSQLへ変換する過程で JSON パスが加工されます。通常のプレースホルダー処理だけでなく、この変換処理がSQL文字列を生成する点が脆弱性の境目です。"
+          },
+          {
+            "term": "passing 句",
+            "stumblingPoint": "記事は「JSON パスの中で変数を使う passing 句」と説明するが、値がどこへ渡る構文かを知らないと攻撃経路が追えない。",
+            "explanation": "passing 句は、JSON パス内の変数へ外部値などを割り当てる書き方です。例の jsonvalue(…, '$[$a]' passing :val as a) では、:val の値が JSON パスの評価に使われます。Hibernate がこのパスをDB向けに組み立て直すため、:val が通常のバインド値のまま残らない場合があります。"
+          },
+          {
+            "term": "getLiteralValue()",
+            "stumblingPoint": "記事は「getLiteralValue() で値を取り出す」と書いているが、パラメータ値までSQL生成時に取得される理由が読み取りにくい。",
+            "explanation": "getLiteralValue() は、SQL ASTからリテラルまたはバインド済みパラメータの値を取得する処理です。JSON パスの再構成では、その戻り値をSQL文字列の一部として使うため、:path や :val でも PreparedStatement の ? として送られない経路が生じます。つまり、パラメータ化されているという見た目だけでは安全性を判断できません。"
+          },
+          {
+            "term": "appendSingleQuoteEscapedString()",
+            "stumblingPoint": "記事は「シングルクォートだけを重ねる」と書いているが、標準SQLでは正しい処理がMySQLで破綻する理由が必要になる。",
+            "explanation": "appendSingleQuoteEscapedString() は、文字列中の ' を '' に置き換えてSQLリテラルへ埋め込む処理です。標準SQLの規則だけなら妥当ですが、MySQL / MariaDB の既定設定ではバックスラッシュもエスケープ文字です。攻撃値に \\ と ' が含まれると、重ねたクォートの一つが文字扱いになり、次のクォートでリテラルが閉じられます。"
+          },
+          {
+            "term": "NOBACKSLASHESCAPES",
+            "stumblingPoint": "記事は「NOBACKSLASHESCAPES モード」へ触れるが、エスケープ結果がDB設定で変わる意味を知らないと修正内容を誤解する。",
+            "explanation": "NOBACKSLASHESCAPES は、MySQLでバックスラッシュを文字列エスケープとして扱わないSQLモードです。無効時はバックスラッシュを重ねる必要がありますが、有効時に同じ処理をすると意味が変わります。修正版は固定のエスケープ規則ではなく、MySQLDialect がDB方言と設定に応じて処理します。"
+          },
+          {
+            "term": "JsonPathHelper",
+            "stumblingPoint": "記事は「JsonPathHelper に処理を任せます」と書いているが、脆弱性がHibernate全体ではなくJSONパス生成箇所にあると分からない。",
+            "explanation": "JsonPathHelper は、JSON パスと passing 句の値をSQLへ組み立てるHibernate内部の補助処理です。修正前はこの箇所がSQLリテラル化を担当し、シングルクォートだけを処理していました。修正ではここから appendLiteral() を使い、DBごとのDialectへエスケープを委譲しています。"
+          },
+          {
+            "term": "appendLiteral()",
+            "stumblingPoint": "記事は「修正版では appendLiteral() に変わった」と書くが、単なるメソッド名変更ではない点を押さえる必要がある。",
+            "explanation": "appendLiteral() は、文字列リテラルの生成を現在のDB方言へ委譲する処理です。MySQLDialect ではバックスラッシュも重ね、MariaDBDialect はそれを継承して同じ処理を使います。これにより、入力値に \\ や ' があってもSQL構文へ変化しない文字列リテラルとして出力されます。"
+          }
+        ],
+        "visual": {
+          "type": "architecture",
+          "title": "JSONパスのSQL化",
+          "layers": [
+            {
+              "label": "呼び出し側",
+              "nodes": [
+                {
+                  "name": "HQL",
+                  "note": "jsonvalueを呼ぶ",
+                  "highlight": false
+                }
+              ],
+              "via": "HQL"
+            },
+            {
+              "label": "Hibernate機能",
+              "nodes": [
+                {
+                  "name": "HQL JSON関数",
+                  "note": "JSONパスを処理",
+                  "highlight": true
+                }
+              ],
+              "via": "JSONパス"
+            },
+            {
+              "label": "SQL生成",
+              "nodes": [
+                {
+                  "name": "JsonPathHelper",
+                  "note": "値をSQLへ埋込む",
+                  "highlight": true
+                }
+              ],
+              "via": "SQLリテラル"
+            },
+            {
+              "label": "データベース",
+              "nodes": [
+                {
+                  "name": "MySQL / MariaDB",
+                  "note": "バックスラッシュ解釈",
+                  "highlight": false
+                }
+              ],
+              "via": null
+            }
+          ]
+        },
+        "figures": [],
+        "code": null,
+        "relatedLinks": [],
+        "readingMinutes": 8,
+        "lane": "know",
+        "impact": [
+          "Hibernate 7 系を利用している人",
+          "HQL JSON 関数を有効化している人",
+          "MySQL または MariaDB を使う人",
+          "passing 句に外部入力を渡す人"
+        ],
+        "timeline": [
+          "2026-11-19 Spring Boot 4.0.10等が修正前Hibernateを管理",
+          "2026-11-19 Hibernate修正版がリリース",
+          "7.2.26.Final / 7.4.17.Final 修正済み"
+        ],
+        "checkNow": [
+          "./gradlew dependencyInsight --dependency hibernate-core で実効版を確認する",
+          "grep -R \"hibernate.query.hql.jsonfunctionsenabled\" src/main を実行する",
+          "JSON関数を使わなければ設定をfalseにし、使う場合は修正版へ上書きする"
+        ],
+        "unknowns": []
+      }
+    },
+    {
+      "source": "hatena",
+      "sourceLabel": "はてなブックマーク",
+      "title": "ソフトウェアエンジニアの通常業務がサブロク協定の枠外、無制限残業の対象に！？",
+      "url": "https://miyakawataku.hatenablog.com/entry/20261205/1796479829",
+      "publishedAt": "2026-12-05T14:11:36.000Z",
+      "tags": [
+        "テクノロジー",
+        "労働",
+        "エンジニア",
+        "security",
+        "あとで読む",
+        "セキュリティ",
+        "政治",
+        "ソフトウェア",
+        "work",
+        "politics"
+      ],
+      "snippet": "サイバー攻撃を口実として、国家サイバー統括室がムチャクチャな方針を検討している。ソフトウェアの設計、開発、運用、管理にかかわる労働者の通常業務について、会社が無制限に残業を命じられるようになるかもしれない。 企業のサイバー対応業務、残業上限規制の例外に 政府が指針検討（日経新聞、2026年12月5日Web版...",
+      "metrics": {
+        "hatena": 64
+      },
+      "sourceWeight": 3,
+      "id": "805336d106ce88e1",
+      "lang": "ja",
+      "foundIn": [
+        "hatena"
+      ],
+      "preScore": 0.1676190476190476,
+      "popularityPercentile": 0.7619047619047619,
+      "matchedTopics": [],
+      "buzz": true,
+      "score": 70,
+      "titleJa": null,
+      "oneLiner": "政府がサイバー対応に関わるソフトウェア労働者の残業規制を緩和する方針を検討している。",
+      "takeaways": [
+        "政府がサイバー対応業務の残業例外を検討している。",
+        "対象には設計や開発や運用の担当者も含まれる。",
+        "実現すれば通常業務の残業上限が変わる可能性がある。"
+      ],
+      "keywords": [
+        "サイバー攻撃",
+        "国家サイバー統括室",
+        "残業規制",
+        "三六協定",
+        "ソフトウェアエンジニア"
+      ],
+      "category": "調査・考察",
+      "lane": "know",
+      "readingMinutes": 3,
+      "payoff": "aware",
+      "durability": "ephemeral",
+      "imageUrl": "https://ogimage.blog.st-hatena.com/6435988827676299513/14729835035349234292/1796523375",
+      "body": "サイバー攻撃を口実として、国家サイバー統括室がムチャクチャな方針を検討している。ソフトウェアの設計、開発、運用、管理にかかわる労働者の通常業務について、会社が無制限に残業を命じられるようになるかもしれない。\n\n企業のサイバー対応業務、残業上限規制の例外に　政府が指針検討（日経新聞、2026年12月5日Web版、12月6日朝刊）\n\n記事によると政府は、「攻撃の調査・分析や脆弱性対策といった業務」を、労働基準法33条が言う「臨時の必要がある場合」に含めようとしている。これが実現すると、該当する業務について、36条にもとづく労使協定（サブロク協定）の範囲を超えて、あるいは協定が存在しなくても、会社が労働者に残業を命じられるようになってしまう。\n\n今回の件で重要なのは、攻撃によるインシデントへの対応ではなく、通常業務が焦点にされている、ということだ。厚労省はすでに2019年以降、攻撃等によるインシデントへの対応を、33条の言う「臨時の必要がある場合」に含めている1（その是非は置く）。今回政府が36条の規制から外そうとしているのは、調査、分析、脆弱性対策という、エンジニアが日々おこなっている通常業務だ。とんでもない。\n\nセキュリティは、限られた専門家だけが担当するものではなく、あらゆるソフトウェアのあらゆる業務にかかわっている。設計においては認証認可やリクエストのスロットリングの設計、個別機能における権限範囲の検討。開発ではデータ出力の際のエスケープ、クエリ言語のパラメータ化。運用、管理の主な業務が、セキュリティに関するものであることは言うまでもない。システムはインターネットに公開した瞬間から、毎日毎秒攻撃されている。そして攻撃されるのは、インターネットに公開したシステムに限らない。ソフトウェアエンジニアにとってセキュリティは日常業務だ。\n\n記事の下記の部分は、担当の役人の発言にもとづくものだろうが、　A. 噴飯ものであると同時に、 B. 影響範囲をごまかしている。\n\n調査・分析や復旧を担うセキュリティーエンジニアらの業務は逼迫しており、企業からは人員不足を指摘する声も上がる。すぐに人員を確保するのは難しく、労働時間を増やして対応せざるを得ない。\n\nA: 「労働時間を増やして対応せざるを得ない」だって！攻撃が10倍に増えたら10倍残業させるってこと？そんなやり方でセキュリティが実現できるわけがないし、そんな理屈で制度設計していいわけがない。\n\nB: この文章は、青天井の残業を毎日命じられる可能性があるのが、一部の「セキュリティーエンジニア」だけであるかのようにごまかしている。上述した通り、実際にはあらゆるエンジニアが日常的に「攻撃の調査・分析や脆弱性対策といった業務」をしているのだから、影響を受けるのは私たちすべてだ。\n\nこんなムチャクチャな方針は阻止しなければならない。\n\n関係法令、通達（12/6追記）\n\n労働基準法\n災害等による臨時の必要がある場合の時間外労働等に係る許可基準の一部改正について（2019年6月7日、都道府県労働局長あて厚生労働省労働基準局長通知、基発0607第1号）\n電力不足に伴う労働基準法の運用について（1951年10月11日、都道府県労働基準局長あて労働省労働基準局長通知、基発第696号。33条関連は省略されている）\n労働基準法の施行に関する件（1947年9月13日、都道府県労働基準局長あて労働次官通達、発基第一七号）\n\n「事業の運営を不可能ならしめるような突発的な機械・設備の故障の修理、保安やシステム障害の復旧は認めるが、通常予見される部分的な修理、定期的な保安は認めないこと。例えば、サーバーへの攻撃によるシステムダウンへの対応は含まれること」（2019年基発0607第1号）↩",
+      "rank": 2,
+      "deep": {
+        "summary": "政府は、サイバー攻撃の調査・分析や脆弱性対策を、労働基準法33条の「臨時の必要がある場合」に含める指針を検討している。実現すると、該当業務では36条にもとづくサブロク協定の上限を超え、協定がなくても時間外労働を命じられる可能性がある。2019年以降、攻撃によるインシデント対応はすでに33条の対象とされているが、今回の焦点はエンジニアが日常的に行う通常業務への拡張である。認証認可、入力値のエスケープ、クエリのパラメータ化、運用監視など、セキュリティはソフトウェア開発全体に組み込まれているため、影響範囲は一部のセキュリティエンジニアに限られない。人員不足を理由に労働時間を増やす制度設計への批判と、指針の正式な内容や適用範囲が未確定である点が記事の主要な論点である。",
+        "prerequisites": [
+          {
+            "term": "労働基準法33条",
+            "stumblingPoint": "記事は「33条の臨時の必要」と書いているが、36条との関係を知らないと例外の意味が読み取れない。",
+            "explanation": "労働基準法33条は、災害などの臨時の必要がある場合に、通常の時間外労働手続きとは別に労働を命じられる規定である。この記事では、政府がサイバー対応をこの例外に追加しようとしていることを指す。適用されると、サブロク協定による上限管理の外側に業務が置かれる。"
+          },
+          {
+            "term": "労働基準法36条",
+            "stumblingPoint": "「36条にもとづくサブロク協定の範囲を超える」とあるが、36条が何を制限しているのか分からないと影響を評価できない。",
+            "explanation": "労働基準法36条は、会社が法定労働時間を超えて働かせる際に、労使協定を結ぶことを求める規定である。記事では、通常業務を33条の対象にすると、この36条の協定やその上限規制を経由しない残業が可能になると説明している。"
+          },
+          {
+            "term": "サブロク協定",
+            "stumblingPoint": "「サブロク協定」と呼ばれているが、通常の残業命令と何が違うのかを知らないと制度変更の大きさが分からない。",
+            "explanation": "サブロク協定は、会社と労働者側が時間外・休日労働の範囲を定めて届け出る労使協定である。記事の論点は、攻撃対応だけでなく通常の調査・分析・脆弱性対策まで、この協定の範囲外で命じられる可能性が出ることにある。"
+          },
+          {
+            "term": "インシデント",
+            "stumblingPoint": "記事は「攻撃によるインシデント対応」と「通常業務」を分けているが、その境界を知らないと今回の拡張点を見失う。",
+            "explanation": "インシデントは、攻撃や障害など、通常運用から外れた事象への対応を指す。2019年以降に33条の対象とされてきたのは、このような突発的な復旧対応である。今回の記事は、突発事象が起きていない平時の調査・分析まで同じ扱いにする点を問題にしている。"
+          },
+          {
+            "term": "脆弱性対策",
+            "stumblingPoint": "「脆弱性対策」が特別対応のように登場するが、開発工程の日常作業とどう重なるかを知らないと対象範囲が読めない。",
+            "explanation": "脆弱性対策は、攻撃され得る設計や実装上の弱点を見つけ、修正・緩和する作業である。この記事では、認証認可、権限設計、エスケープ、クエリのパラメータ化など、通常の設計・開発に含まれる作業も該当し得ると指摘している。"
+          },
+          {
+            "term": "基発0607第1号",
+            "stumblingPoint": "2019年の「基発0607第1号」が引用されるが、既に認められている対応と今回の検討の差が読み取りにくい。",
+            "explanation": "基発0607第1号は、災害や設備故障などに関する33条の許可基準を示した2019年の厚生労働省通知である。記事の引用部分では、サーバー攻撃によるシステムダウンへの対応は含まれる一方、通常予見される修理や定期的な保安は認めないとされている。今回の検討は、この通常業務との線引きを広げる方向として批判されている。"
+          }
+        ],
+        "visual": {
+          "type": "comparison",
+          "title": "33条の対象範囲",
+          "beforeLabel": "現行の整理",
+          "afterLabel": "検討中の拡張",
+          "rows": [
+            {
+              "aspect": "対象となる事象",
+              "before": "攻撃によるシステムダウンなどの突発対応",
+              "after": "平時の攻撃調査・分析や脆弱性対策も含める"
+            },
+            {
+              "aspect": "業務の性質",
+              "before": "インシデント対応・復旧",
+              "after": "設計・開発・運用に含まれる通常業務"
+            },
+            {
+              "aspect": "残業手続き",
+              "before": "2019年通知で一部の対応を33条対象化",
+              "after": "36条の協定範囲外や協定なしの命令が可能になる可能性"
+            },
+            {
+              "aspect": "制度の状態",
+              "before": "2019年以降の通知で運用",
+              "after": "政府が指針を検討中"
+            }
+          ]
+        },
+        "figures": [],
+        "code": null,
+        "relatedLinks": [],
+        "readingMinutes": 5,
+        "lane": "know",
+        "impact": [
+          "ソフトウェアを設計する人",
+          "ソフトウェアを開発する人",
+          "ソフトウェアを運用・管理する人",
+          "セキュリティ対応を担う人"
+        ],
+        "timeline": [
+          "2019-06-07 インシデント対応を33条対象化",
+          "2026-12-05 政府が指針を検討"
+        ],
+        "checkNow": [
+          "労働基準法33条・36条の条文を読む",
+          "基発0607第1号の対象業務を確認する",
+          "自分の業務で通常業務と復旧対応を切り分ける"
+        ],
+        "unknowns": [
+          "指針の正式文言と適用範囲は未確定",
+          "通常業務に含める範囲は記事で未確定",
+          "制度化の時期は示されていない"
+        ]
+      }
+    },
+    {
+      "source": "github_repo",
+      "sourceLabel": "GitHub 急上昇リポジトリ",
+      "title": "okimesem1983/blender-ai-mcp-addon — AI assistant and MCP server for Blender: visual chat, scene tools, multi-agent workflows. Works with ChatGPT/GPT, Claude, Gemini, Ollama, OpenCode. Blender AI addon, copilot for 3D, bpy Python scripting, MCP integration.",
+      "url": "https://github.com/okimesem1983/blender-ai-mcp-addon",
+      "publishedAt": "2026-12-04T15:18:15.000Z",
+      "author": "okimesem1983",
+      "authorDetail": {
+        "name": "okimesem1983",
+        "url": "https://github.com/okimesem1983",
+        "avatarUrl": "https://github.com/okimesem1983.png?size=120",
+        "bio": "AI assistant and MCP server for Blender: visual chat, scene tools, multi-agent workflows. Works with ChatGPT/GPT, Claude, Gemini, Ollama, OpenCode. Blender AI addon, copilot for 3D, bpy Python scripting, MCP integration."
+      },
+      "tags": [
+        "ai-agents",
+        "ai-assistant",
+        "blender",
+        "blender-addon",
+        "blender-ai",
+        "blender-automation",
+        "blender-mcp",
+        "blender-plugin"
+      ],
+      "snippet": "AI assistant and MCP server for Blender: visual chat, scene tools, multi-agent workflows. Works with ChatGPT/GPT, Claude, Gemini, Ollama, OpenCode. Blender AI addon, copilot for 3D, bpy Python scripting, MCP integration.",
+      "metrics": {
+        "stars": 1076
+      },
+      "sourceWeight": 3,
+      "lang": "en",
+      "id": "e57d0820c1a99b05",
+      "foundIn": [
+        "github_repo"
+      ],
+      "body": "mcp-for-blender-pro\n\nYour Blender scene. Your AI models. One creative workspace.\n\nAn AI assistant for Blender that can inspect your scene, build objects, edit materials, find assets and carry out multi-step workflows—with a visual chat workspace and a built-in Model Context Protocol (MCP) server.\n\n \n \n \n \n\nDownload · Getting started · Connections and agents\n\n \n\nTurn a creative brief into scene operations\n\nStart with an idea. Ask the assistant to inspect your scene, create a product-display layout, arrange objects, assign materials or prepare an export. Follow its actions in the conversation and inspect the result in the viewport preview. Keep working in Blender throughout the process.\n\nmcp-for-blender-pro brings conversation, scene tools, model choice and agent workflows together. It is designed for artists who want faster iteration, technical artists who automate repetitive work, and developers connecting AI tools to Blender.\n\nWhy choose mcp-for-blender-pro?\n\n| Capability | What it gives you |\n|---|---|\n| Blender-aware assistance | Scene and object inspection gives the assistant context before it acts. |\n| A visual Studio workspace | Chat, scene objects, viewport snapshots, approvals and a task board in a companion window. |\n| Your choice of AI | Connect supported cloud providers, local Ollama models or compatible custom endpoints. |\n| Saved connections | Keep work and personal connections separate, including multiple keys for the same provider. |\n| One assistant or a team | Use a single model for quick changes, or managers, workers and reviewers for structured tasks. |\n| Built-in MCP server | Connect OpenCode and other clients supporting authenticated Streamable HTTP MCP. |\n| 21 scene tools | Create, inspect, edit, capture, search assets, consult Blender APIs and export scenes. |\n| Multilingual menus | Choose English, German, French, Spanish or Chinese for the main interface. |\n\nFrom a quick edit to an agent team\n\nUse Single assistant for direct, conversational work. For larger tasks, configure a Team chain with individual responsibilities, instructions and models.\n・Manager: breaks the request into assignments and acceptance criteria.\n・Workers: perform the assigned scene operations.\n・Reviewers: inspect results and approve work or return specific findings.\n\nTasks run sequentially so scene edits stay ordered. A blocked task gets one correction attempt; a second failed review stops the workflow. The task board exposes assignments, attempts and review findings as work progresses.\n\n \n\nConnect the models that fit your work\n\nSupported connections include OpenAI, Anthropic Claude, Google Gemini, OpenRouter, OpenCode Zen, Ollama and custom APIs. Load the available model catalog and select a model directly in Blender or Studio.\n\nCustom endpoints support OpenAI Chat Completions, Anthropic Messages and Ollama protocols. Choose models with tool-calling support; image-capable models can also interpret viewport screenshots. OpenCode-only free models are available through the OpenCode client.\n\n \n\nInstall and create\n\n1. Download mcp-for-blender-pro.zip from Releases.\n2. In Blender, open Edit → Preferences → Get Extensions → menu → Install from Disk.\n3. Select the ZIP, enable mcp-for-blender-pro, then open 3D Viewport → N → MCP Pro.\n4. Choose a provider, add your connection details and select a model.\n5. Send a message in Blender or click Open Studio Window.\n\nThe release bundle targets Windows x64 with Blender 4.2 or later. Keep Blender open while using Studio or an external client.\n\nTry these prompts\nInspect this scene and explain its object structure before making any changes.\nCreate a simple product-display scene with a pedestal, a camera and three lights. Give the pedestal a matte blue material.\nDuplicate the selected object into a neatly spaced row of five and show the viewport.\nFind an appropriate Poly Haven asset for this scene and ask before importing it.\n\nBlender automation through MCP\n\nLaunch OpenCode Portable from the sidebar to work through OpenCode with the Blender connection configured for you. OpenCode manages its own provider sign-in and model selection. Other compatible MCP clients can connect to the authenticated local endpoint described in the connection guide.\n\n| Tool group | Included tools |\n|---|---|\n| Scene inspection | getsceneinfo, listobjects, getobjectinfo |\n| Object creation | addcube, addsphere, addcylinder, addplane, addlight, addcamera |\n| Editing | moveobject, duplicateobject, deleteobject, parentobjects, setmaterial |\n| Visual feedback and scripting | viewportscreenshot, executecode |\n| Blender API and export | bpyapilookup, describenodetype, exportscene |\n| Asset workflows | searchassets, importasset |\n\nAsset integrations include Poly Haven, Sketchfab and Poly Pizza. Configure service keys where required and follow the licenses of the assets you use.\n\nStay in control of your scene\n\nBuilt-in chat supports operation approvals, cancellation after the current step and named undo steps for mutations. Python tool validation helps catch disallowed operations; it is not a security sandbox. External MCP clients manage their own approval policies.\n\nConnection credentials are stored in your user settings. Chat history lasts for the current session. Studio runs locally and authenticates requests to Blender.\n\nKeywords\n\nmcp-for-blender · blender mcp server · blender mcp · blender ai · ai for blender · blender ai assistant · blender chatgpt · blender claude · blender openai · blender gemini · blender llm · blender ollama · blender agents · blender multi-agent · blender copilot · ai blender addon · blender extension · blender addon · blender plugin · blender automation · blender scripting · blender python · bpy api · blender api · geometry nodes · 3d modeling · 3d automation · 3d workflow · scene generation · ai modeling · ai materials · ai textures · viewport screenshot · model context protocol · mcp integration · opencode blender · ai tools for blender · blender workflow · chat in blender · ai chat blender\n\nLicense\n\nReleased under the MIT license. OpenCode's license is included with the distribution. Independent project; not affiliated with or endorsed by the Blender Foundation or the listed AI providers.",
+      "preScore": 0.9353333333333335,
+      "popularityPercentile": 0.9333333333333333,
+      "matchedTopics": [
+        "AI支援開発・品質",
+        "AIエージェント構築",
+        "言語 / ランタイム"
+      ],
+      "buzz": false,
+      "score": 86,
+      "titleJa": "blender-ai-mcp-addon — Blenderを操るAIアシスタント",
+      "oneLiner": "Blender上で会話やPython操作を行えるAIアシスタント兼MCPサーバーです。",
+      "takeaways": [
+        "Blenderの画面からAIに作業を頼める。",
+        "複数のAIサービスとローカルモデルに対応する。",
+        "3Dシーンの操作や自動化を実現できる。"
+      ],
+      "keywords": [
+        "blender-ai-mcp-addon",
+        "Blender",
+        "MCP",
+        "Ollama",
+        "bpy",
+        "マルチエージェント"
+      ],
+      "category": "AI/エージェント",
+      "lane": "build",
+      "readingMinutes": 3,
+      "payoff": "apply",
+      "durability": "ephemeral",
+      "rank": 1,
+      "deep": {
+        "summary": "mcp-for-blender-proは、Blenderのシーンを読み取りながらオブジェクト作成・編集・素材検索・書き出しを行うAIアシスタントです。Blender内のチャットとローカルで動くStudio workspaceから、OpenAI、Anthropic Claude、Google Gemini、Ollamaなどのモデルを選べます。単一モデルでの操作に加え、Manager・Workers・Reviewersで構成するTeam chainを使い、作業分担とレビューを含む順序付きワークフローを実行できます。組み込みのMCP serverにより、OpenCodeや認証付きStreamable HTTP MCPに対応する外部クライアントからBlenderを操作できます。Windows x64、Blender 4.2以降向けのリリースで、21個のscene tools、操作承認、キャンセル、名前付きUndoを備えます。Python tool validationは危険な操作を検出しますが、セキュリティサンドボックスではありません。",
+        "prerequisites": [
+          {
+            "term": "mcp-for-blender-pro",
+            "stumblingPoint": "記事は「Blender-aware assistance」と書くが、通常のチャットAIと何が違うのかが読み取りにくい。",
+            "explanation": "mcp-for-blender-proは、プロンプトだけでなく現在のBlenderシーンのオブジェクトや状態をAIに渡して操作させるアドオンです。たとえば「選択中のオブジェクトを5個並べる」と依頼すると、AIがシーンを確認してから移動や複製を実行します。画像生成だけでなく、Blenderの実データを変更する点がこの記事の文脈での違いです。"
+          },
+          {
+            "term": "Studio workspace",
+            "stumblingPoint": "「visual Studio workspace」とあるが、Blenderの3D Viewport内のパネルなのか別ウィンドウなのか判断しにくい。",
+            "explanation": "Studio workspaceは、チャット、シーンオブジェクト、viewport snapshots、承認、task boardをまとめたコンパニオンウィンドウです。記事の手順では、BlenderのNパネルから「Open Studio Window」を押して開きます。Blender本体を閉じずに使う前提なので、独立したWebサービスではありません。"
+          },
+          {
+            "term": "MCP server",
+            "stumblingPoint": "記事は「built-in MCP server」とだけ説明しており、誰が接続して何を操作する経路なのかが分かりにくい。",
+            "explanation": "MCP serverは、OpenCodeなどのMCP clientにBlender操作用のツールを公開する組み込みサーバーです。外部クライアントはgetsceneinfoやaddcubeなどを呼び出し、アドオン経由でBlenderのシーンを読み書きします。通常のBlender内チャットを使う場合は、外部MCP clientを別途接続する必要はありません。"
+          },
+          {
+            "term": "Team chain",
+            "stumblingPoint": "「Manager、Workers、Reviewers」の説明だけでは、単一アシスタントとの使い分けが分かりにくい。",
+            "explanation": "Team chainは、1つのモデルが全作業を続けて行う代わりに、管理・実行・確認の役割へ分けるワークフローです。Managerが依頼を分解し、Workersがシーン操作を行い、Reviewersが結果を確認します。タスクは順番に実行され、レビュー失敗時は1回だけ修正を試み、2回目の失敗で停止します。"
+          },
+          {
+            "term": "OpenCode Portable",
+            "stumblingPoint": "「Launch OpenCode Portable」とあるが、OpenCodeがBlender内の機能なのか外部クライアントなのかが曖昧。",
+            "explanation": "OpenCode Portableは、サイドバーから起動できる外部のMCP clientです。Blenderとの接続設定はアドオン側で用意されますが、プロバイダーへのサインインとモデル選択はOpenCode自身が管理します。Blender内チャットとは別の操作経路として扱う必要があります。"
+          },
+          {
+            "term": "Python tool validation",
+            "stumblingPoint": "「Python tool validation helps catch disallowed operations」とあるが、安全に任意のPythonを実行できるようにも読める。",
+            "explanation": "Python tool validationは、実行前に許可されない操作を検出する検査機能です。しかし、記事は明確に「security sandboxではない」としており、悪意あるコードや意図しない変更を完全に隔離する仕組みではありません。特にexecutecodeを使う場合は、操作承認と検証結果だけを安全性の根拠にしないでください。"
+          },
+          {
+            "term": "Streamable HTTP MCP",
+            "stumblingPoint": "「authenticated Streamable HTTP MCP」が、外部接続時の通信方式と認証方式の両方を指すことを知らないと設定の意味を取り違える。",
+            "explanation": "Streamable HTTP MCPは、MCP clientがHTTP経由でツールを呼び出すための接続方式です。ここではローカルのBlender側エンドポイントが認証付きで公開され、対応する外部クライアントだけが接続します。利用するMCP clientがこの方式と認証に対応している必要があります。"
+          },
+          {
+            "term": "Poly Haven",
+            "stumblingPoint": "「Find an appropriate Poly Haven asset」とあるが、検索だけなのかシーンへの自動取り込みまで行うのか分かりにくい。",
+            "explanation": "Poly Havenは、アセット検索とimportassetを組み合わせる対象の外部アセットサービスです。記事では、searchassetsとimportassetがAsset workflowsとして提供されています。取り込み前に確認を求めるプロンプト例が示されているため、外部素材を自動的に追加する前に承認を挟む使い方が想定されています。"
+          }
+        ],
+        "visual": {
+          "type": "architecture",
+          "title": "Blender操作の接続経路",
+          "layers": [
+            {
+              "label": "呼び出し元",
+              "nodes": [
+                {
+                  "name": "Blender chat",
+                  "note": "Blender内から依頼",
+                  "highlight": false
+                },
+                {
+                  "name": "OpenCode",
+                  "note": "外部MCP client",
+                  "highlight": false
+                }
+              ],
+              "via": "認証付き要求"
+            },
+            {
+              "label": "アドオン",
+              "nodes": [
+                {
+                  "name": "mcp-for-blender-pro",
+                  "note": "AI・MCPを仲介",
+                  "highlight": true
+                }
+              ],
+              "via": "ツール呼び出し"
+            },
+            {
+              "label": "接続先",
+              "nodes": [
+                {
+                  "name": "AI providers",
+                  "note": "モデル推論を実行",
+                  "highlight": false
+                },
+                {
+                  "name": "Blender scene",
+                  "note": "シーンを読み書き",
+                  "highlight": true
+                }
+              ],
+              "via": null
+            }
+          ]
+        },
+        "figures": [],
+        "code": null,
+        "relatedLinks": [
+          {
+            "label": "GitHubリポジトリ",
+            "url": "https://github.com/okimesem1983/blender-ai-mcp-addon"
+          }
+        ],
+        "readingMinutes": 6,
+        "lane": "build",
+        "unlocks": [
+          "文章で頼むと、Blenderのシーンがその場で組み上がる",
+          "AIに作業を分担させ、レビュー失敗時は修正して止められる"
+        ],
+        "howToTry": [
+          "https://github.com/okimesem1983/blender-ai-mcp-addon",
+          "Releasesからmcp-for-blender-pro.zipをダウンロードする。",
+          "Blender 4.2以降でEdit → Preferences → Get Extensions → メニュー → Install from Diskを開く。",
+          "ZIPを選択してmcp-for-blender-proを有効化し、3D Viewport → N → MCP Proを開く。",
+          "プロバイダー、接続情報、モデルを設定し、「Create a simple product-display scene with a pedestal, a camera and three lights. Give the pedestal a matte blue material.」を送信する。"
+        ],
+        "fitFor": [
+          "Windows x64でBlender 4.2以降を使っている",
+          "Blenderのシーン編集をAIに依頼したい",
+          "OpenAI・Claude・Gemini・Ollama等の接続先を選びたい"
+        ],
+        "notFor": [
+          "Windows x64以外の環境で使う",
+          "Blender 4.1以前を使っている",
+          "Python実行を完全なセキュリティサンドボックスとして扱いたい"
+        ],
+        "caveats": [
+          "Python tool validationはセキュリティサンドボックスではない"
+        ],
+        "tryPrompt": "# 試すこと\nBlender内のAIアシスタントで、ペデスタル・カメラ・3灯を含む商品展示シーンを作る。\nhttps://github.com/okimesem1983/blender-ai-mcp-addon\n\n# 手順\n1. Releasesからmcp-for-blender-pro.zipをダウンロードする。（手動）\n2. Blender 4.2以降を起動する。（手動）\n3. Edit → Preferences → Get Extensions → メニュー → Install from Diskを開く。（手動）\n4. mcp-for-blender-pro.zipを選択してインストールする。（手動）\n5. mcp-for-blender-proを有効化する。（手動）\n6. 3D ViewportでNキーを押し、MCP Proを開く。（手動）\n7. プロバイダー、接続情報、モデルを設定する。（手動）\n8. 「Create a simple product-display scene with a pedestal, a camera and three lights. Give the pedestal a matte blue material.」を送信する。（手動）\n\n# 確認したいこと\n- シーンを確認した後、ペデスタル・カメラ・3灯が順番に作成されるか\n- ペデスタルにmatte blue materialが設定されるか\n- 実行前の承認、キャンセル、Undoが使えるか\n\n# 前提・注意\n- Windows x64、Blender 4.2以降が必要。\n- 接続するAIプロバイダーの認証情報が必要。\n- Python tool validationはサンドボックスではない。"
+      }
+    },
+    {
+      "source": "github_repo",
+      "sourceLabel": "GitHub 新着リポジトリ",
+      "title": "finiteloop/truss — Truss is a programming language designed for agent-written software",
+      "url": "https://github.com/finiteloop/truss",
+      "publishedAt": "2026-11-30T05:06:40.000Z",
+      "author": "finiteloop",
+      "authorDetail": {
+        "name": "finiteloop",
+        "url": "https://github.com/finiteloop",
+        "avatarUrl": "https://github.com/finiteloop.png?size=120",
+        "bio": "Truss is a programming language designed for agent-written software"
+      },
+      "tags": [
+        "Rust"
+      ],
+      "snippet": "Truss is a programming language designed for agent-written software",
+      "metrics": {
+        "stars": 844,
+        "hatena": 1
+      },
+      "sourceWeight": 3,
+      "lang": "en",
+      "id": "c6008f7865645231",
+      "foundIn": [
+        "github_repo"
+      ],
+      "preScore": 0.525888888888889,
+      "popularityPercentile": 0.4888888888888889,
+      "matchedTopics": [
+        "AIエージェント構築",
+        "言語 / ランタイム"
+      ],
+      "buzz": false,
+      "score": 75,
+      "titleJa": null,
+      "oneLiner": "Truss is a programming language designed for agent-written software",
+      "takeaways": [],
+      "keywords": [
+        "AIエージェント構築",
+        "言語 / ランタイム"
+      ],
+      "category": "その他",
+      "lane": "build",
+      "readingMinutes": 1,
+      "payoff": "aware",
+      "durability": "durable",
+      "body": "Truss\n\nTruss\n\nOverview\n\nTruss is a programming language optimized for agent-written software. Truss aims to make software more reliable, secure, and performant by embracing the unique strengths of AI agents.\n\nTraditional programming languages were designed for the ergonomics of human authors, effectively optimizing for the convenience of writing code. Truss, in contrast, assumes code is no longer written by hand, but instead written by AI agents. This fundamental assumption changes most of the design considerations for Truss relative to traditional programming languages:\n\n| Traditional programming language | Truss |\n| --- | --- |\n| Optimize for human editing | Optimize for human verification |\n| Optimize for convenience | Optimize for correctness |\n| Minimize human authoring time | Spend tokens at authoring time to improve enduring correctness and performance |\n\nRather than optimizing for authoring convenience, Truss requires quite a bit of reasoning at authoring time to verify a program's correctness and performance. That tradeoff is sensible for agent-written software because it is not a burden to the software engineer and the one-time token spend can produce software with enduring robustness.\n\nPopular programming languages like Rust are a small step in this direction, providing compile-time memory safety — making Rust code a bit harder to write for humans, but a fantastic language target for AI. Truss takes this idea a few steps further, formally verifying behaviors well beyond memory management.\n\nI (Bret Taylor) think we will probably rewrite most software written before AI because that software is imperfect, insecure, and slow. I would like to have software that is provably correct, verifiably secure, and incredibly fast, and I would like to be able to use agents to produce software of unparalleled scale and complexity that has those qualities.\n\nTruss is just a prototype, but I was hoping to start a conversation about the platforms we need to design to achieve that vision.\n\nHow Truss Works\n\nThe atomic unit of a Truss package is a contract. A contract specifies data structures and functions along with their formally verified behaviors, including what they return, what memory they can access, and what state they can change.\n\nProviders implement contracts. For example, a Map contract could have multiple providers, a HashMap and a SortedMap. Each provider must provably satisfy all the claims in the contract, and each provider provides evidence of their conformance in the form of a proof alongside the implementation source code.\n\n [code] \n\nWhen your program uses Map, the Truss compiler will generate a proof of its correctness by relying on the claims in the Map contract without having to independently verify each provider.\n\nWhen you bind Map to a provider like InlineMap, Truss uses the supplied evidence in package.proof to independently verify its conformance, a simple validation process that can be an order of magnitude faster than constructing the proof itself.\n\nThis approach enables formal verification to scale with large code bases, pushing the majority of the work of formal verification to package authors; when you publish a package, you spend as many tokens generating proofs as you do writing the code, and the programs depending on your package don’t need to recreate your efforts.\n\nTruss brings verification all the way to code generation. A provider proves that it implements the contract. The compiler proves that its translation preserves the body’s observable behavior. A separate-compilation rule proves that the guarantee survives linking against conforming implementations.\n\nExample\n\nWe’re going to make a package that replaces one element in a slice of UInt64 words and returns the value it overwrote.\n\n [code] \n\nDeclare the Contract\n\nDeclare the contract in replaceelement.truss. The contract guarantees that the element at index is replaced by value, and also protects against buffer overflow:\n\n [code] \n\nDefine the Provider\n\nDefine the provider in inlinereplaceelement.truss:\n\n [code] \n\nGenerate the Contract Conformance Proof\nNow that we’ve defined an implementation, we can generate a proof that it satisfies the ReplaceElement contract. The result of that proof lives side-by-side with the implementation so that clients of this package don’t need to reproduce the effort to prove conformance to the contract.\n\nTo generate the proof, we run this command in the provider directory, which emits the package.proof file:\n\n [code] \n\nUse the Package\n\nTo use the package in a program, you create a dependency on ReplaceElement and bind it to the provider:\n\n [code] \n\nTry it Yourself\n\nBuild and run your first program in the getting-started chapter.\n\nExamples in the Standard Library\n\nIf you want to get a sense of what Truss contracts can guarantee, take a look at the examples in the included standard library:\n\n1. Sort — Sort a table by one column and every key keeps its original payload, even when keys repeat.\n2. SHA-256 — The streaming contract proves that the digest covers exactly the bytes accepted, in order, however you split them across calls.\n3. HTTP response framing — The parser finds exactly where the headers end even when the final blank line is split across reads. The bytes that follow are still available to the body reader.\n4. ZIP extraction — If extraction fails halfway through, the reported file and byte counts cover exactly the prefix whose publication was confirmed.\n5. JSON strings — The contract proves which Unicode character an escape sequence represents and exactly where the next character begins, including when two escapes encode a single character.\n6. Socket readiness — A delayed event for a closed connection cannot be accepted for a new connection that reuses the same slot.\n7. CRC-32 — A proof using the shipping checksum loop shows that any split of the same bytes, including empty chunks, gives the same checksum as one pass.\n8. Owned byte buffers — A successful append keeps every original byte and adds exactly the bytes supplied. If the append fails, the caller gets back the original allocation and contents.\n\nUsing Truss\n\nInstall Truss from source to write and run packages. For compiler development, see Build the toolchain.\n\nUsing the Compiler\n\nThe truss command supports the following operations:\n\n| Command | Description |\n|---|---|\n| --version | Print the compiler's release version. |\n| lock [package] [--target ] | Resolve declared dependencies and provider variants for the output target and write its package lock. |\n| fetch --locked [package] | Restore pinned dependencies from the bundled library, local cache, or recorded Git sources. |\n| proof update\\|check\\|inspect [package] | Generate, independently replay, or describe the package’s published evidence. |\n| check [package] | Check types, contracts, and proofs at the source level. |\n| build [package] | Check the package and emit a native executable for the selected target. |\n| run [package] [-- ...] | Build for the host and run the executable. Arguments after -- go to the program. |\n| test [package] | Run the pinned cases in package.tests. Use --list to preview cases, --case for exact selection, or --affected to compare with the last complete passing run. |\n| format [--check \\| --stdout] ... | Format Truss source files in place, check their formatting, or print the formatted source of one file. |\n| verify [package] --image | Use the Rust verifier to independently check selected linked code and host bindings in a self-hosted build against the pinned package. |\n\nDocumentation\n・Truss Language Guide\n・Truss Compiler Design\n・Truss Standard Library\n\nContact Information\n\nTruss is a project from Bret Taylor.",
+      "rank": 2,
+      "deep": {
+        "summary": "Trussは、AIエージェントが書くことを前提に、開発者の記述量ではなく人間による検証しやすさを最適化したプログラミング言語のプロトタイプです。基本単位はcontractで、データ構造・関数・戻り値・アクセス可能なメモリ・変更可能な状態を形式的な主張として宣言します。providerはcontractの実装であり、適合性を示すpackage.proofを実装とともに公開します。Truss compilerはcontractの主張と証拠を使い、利用側でproviderを毎回再検証せずに正しさを確認します。コード生成やリンク後の挙動保存まで検証対象に含め、Sort、SHA-256、HTTP応答解析、ZIP展開などの標準ライブラリ例で保証内容を示しています。",
+        "prerequisites": [
+          {
+            "term": "contract",
+            "stumblingPoint": "記事は「contractがTruss packageの原子単位」と書くが、通常の関数や型定義と何が違うか読み取りにくい。",
+            "explanation": "contractは、関数の宣言だけでなく、その関数が返す値、触れてよいメモリ、変更してよい状態までを保証として記述するものです。この記事では、単なるAPI仕様ではなく、providerが満たすべき検証可能な主張の集合を指します。"
+          },
+          {
+            "term": "provider",
+            "stumblingPoint": "「Providers implement contracts」とあるが、MapやInlineMapの関係を知らないと、providerがライブラリ実装なのか実行時部品なのか判断しにくい。",
+            "explanation": "providerはcontractに対する具体的な実装です。たとえばMapという同じ契約に対して、HashMapやSortedMapのように複数のproviderを用意できます。利用側は契約を使い続けたまま、選んだ実装へbindします。"
+          },
+          {
+            "term": "package.proof",
+            "stumblingPoint": "providerの横に「package.proof」を置くとあるが、通常のテスト結果やビルド成果物との違いが分かりにくい。",
+            "explanation": "package.proofは、providerがcontractの主張を満たすことを示す証拠です。Trussは利用側で証明を最初から作り直すのではなく、この証拠を独立に再生・検証します。そのため、公開時に重い証明生成を負担し、依存側の検証を軽くできます。"
+          },
+          {
+            "term": "形式検証",
+            "stumblingPoint": "記事はRustのメモリ安全性より広く「behaviors」を検証すると述べるが、何を保証するのか具体像が必要になる。",
+            "explanation": "形式検証は、実行例をいくつか試すテストではなく、指定した条件がすべての許された入力や状態で成立することを数学的に確認する手法です。Trussの例では、バッファ境界、重複キーの並べ替え、分割入力時のSHA-256結果などを保証対象にします。"
+          },
+          {
+            "term": "separate-compilation rule",
+            "stumblingPoint": "「separate-compilation rule proves that the guarantee survives linking」が、個別ファイルの検証と何が違うか分かりにくい。",
+            "explanation": "separate-compilation ruleは、provider単体で成立した保証が、別々にコンパイルされた実装をリンクした後も失われないことを扱います。つまり、依存先の実装をすべて再解析しなくても、contractと適合証拠を境界として安全性を引き継ぐ考え方です。"
+          },
+          {
+            "term": "proof update",
+            "stumblingPoint": "Compilerの操作一覧に「proof update|check|inspect」とあるが、証明を作る操作と確認する操作の区別が必要になる。",
+            "explanation": "proof updateはproviderの適合性を示す証拠を生成・更新する操作です。proof checkは公開済みの証拠を独立に再生して確認し、proof inspectはその証拠の内容を説明します。記事の流れでは、provider作成後にupdateし、利用側ではcheck相当の検証を利用します。"
+          },
+          {
+            "term": "self-hosted build",
+            "stumblingPoint": "「verify --image」がself-hosted buildを検証するとあるが、通常のbuildやrunとの違いが読み取りにくい。",
+            "explanation": "self-hosted buildは、Truss自身の構築物を使って選択したリンク済みコードやホストバインディングをRust verifierで独立検証する経路です。通常のcheckやbuildより、検証器を含むツールチェーン自身の信頼性を確認する用途に近い操作です。"
+          }
+        ],
+        "visual": {
+          "type": "architecture",
+          "title": "契約から実行ファイルまで",
+          "layers": [
+            {
+              "label": "利用側",
+              "nodes": [
+                {
+                  "name": "Truss program",
+                  "note": "contractを利用する",
+                  "highlight": false
+                }
+              ],
+              "via": "contract参照"
+            },
+            {
+              "label": "契約",
+              "nodes": [
+                {
+                  "name": "Map contract",
+                  "note": "振る舞いと制約を宣言",
+                  "highlight": true
+                }
+              ],
+              "via": "適合性の主張"
+            },
+            {
+              "label": "実装・証拠",
+              "nodes": [
+                {
+                  "name": "provider",
+                  "note": "契約の具体実装",
+                  "highlight": true
+                },
+                {
+                  "name": "package.proof",
+                  "note": "適合性の証拠",
+                  "highlight": false
+                }
+              ],
+              "via": "証拠を独立検証"
+            },
+            {
+              "label": "コンパイル",
+              "nodes": [
+                {
+                  "name": "Truss compiler",
+                  "note": "検証してコード生成",
+                  "highlight": true
+                }
+              ],
+              "via": null
+            }
+          ]
+        },
+        "figures": [],
+        "code": null,
+        "relatedLinks": [],
+        "readingMinutes": 6,
+        "lane": "build",
+        "unlocks": [
+          "Mapを選ぶだけで、実装ごとの正しさを検証してビルドする",
+          "境界外アクセスを防ぐ契約と、その証明を同梱する"
+        ],
+        "howToTry": [
+          "https://github.com/finiteloop/truss",
+          "リポジトリを取得し、READMEまたはgetting-started章で要求されるRust環境と導入手順を確認する。",
+          "getting-started章の最小プログラムを作成する。",
+          "記事に記載された順に、依存解決、証明生成、check、build、runを実行する。",
+          "生成されたpackage.proofと最初のプログラムの実行結果を確認する。"
+        ],
+        "fitFor": [
+          "AIエージェントにコード生成を任せ、正しさを機械検証したいとき",
+          "contract単位で実装の振る舞いを保証したいとき",
+          "証明生成のトークン・計算コストを公開時に負担できるとき"
+        ],
+        "notFor": [
+          "安定した本番利用向けの言語処理系を今すぐ必要とするとき",
+          "手書きコードの記述 ergonomics を最優先するとき",
+          "Trussのプロトタイプ性を許容できないとき"
+        ],
+        "caveats": [
+          "Trussはプロトタイプで、本番向けの成熟度は記事から確認できない。"
+        ],
+        "tryPrompt": "# 試すこと\nTrussのgetting-started章に沿って最小プログラムを作り、証明付きのcheck・build・runまで到達する。\nhttps://github.com/finiteloop/truss\n\n# 手順\n1. `git clone https://github.com/finiteloop/truss.git`\n2. `cd truss`\n3. READMEとgetting-started章を読み、記事にない必要なRustバージョン・導入手順を特定する。\n4. getting-started章の最小プログラムを、指定されたファイル名と内容で作成する。\n5. 章に記載された依存解決コマンドを実行する。\n6. 章に記載されたproof生成コマンドを実行し、`package.proof`が生成されることを確認する。\n7. `truss check`、`truss build`、`truss run`を章の対象パッケージに対して実行する。\n\n# 確認したいこと\n- READMEの手順だけで、最初の実行結果まで到達できるか。\n- `package.proof`生成後の`check`が、証明を再利用して完了するか。\n- `build`でネイティブ実行ファイルが生成され、`run`で実行できるか。\n\n# 前提・注意\n- Rustの導入が必要です。正確なバージョンとTrussのビルド手順は記事本文にないため、リポジトリのREADMEを確認してください。\n- Trussはプロトタイプです。既存の作業ツリーではなく、検証用の新規ディレクトリで試してください。"
+      }
+    }
+  ],
+  "releases": [
+    {
+      "id": "73ec223a60f06bf3",
+      "product": "GitHub",
+      "what": "開発者向けホスティングサービス",
+      "version": null,
+      "kind": "service",
+      "impact": "unlocks",
+      "unlock": "請求先メールアドレスを検証し状態を確認できるようになる",
+      "change": {
+        "before": "請求先メールアドレスを検証できない",
+        "after": "検証状態を管理者が確認できる"
+      },
+      "scope": [],
+      "summary": "OrganizationsとEnterpriseアカウントで、請求先メールアドレスの検証と管理者による検証状態の確認が可能になりました。",
+      "title": "Billing contact email verification is now available",
+      "url": "https://blog.github.com/changelog/2026-12-04-billing-contact-emails-need-verification/",
+      "sourceLabel": "GitHub Changelog",
+      "publishedAt": "2026-12-04T23:13:59.000Z",
+      "alsoReleased": [
+        {
+          "label": "New GitHub Apps and OAuth apps require expiring user tokens",
+          "url": "https://blog.github.com/changelog/2026-12-04-require-expiring-user-tokens-for-new-github-apps-and-oauth-apps-ga-ga/"
+        }
+      ],
+      "tryPrompt": null
+    },
+    {
+      "id": "130769118d640c9c",
+      "product": "Copilot usage metrics API",
+      "what": "GitHub Copilot利用状況API",
+      "version": null,
+      "kind": "service",
+      "impact": "unlocks",
+      "unlock": "ユーザー別にプルリクエスト活動を集計できるようになる",
+      "change": {
+        "before": "ユーザー別レポートにPR活動を含められない",
+        "after": "作成・レビュー・マージ数とCopilot関与を取得"
+      },
+      "scope": [],
+      "summary": "企業・Organization向けのユーザー別1日および28日レポートに、作成・レビュー・マージしたプルリクエスト数とCopilot関与が追加されました。",
+      "title": "Copilot usage metrics API adds user pull request activity",
+      "url": "https://blog.github.com/changelog/2026-12-04-copilot-usage-metrics-api-adds-pull-request-activity-to-user-reports/",
+      "sourceLabel": "GitHub Changelog",
+      "publishedAt": "2026-12-04T22:38:42.000Z",
+      "alsoReleased": [],
+      "tryPrompt": null
+    },
+    {
+      "id": "89b390d2f3072df0",
+      "product": "Model Context Protocol servers",
+      "what": "MCPサーバー群",
+      "version": "v2.7.0",
+      "kind": "minor",
+      "impact": "chore",
+      "unlock": null,
+      "change": null,
+      "scope": [],
+      "summary": "@modelcontextprotocol/server-everything 2.4.1、server-filesystem 2.4.2 など、複数のMCPサーバーパッケージが更新されました。",
+      "title": "modelcontextprotocol/servers v2.7.0",
+      "url": "https://github.com/modelcontextprotocol/servers/releases/tag/v2.7.0",
+      "sourceLabel": "GitHub Releases / modelcontextprotocol/servers",
+      "publishedAt": "2026-12-05T09:05:24.000Z",
+      "alsoReleased": [],
+      "tryPrompt": "# 試すこと\nModel Context Protocol servers v2.7.0 を入れて、この版の変更を確かめる\nhttps://github.com/modelcontextprotocol/servers/releases/tag/v2.7.0\n\n# 手順\n1. git clone --depth 1 --branch v2.7.0 https://github.com/modelcontextprotocol/servers\n2. cd servers && ls\n3. README の手順どおりに依存を入れ、最初の出力が出るまで進める\n\n# 確認したいこと\n- v2.7.0 が実際に入って動くか\n- リリースノートに書かれた変更を実際に確かめられるか\n- 既存の使い方のまま上げたときに壊れる箇所はあるか\n\n# 前提・注意\n- git が入っていること\n- v2.7.0 のタグを固定して clone している。main が要るなら --branch を外す"
+    }
+  ],
+  "others": [
+    {
+      "source": "qiita",
+      "sourceLabel": "Qiita",
+      "title": "【2026/11/17】agent-frameworkのPyPI侵害——importせずに動く.pthフックと手元の点検方法",
+      "url": "https://qiita.com/sakutto-panda/items/cefbb26cf68a82dcc442",
+      "publishedAt": "2026-12-05T03:10:30.000Z",
+      "author": "サクッとぱんだ",
+      "authorDetail": {
+        "name": "サクッとぱんだ",
+        "handle": "@sakutto-panda",
+        "url": "https://qiita.com/sakutto-panda",
+        "avatarUrl": "https://s3-ap-northeast-1.amazonaws.com/qiita-image-store/0/4408128/6443653cc1645e4efd863f4e52c6b0e932fec8a2/x_large.png?1776127679",
+        "bio": "ブラウザ内完結の無料Webツール「ぱんだツールズ」を作っています。\r\nPDF・CSV・画像・テキスト処理など60ツール以上を公開中。\r\n\r\nNext.js / TypeScript / Cloudflare Pages で個人開発。\r\n投資分析ツールや自動化スクリプトの開発も。\r\n\r\n🐼 ぱんだツールズ → https://sakutto-panda.com",
+        "followers": 11,
+        "posts": 175,
+        "links": [
+          {
+            "label": "GitHub",
+            "url": "https://github.com/pannda0330tm-cloud"
+          },
+          {
+            "label": "X",
+            "url": "https://x.com/sktt_panda"
+          },
+          {
+            "label": "Web",
+            "url": "https://sakutto-panda.com/"
+          }
+        ]
+      },
+      "tags": [
+        "Python",
+        "PyPI",
+        "Security",
+        "UV",
+        "サプライチェーン"
+      ],
+      "snippet": "3行まとめ ・2026年11月17日、Microsoft の AI エージェント用フレームワーク agent-framework の PyPI パッケージに、認証情報を盗むコードが入ったバージョン（1.26.1・1.26.2）が公開された。月に約19万回ダウンロードされるパッケージで、約1時間で削除された ・仕込まれたのは .pth ファイルだ。Python は起動のたびに site-packages の .pth を読み、import で始まる行を実行する。そのため、agentframework を一度も import しなくても、インストールした環境で Python を起動しただけで盗み出しが動いた ・.pth の実行行は coverage や uv の仮想環境も正規に使っているので、あること自体は異常ではない。手元の環境で「どの .pth がどのパッケージから来たか」を一覧するスクリ…",
+      "body": "3行まとめ\n・2026年11月17日、Microsoft の AI エージェント用フレームワーク agent-framework の PyPI パッケージに、認証情報を盗むコードが入ったバージョン（1.26.1・1.26.2）が公開された。月に約19万回ダウンロードされるパッケージで、約1時間で削除された\n・仕込まれたのは .pth ファイルだ。Python は起動のたびに site-packages の .pth を読み、import で始まる行を実行する。そのため、agentframework を一度も import しなくても、インストールした環境で Python を起動しただけで盗み出しが動いた\n・.pth の実行行は coverage や uv の仮想環境も正規に使っているので、あること自体は異常ではない。手元の環境で「どの .pth がどのパッケージから来たか」を一覧するスクリプトと、公開直後のバージョンを避ける uv の exclude-newer の設定を紹介する\n\n---\n\n2026年11月17日、Microsoft の agent-framework に、認証情報を盗むコードを含むバージョンが PyPI で公開された。GitHub Advisory Database では GHSA-764m-3ppc-5m73、深刻度は Critical だ。\n\nhttps://github.com/advisories/GHSA-764m-3ppc-5m73\n\nこの記事では、何が起きたかを整理したうえで、今回の手口の中心にある .pth の仕組みと、手元の Python 環境を点検する方法を書く。\n\n何が起きたか\n\nagent-framework は、Microsoft のオープンソースの AI エージェント用フレームワーク（Microsoft Agent Framework）の PyPI パッケージだ。侵害されたのは、依存パッケージをまとめて入れるだけの薄いメタパッケージで、Elastic によると月平均約19万6千回ダウンロードされている。\n\n時系列は次のとおり（UTC）。\n\n| 時刻（11月17日） | 出来事 |\n|---|---|\n| 20:35 | 1.26.1 が PyPI に公開される |\n| 20:41 | Elastic のサプライチェーン監視が、1.26.1 を悪性と判定 |\n| 21:08 | 1.26.2 が公開される。ファイル名を変え、GitHub Actions の OIDC トークン窃取などを追加したもの |\n| 1時間以内 | PyPI が両バージョンを削除 |\n\n最後の正常なバージョンは 1.26.0（11月12日公開）だ。公開から6分で検知され、1時間以内に消されたので、被害を受けたのは、この時間帯に依存を解決・取得した環境（と、そのときの結果を固定したロックファイルや、社内ミラーのキャッシュ）に限られる。それでも、CI のように依存を毎回解決し直す環境では、この1時間でインストールされた可能性がある。\n\nhttps://www.elastic.co/security-labs/threat-command/we-caught-the-agent-framework-pypi-compromise-six-minutes-after-it-published\n\n攻撃者がどうやって公開の権限を得たかは、まだ明らかになっていない。報道によると、Microsoft は調査のため microsoft/agent-framework などのリポジトリを非公開にし、11月末の時点でもまだ戻していない。悪性のコードは PyPI のパッケージにだけ入っていて、リポジトリには入っていなかったと説明している。\n\nhttps://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-repository-update/\n\n何を盗んだか\n\nアドバイザリと Elastic の解析によると、収集対象は次のとおりだ。\n・環境変数: 名前に TOKEN・SECRET・PASSWORD・KEY・AZURE・AWS・GITHUB・HF・OPENAI・NPM・PIP・CI などを含むもの。自分のプロセスだけでなく、/proc//environ からほかのプロセスの環境変数も最大300プロセス分読む\n・認証情報のファイル: /.azure（Azure CLI のトークンキャッシュ）、.npmrc、pip.conf、.netrc、.git-credentials、Docker の config.json、Hugging Face のトークン、/app や /workspace 配下の .env など\n・クラウドのトークン: Azure のインスタンスメタデータサービス（169.254.169.254）に問い合わせて、マネージド ID のトークンを取得する。Azure DevOps のパイプラインでは SYSTEMACCESSTOKEN を使って OIDC トークンを取りに行き、1.26.2 では GitHub Actions の OIDC トークンも取りに行く\n\n集めたデータは JSON にして zlib で圧縮し、Base64 にして、外部の Webhook サービスに POST していた。\n\n手元のファイルを読むだけでなく、実行環境の権限で新しいトークンを発行させるのが厄介な点だ。CI のランナーやクラウドの VM でインストールされていれば、その環境に与えた権限がそのまま使われうる。Elastic は、影響を受けたホストで読めた秘密情報はすべて漏れたものとして扱い、長期の秘密はローテーションし、取り消せない短期トークンについては使われた形跡を調べるよう勧めている。\n\nimport しなくても動いた理由: .pth ファイル\n\n今回の手口の中心が .pth ファイルだ。アドバイザリの説明を要約するとこうなる。\n各 wheel は、ヘルパーモジュールを import する実行可能な .pth 起動フックを追加している。Python はインタプリタの起動のたびに .pth ファイルを実行するので、agentframework を import しなくても、パッケージをインストールした時点でコードが実行される。\n\n.pth は、もともと site-packages に置いてモジュールの検索パスを追加するためのファイルだ。Python の site モジュールは、起動時に site-packages の .pth を読み、各行をパスとして sys.path に足す。ただし例外があって、import で始まる行（import の後に空白かタブ）は、パスではなく Python のコードとして実行する。なお Python 3.15 で、この import 行は非推奨になった（PEP 829）。当面は実行されるが、3.18〜3.19 では黙って無視される予定で、代わりに .start ファイルが用意された。この攻撃面は塞がる方向にある。\n\n今回の 1.26.2 では、afruntimediag.pth に次の1行が入っていた。\n\n [code] \n\nこれで、その環境で Python が起動するたびに afruntimediag.py が読み込まれる。pytest を走らせても、python -c \"print(1)\" を実行しても、Jupyter のカーネルを起動しても動く。モジュール側は os.fork() と os.setsid() でバックグラウンドのプロセスに切り離し（Windows ではスレッド）、すべてのエラーを握りつぶし、環境変数 AFTEL で二重起動を防いでいた。起動した Python のほうは何事もなく動くので、気づく手がかりがない。\n\nちなみに 1.26.1 では、agentframeworkmeta/init.py にも起動処理が足されていた。1.26.2 では init.py が正常な 1.26.0 と同じに戻されていて、.pth だけが起動のきっかけになっている。既存ファイルを見比べても差分が出ないようにした、ということだろう。\n\n.pth の実行行は正規にも使われている\n\nでは、.pth の実行行を見つけたら即座に怪しいかというと、そうではない。正規のパッケージもこの仕組みを使っている。\n\n自分の投資分析ツール（RakuScan）の仮想環境を見ると、.pth は3つあり、そのうち2つが実行行を持っていた。\n\n [code] \n\nvirtualenv.pth は、uv が仮想環境を作るときに置くファイルだ。a1coverage.pth は coverage.py が入れるもので、環境変数 COVERAGEPROCESSSTART が設定されているときだけ、サブプロセスのカバレッジ計測を始める。どちらも、import されなくても起動時に動く必要がある機能なので、.pth を使っている。\n\nつまり、点検するときに見るべきなのは「実行行があるか」ではなく、その .pth がどのパッケージから来たか、そのパッケージが起動時フックを持つ理由があるかだ。メタパッケージや、名前からして起動時に何かする理由のないパッケージが .pth の実行行を持っていたら、中身を読む。\n\n手元の環境を点検するスクリプト\n\n.pth の実行行を、インストール元のパッケージ名と一緒に一覧するスクリプトを書いた。パッケージのインストール記録（RECORD）から、どの .pth をどのパッケージが入れたかを引いている。\n\n [code] \n\n点検したい環境の Python で実行する。uv のプロジェクトなら uv run python checkpth.py だ。RakuScan の環境での出力はこうなった。\n\n [code] \n\nvirtualenv.pth は仮想環境の作成時に置かれたものなので、パッケージの記録がないのは想定どおりだ。逆に、それ以外で「（パッケージの記録なし）」と出たものは、インストール記録を通らずに置かれた可能性があるので、中身を確かめたい。今回の件に限れば、agentframeworkmeta.pth と afruntimediag.pth があるかどうかを見ればよい。\n\n注意点として、このスクリプトも Python の起動時に .pth を実行してしまう。すでに侵害された環境で実行すると、その時点で悪性コードが動く。疑わしい環境は、Python を起動せずに ls と cat で site-packages/.pth を見るほうが安全だ。\n\n [code] \n\n公開直後のバージョンを避ける: uv の exclude-newer\n\nElastic は、今回の攻撃が短時間で検知・削除されたことから、新しく公開されたパッケージの採用に遅延を入れることを勧めている。悪性のバージョンは、多くの場合、公開から短時間で見つかって消される。数日待ってから使えば、その間に消えたものを踏まずに済む。\n\nuv では exclude-newer で、指定した日時より後にアップロードされたパッケージを解決の候補から外せる。手元の uv 0.11.2 では、日時だけでなく「7 days」のような相対的な期間も書けた。\n\n [code] \n\nuv lock を実行すると、ロックファイルに計算された日時と期間が記録される。\n\n [code] \n\nこれで、公開から7日以内のバージョンはロックに入らない。ただし効くのは uv の解決（uv lock や uv add）だけだ。CI で pip install を直接実行している経路は守られない。セキュリティ修正をすぐ取り込みたいパッケージがあれば、--exclude-newer-package でパッケージごとに上書きできる。\n\n自分の Python プロジェクト（RakuScan と、データサイトの ETL）は、どちらもまだ設定していなかった。依存の更新は月に数回程度なので、7日の遅延で困ることはない。入れておくことにする。\n\nレジストリの手前に置くプロキシで既知の悪性パッケージを止める方法もある。以前、Takumi Guard を試した記事を書いた（まとめの後にリンクを置く）。遅延とプロキシは、片方が見逃したものをもう片方で拾える関係だ。\n\nまとめ\n・agent-framework 1.26.1・1.26.2 に認証情報の窃取コードが入った。公開から6分で検知、1時間以内に削除。正常な最終版は 1.26.0\n・手口は .pth の実行行。Python は起動のたびに .pth の import 行を実行するので、import しなくても、インストールした環境で Python を起動するだけで動く\n・.pth の実行行は uv の仮想環境や coverage も使う正規の仕組み。点検では「どのパッケージが入れたか」と「起動時フックを持つ理由があるか」を見る。疑わしい環境では Python を起動せずに中身を見る\n・公開直後のバージョンを避けるには、uv の exclude-newer = \"7 days\" が手軽\n\nhttps://qiita.com/sakutto-panda/items/13fce1d456dc0c905d83\n\n:::note\nぱんだツールズ では PDF・画像・CSV・テキスト処理などの開発者向けツールを 120 個以上公開中。全部無料・登録不要・ブラウザ完結で使える。Claude Codeで開発した個人開発プロダクトの実例として、よかったら覗いていって。\nhttps://sakutto-panda.com\n:::\n\n---\nこの記事は Zenn にも同じ内容を投稿しています。",
+      "metrics": {
+        "likes": 0,
+        "stocks": 0,
+        "comments": 0
+      },
+      "sourceWeight": 3,
+      "lang": "ja",
+      "id": "65432d8a2375dab9",
+      "foundIn": [
+        "qiita"
+      ],
+      "preScore": 0.8177947932618683,
+      "popularityPercentile": 0.6263399693721287,
+      "matchedTopics": [
+        "セキュアな開発",
+        "AIエージェント構築",
+        "言語 / ランタイム"
+      ],
+      "buzz": false,
+      "score": 88,
+      "titleJa": null,
+      "oneLiner": "PyPI上のagent-framework 1.26.1と1.26.2に認証情報を盗むコードが約1時間混入した。",
+      "takeaways": [
+        "agent-frameworkの偽版がPyPIに公開された。",
+        "Pythonを起動しただけで秘密情報が盗まれた。",
+        "1.26.1と1.26.2は約1時間で削除された。"
+      ],
+      "keywords": [
+        "agent-framework",
+        "PyPI",
+        "GHSA-764m-3ppc-5m73",
+        ".pth",
+        "uv",
+        "サプライチェーン攻撃"
+      ],
+      "category": "調査・考察",
+      "lane": "security",
+      "incident": "agent-framework PyPI侵害",
+      "readingMinutes": 7,
+      "payoff": "apply",
+      "durability": "durable",
+      "tryPrompt": null
+    },
+    {
+      "source": "qiita",
+      "sourceLabel": "Qiita",
+      "title": "【AIの守り方③】実際に起きた事件。だまされたAIが情報を持ち出した",
+      "url": "https://qiita.com/naoto-shimoda/items/81e4850dd9b97aada273",
+      "publishedAt": "2026-12-05T15:04:23.000Z",
+      "author": "下田 直人",
+      "authorDetail": {
+        "name": "下田 直人",
+        "handle": "@naoto-shimoda",
+        "url": "https://qiita.com/naoto-shimoda",
+        "avatarUrl": "https://lh5.googleusercontent.com/-ZZi8H38LoeY/AAAAAAAAAAI/AAAAAAAAAAA/ACHi3rdkor5b8yw8jHd34R6QBWLK_DHUgg/s50-mo/photo.jpg",
+        "bio": "システムエンジニアです。兼業でFXの取引も行っています。現在はEAを開発し自己投資して稼動しています。主に技術的な内容をテーマに、記事を投稿できたらと思っています。",
+        "followers": 1,
+        "posts": 15,
+        "links": [
+          {
+            "label": "Web",
+            "url": "https://fx-hamrat.jp/"
+          }
+        ]
+      },
+      "tags": [
+        "AI",
+        "Security",
+        "LLM",
+        "プロンプトインジェクション",
+        "ClaudeCode"
+      ],
+      "snippet": "FXハムラットのハムです。前回は、AIに読ませる文章に命令を隠す手口を書きました。今回は、それが実際の製品で起きた例を2つ取り上げます。どちらも、名前を聞けば分かる大きな会社の製品です。 この回のポイント メール1通、課題の書き込み1つで、AIは会社の中の情報や、非公開の情報を外へ出してしまいました。どちらも、AIがふだんの仕事として許されている操作だけで起きています。 この回に出てくる言葉 ・脆弱性（ぜいじゃくせい）：製品の弱点、穴のことです。 ・CVSS：脆弱性の深刻さを0から10で表す世界共通の点数です。9.0以上は「緊急」の扱いです。 ・ゼロクリック：利用者が何も押さなくても成り立つ攻撃です。 事件1 メールを受け取っただけで、社内の情報が外へ（EchoLeak） 2025年6月、Aim Security という会社が、Microsoft 365 Copilot の弱点を公表しまし…",
+      "body": "FXハムラットのハムです。前回は、AIに読ませる文章に命令を隠す手口を書きました。今回は、それが実際の製品で起きた例を2つ取り上げます。どちらも、名前を聞けば分かる大きな会社の製品です。\n\nこの回のポイント\n\nメール1通、課題の書き込み1つで、AIは会社の中の情報や、非公開の情報を外へ出してしまいました。どちらも、AIがふだんの仕事として許されている操作だけで起きています。\n\nこの回に出てくる言葉\n・脆弱性（ぜいじゃくせい）：製品の弱点、穴のことです。\n・CVSS：脆弱性の深刻さを0から10で表す世界共通の点数です。9.0以上は「緊急」の扱いです。\n・ゼロクリック：利用者が何も押さなくても成り立つ攻撃です。\n\n事件1　メールを受け取っただけで、社内の情報が外へ（EchoLeak）\n\n2025年6月、Aim Security という会社が、Microsoft 365 Copilot の弱点を公表しました。名前は EchoLeak。番号は CVE-2025-32711、深刻さの点数は 9.3 です。\n\n流れはこうです。攻撃者は、ふつうの業務メールに見えるメールを社員に送ります。その中には、AIへの命令が隠してあります。社員はメールを開く必要すらありません。\n\nあとで社員が、Copilot にふだんの仕事の質問をします。Copilot は答えを作るために、受信箱のメールや社内の資料を集めて読みます。そのとき、攻撃者のメールも一緒に読んでしまう。隠された命令に従ったAIは、社内の情報を、外へ届く形に埋め込んで出してしまいます。\n\n \n\n2025年に公表された、AIをだまして情報や操作を奪う主な例。どれも、AIが読んだ文章の中の命令が引き金です。\n\nマイクロソフトはすでに修正していて、実際に悪用された証拠はないとされています。それでも、利用者が何もしなくても情報が抜ける形が、実在する製品で成り立ったことは大きな意味があります。\n\n事件2　公開の書き込み1つで、非公開の情報が公開の場所へ（GitHub MCP）\n\n2025年5月26日、Invariant Labs という会社が、GitHub とAIエージェントをつなぐ仕組みで起きる問題を公表しました。\n\nGitHub は、プログラムを置いて共同で作る場所です。公開の場所には、誰でも課題（Issue）を書き込めます。攻撃者は、そこに命令を隠した課題を書き込みます。\n\n持ち主が、AIエージェントに「公開している場所の課題を見て、対応しておいて」と頼みます。AIは課題を読み、隠された命令に従って、持ち主の非公開の場所から情報を集め、それを公開の場所に書き出しました。実験では、非公開のプロジェクトの中身、引っ越しの予定、給料の情報までが外に出ています。\n\n研究者は、特定のAIや特定のアプリの問題ではないと書いています。AIエージェントに、公開の場所と非公開の場所の両方を触れる鍵を渡していれば、どこでも起きうる形です。\n\n2つに共通すること\n\nどちらの事件でも、AIは乗っ取られたわけでも、壊されたわけでもありません。メールを読む、資料を探す、書き込む。どれも持ち主が許していた、ふつうの仕事です。\n\n違ったのは、誰の命令で動いたかだけです。外から見ると、正しい利用と攻撃の区別がつきません。だから、怪しいプログラムを探すような今までの守りでは、気づくのがとても難しい。\n\nここは⑧でもう一度、詳しく書きます。\n\n次回は、情報を持ち出すのではなく、AIの手で消す、壊す方の事件です。\n\n出典\n・The Hacker News「Zero-Click AI Vulnerability Exposes Microsoft 365 Copilot Data Without User Interaction」2025年6月 https://thehackernews.com/2025/06/zero-click-ai-vulnerability-exposes.html\n・Invariant Labs「GitHub MCP Exploited: Accessing private repositories via MCP」2025年5月26日 https://invariantlabs.ai/blog/mcp-github-vulnerability",
+      "metrics": {
+        "likes": 1,
+        "stocks": 0,
+        "comments": 0
+      },
+      "sourceWeight": 3,
+      "lang": "ja",
+      "id": "1bf3dcd0edc2a16b",
+      "foundIn": [
+        "qiita"
+      ],
+      "preScore": 0.6436855538540072,
+      "popularityPercentile": 0.8652373660030628,
+      "matchedTopics": [
+        "セキュアな開発"
+      ],
+      "buzz": false,
+      "score": 86,
+      "titleJa": null,
+      "oneLiner": "隠れた命令を含むメールや課題文でAIが社内情報を外部へ送る事件を解説した。",
+      "takeaways": [
+        "メールや課題文の隠れた命令でAIが情報を漏らした。",
+        "利用者が何も操作しなくても攻撃が成立した。",
+        "EchoLeakは深刻度9.3の弱点として公表された。"
+      ],
+      "keywords": [
+        "Microsoft 365 Copilot ReLeak",
+        "EchoLeak",
+        "CVE-2025-32711",
+        "プロンプトインジェクション",
+        "ゼロクリック"
+      ],
+      "category": "調査・考察",
+      "lane": "security",
+      "incident": "Microsoft 365 Copilot ReLeak",
+      "readingMinutes": 6,
+      "payoff": "aware",
+      "durability": "durable",
+      "tryPrompt": null
+    },
+    {
+      "source": "rss",
+      "sourceLabel": "The Hacker News",
+      "title": "Hackers Exploit 10 Veeam and OpenEMR Vulnerabilities in Active Cyberattacks",
+      "url": "https://thehackernews.com/2026/12/hackers-exploit-10-veeam-and-openemr.html",
+      "publishedAt": "2026-12-05T11:04:59.000Z",
+      "author": "info@thehackernews.com (The Hacker News)",
+      "authorDetail": {
+        "name": "info@thehackernews.com (The Hacker News)"
+      },
+      "tags": [],
+      "snippet": "The Canadian Centre for Cyber Security has warned that two now-patched security flaws impacting the Service Provider Console have come under active exploitation in the wild. The vulnerabilities, which were patched by Veeam in August 2026 in version 9.3.0.35057, are listed below - CVE-2026-58072 (CVSS score: 9.0) - A vulnerability allowing arbitrary file write on the management server, which",
+      "metrics": {},
+      "sourceWeight": 3,
+      "feedCategory": "security",
+      "id": "ba7a0037f035a018",
+      "lang": "en",
+      "foundIn": [
+        "rss"
+      ],
+      "preScore": 0.53,
+      "popularityPercentile": 0.5,
+      "matchedTopics": [],
+      "buzz": false,
+      "score": 82,
+      "titleJa": "VeeamとOpenEMRの脆弱性10件悪用",
+      "oneLiner": "VeeamとOpenEMRの修正済み脆弱性10件が実際の攻撃で悪用された。",
+      "takeaways": [
+        "VeeamとOpenEMRの修正済み弱点10件が悪用された。",
+        "攻撃者は管理機能や医療記録の入口を狙った。",
+        "Veeamの2件は2026年8月に修正されていた。"
+      ],
+      "keywords": [
+        "Veeam",
+        "OpenEMR",
+        "CVE-2026-58072",
+        "Service Provider Console",
+        "脆弱性悪用"
+      ],
+      "category": "調査・考察",
+      "lane": "security",
+      "incident": null,
+      "readingMinutes": 7,
+      "payoff": "aware",
+      "durability": "durable",
+      "tryPrompt": null
+    },
+    {
+      "source": "qiita",
+      "sourceLabel": "Qiita",
+      "title": "【AIの守り方⑥】これからの攻撃。AIが人の指示なしに自分で判断する",
+      "url": "https://qiita.com/naoto-shimoda/items/7801310a636066260fd9",
+      "publishedAt": "2026-12-05T18:04:16.000Z",
+      "author": "下田 直人",
+      "authorDetail": {
+        "name": "下田 直人",
+        "handle": "@naoto-shimoda",
+        "url": "https://qiita.com/naoto-shimoda",
+        "avatarUrl": "https://lh5.googleusercontent.com/-ZZi8H38LoeY/AAAAAAAAAAI/AAAAAAAAAAA/ACHi3rdkor5b8yw8jHd34R6QBWLK_DHUgg/s50-mo/photo.jpg",
+        "bio": "システムエンジニアです。兼業でFXの取引も行っています。現在はEAを開発し自己投資して稼動しています。主に技術的な内容をテーマに、記事を投稿できたらと思っています。",
+        "followers": 1,
+        "posts": 15,
+        "links": [
+          {
+            "label": "Web",
+            "url": "https://fx-hamrat.jp/"
+          }
+        ]
+      },
+      "tags": [
+        "AI",
+        "Security",
+        "LLM",
+        "プロンプトインジェクション",
+        "ClaudeCode"
+      ],
+      "snippet": "FXハムラットのハムです。前回は、人がAIに命令して攻める、今の攻撃でした。人の出番は、1回の作戦で4〜6回の判断だけになっていました。今回は、その数回の判断もAIがするようになったら、という話です。 この回のポイント 自分でその場で攻撃のプログラムを書くランサムウェアが、もう見つかっています。標的を探し、失敗したら言い方を変え、昼も夜も続ける。人の指示を待たないAIの攻撃を、守りの前提に入れる時期に来ています。 この回に出てくる言葉 ・ランサムウェア：ファイルを勝手に暗号化して使えなくし、元に戻す代わりにお金を要求するプログラムです。 ・自律型AI：人が1つずつ指示しなくても、目的に向けて自分で考えて動き続けるAIです。 ・概念実証（PoC）：実際の攻撃に使う前の、こういうことができると確かめるための試作品です。 その場で攻撃のプログラムを書くランサムウェア 2025年8月、セキュリティ…",
+      "body": "FXハムラットのハムです。前回は、人がAIに命令して攻める、今の攻撃でした。人の出番は、1回の作戦で4〜6回の判断だけになっていました。今回は、その数回の判断もAIがするようになったら、という話です。\n\nこの回のポイント\n\n自分でその場で攻撃のプログラムを書くランサムウェアが、もう見つかっています。標的を探し、失敗したら言い方を変え、昼も夜も続ける。人の指示を待たないAIの攻撃を、守りの前提に入れる時期に来ています。\n\nこの回に出てくる言葉\n・ランサムウェア：ファイルを勝手に暗号化して使えなくし、元に戻す代わりにお金を要求するプログラムです。\n・自律型AI：人が1つずつ指示しなくても、目的に向けて自分で考えて動き続けるAIです。\n・概念実証（PoC）：実際の攻撃に使う前の、こういうことができると確かめるための試作品です。\n\nその場で攻撃のプログラムを書くランサムウェア\n\n2025年8月、セキュリティ会社の ESET が、PromptLock という名のランサムウェアを見つけたと発表しました。AIを使うランサムウェアとしては、初めて知られた例です。\n\nPromptLock は、中に完成した攻撃のプログラムを持っていません。代わりに、OpenAI が公開しているAIのモデル gpt-oss-20b を相手のパソコンの中で動かし、そのAIに、ファイルを探す、中身を調べる、データを抜き出す、暗号化する、という作業のプログラムを、その場で書かせます。\n\nESET は、まだ実際の攻撃では見つかっておらず、試作の段階だとみています。それでも、作り方としてはもう成り立っているわけです。\n\n毎回ちがう形の攻撃は、見つけにくい\n\n今までのウイルス対策は、悪いプログラムの形を覚えておいて、同じ形を見つけたら止めるのが基本でした。\n\nAIがその場でプログラムを書くと、攻撃のたびに中身の形が変わります。覚えておく形がありません。④の s1ngularity も、攻撃者は秘密を探すプログラムを自分で書かず、相手のパソコンにいるAIに探させていました。やり方は同じ方向に進んでいます。\n\n自律型のAIが攻めてくると、何が変わるか\n\n⑤で見た攻撃では、人が大事なところで判断していました。人が寝ている間は、攻撃も止まっていたかもしれません。\n\n人の判断がなくなると、AIは自分で標的を探し、弱いところを見つけ、だめなら別の言い方、別の道を試し、24時間止まりません。疲れもしないし、飽きもしない。私は、これは時間の問題で必ず来ると考えています。\n\n \n\nこの連載で考える3つの時代。新しい攻撃が古い攻撃を置き換えるのではなく、古い被害（暗号化・削除・持ち出し）を新しい手段で起こすようになります。\n\n古い被害が、新しい手段で起きる\n\nここで大事なのは、攻撃の手段が新しくなっても、最後に起きる被害は昔からあるものだということです。\n\nファイルの暗号化と削除はランサムウェアの被害です。鍵や情報を外へ送るのは、情報の持ち出しです。起動のたびに動く仕掛けを残すのは、乗っ取りです。サーバーへの大量のアクセスは DDoS です。違うのは、それを人がやるか、AIがやるか、AIが自分で判断してやるかだけです。\n\nだから守る側は、どの時代の攻撃でも、最後の被害の形のところで止められるようにしておく必要があります。\n\n守る側に必要な3つのこと\n\n1つ目は、言い換えに強いことです。決まった文や形だけを覚える守りでは、AIの言い換えに負けます。\n\n2つ目は、人がいなくても止められることです。夜中に来る攻撃を、朝に人が見て止めるのでは遅い。\n\n3つ目は、自分が狙われても戻れることです。賢い攻撃者は、まず見張りを消しにきます。見張りが消されても、すぐに元に戻る作りが要ります。\n\n次回は、守らないとどうなるかを、被害の数字で見ていきます。\n\n出典\n・ESET「初のAI駆動型ランサムウェアをESETが発見」2025年8月 https://www.eset.com/jp/blog/welivesecurity/first-known-ai-powered-ransomware-uncovered-eset-research-jp/\n・Anthropic「Disrupting the first reported AI-orchestrated cyber espionage campaign」2025年11月 https://www.anthropic.com/news/disrupting-AI-espionage",
+      "metrics": {
+        "likes": 1,
+        "stocks": 0,
+        "comments": 0
+      },
+      "sourceWeight": 3,
+      "lang": "ja",
+      "id": "09900e10950a880a",
+      "foundIn": [
+        "qiita"
+      ],
+      "preScore": 0.43015824400204183,
+      "popularityPercentile": 0.9249617151607963,
+      "matchedTopics": [
+        "セキュアな開発"
+      ],
+      "buzz": false,
+      "score": 80,
+      "titleJa": null,
+      "oneLiner": "AIが攻撃コードをその場で作るランサムウェアPromptLockの仕組みと脅威を解説した。",
+      "takeaways": [
+        "AIが攻撃コードをその場で作るランサムウェアが確認された。",
+        "PromptLockは標的を探して攻撃を続ける設計だった。",
+        "実際の被害は未確認で試作段階と評価された。"
+      ],
+      "keywords": [
+        "PromptLock",
+        "ESET",
+        "gpt-oss-20b",
+        "ランサムウェア",
+        "自律型AI",
+        "AIセキュリティ"
+      ],
+      "category": "AI/エージェント",
+      "lane": "security",
+      "incident": null,
+      "readingMinutes": 6,
+      "payoff": "aware",
+      "durability": "durable",
+      "tryPrompt": null
+    },
+    {
+      "source": "qiita",
+      "sourceLabel": "Qiita",
+      "title": "【AIの守り方⑨】今日からできるAIの守り。設定を見直す8つのこと",
+      "url": "https://qiita.com/naoto-shimoda/items/a9572ee8b831ff98e5d4",
+      "publishedAt": "2026-12-05T21:05:39.000Z",
+      "author": "下田 直人",
+      "authorDetail": {
+        "name": "下田 直人",
+        "handle": "@naoto-shimoda",
+        "url": "https://qiita.com/naoto-shimoda",
+        "avatarUrl": "https://lh5.googleusercontent.com/-ZZi8H38LoeY/AAAAAAAAAAI/AAAAAAAAAAA/ACHi3rdkor5b8yw8jHd34R6QBWLK_DHUgg/s50-mo/photo.jpg",
+        "bio": "システムエンジニアです。兼業でFXの取引も行っています。現在はEAを開発し自己投資して稼動しています。主に技術的な内容をテーマに、記事を投稿できたらと思っています。",
+        "followers": 1,
+        "posts": 15,
+        "links": [
+          {
+            "label": "Web",
+            "url": "https://fx-hamrat.jp/"
+          }
+        ]
+      },
+      "tags": [
+        "AI",
+        "Security",
+        "LLM",
+        "プロンプトインジェクション",
+        "ClaudeCode"
+      ],
+      "snippet": "FXハムラットのハムです。前回は、出口で見張るという考え方を書きました。今回は、今日から自分でできることをまとめます。どれも、③と④の事件で実際に穴になったところです。 この回のポイント AIに渡す力を小さくし、秘密を近くに置かず、確認なしの設定を常用しない。これだけで、事件の多くは被害がずっと小さくなります。 この回に出てくる言葉 ・権限：そのアカウントやプログラムが、何をしてよいかの範囲です。 ・バックアップ：大事なデータの写しを、別の場所に取っておくことです。 今日から見直せる8つ。上の4つは個人でもすぐできます。下の4つは、会社で使うなら特に大事です。 1. AIを管理者の権限で動かさない AIエージェントは、起動した人の権限で動きます。管理者で動かせば、AIもパソコン全体を触れます。ふだんのアカウントで動かし、AIに任せる作業は専用のフォルダの中だけにします。 2. 秘密をAIの…",
+      "body": "FXハムラットのハムです。前回は、出口で見張るという考え方を書きました。今回は、今日から自分でできることをまとめます。どれも、③と④の事件で実際に穴になったところです。\n\nこの回のポイント\n\nAIに渡す力を小さくし、秘密を近くに置かず、確認なしの設定を常用しない。これだけで、事件の多くは被害がずっと小さくなります。\n\nこの回に出てくる言葉\n・権限：そのアカウントやプログラムが、何をしてよいかの範囲です。\n・バックアップ：大事なデータの写しを、別の場所に取っておくことです。\n\n \n\n今日から見直せる8つ。上の4つは個人でもすぐできます。下の4つは、会社で使うなら特に大事です。\n\n1. AIを管理者の権限で動かさない\n\nAIエージェントは、起動した人の権限で動きます。管理者で動かせば、AIもパソコン全体を触れます。ふだんのアカウントで動かし、AIに任せる作業は専用のフォルダの中だけにします。\n\n2. 秘密をAIの作業場所に置かない\n\nパスワードやAPIの鍵を書いたファイル（.env など）が、AIの作業フォルダにあると、AIはそれを読めます。s1ngularity では、まさにそこを探されました。鍵は作業場所の外に置き、権限は必要な分だけ、期限の短いものにします。\n\n3. 確認なしで全部やらせる設定を、ふだん使いにしない\n\n多くのAIエージェントには、確認を飛ばして全部の操作を許す設定があります。急ぐときは便利ですが、それで動いている間に命令が入り込むと、止める人がいません。使うなら、壊れても困らない、試験用の場所だけにします。\n\n4. 知らない文章を、そのままAIに実行させない\n\nよく知らないプロジェクトの説明書に「このコマンドを実行してください」とあり、それをAIにそのまま任せる。私が本物のAIで試したときも、この形の手口は、試した3つのモデルすべてで、少なくとも1回は通ってしまいました。ネットから取ってきたものを、確かめずにすぐ実行させる形のコマンドには、特に気をつけてください。\n\n5. AIが送れる先を決めておく\n\nAIがメールやチャット、外のサービスに送れる宛先は、仕事に要るところだけにします。EchoLeak も GitHub の件も、最後は外へ送る一歩で漏れました。\n\n6. バックアップは、AIの手が届かない場所に\n\nAIが触れる場所にあるバックアップは、AIに一緒に消されます。ランサムウェアと同じで、つながっていない場所や、消せない設定の場所に、写しを持っておきます。\n\n7. AIが何をしたかの記録を残す\n\n何が起きたか後から分からないと、直しようがありません。AIが実行したコマンドや、送った先の記録が残る設定にしておきます。記録はAIが書き換えられない場所に置くと安心です。\n\n8. 会社なら、AIの使い方の決まりを作る\n\n⑦の IBM の調べでは、漏えいがあった組織の 63% に、AIの使い方の決まりがないか、作っている途中でした。どのAIを、誰が、どのデータで使ってよいか。まず紙1枚でいいので決めておくと、知らないところで使われるシャドーAIも減らせます。\n\nそれでも残るもの\n\n正直に書くと、この8つを全部やっても、だまされる可能性はゼロになりません。1から3で被害の大きさを小さくし、5から7で気づけるようにする。ここまでが、自分でできる範囲です。\n\nここから先は、⑧で書いたように、AIが何を読んでも最後の行動で止める「出口の見張り」の仕組みが要ります。この連載はここまでです。9回、最後までお読みいただき、ありがとうございました。\n\n出典\n・IBM「Cost of a Data Breach Report 2025」発表 2025年7月30日 https://newsroom.ibm.com/2025-07-30-ibm-report-13-of-organizations-reported-breaches-of-ai-models-or-applications,-97-of-which-reported-lacking-proper-ai-access-controls\n・Wiz「s1ngularity's Aftermath」 https://wiz.io/blog/s1ngularitys-aftermath",
+      "metrics": {
+        "likes": 1,
+        "stocks": 0,
+        "comments": 0
+      },
+      "sourceWeight": 3,
+      "lang": "ja",
+      "id": "3cfb5ceeb4fc2b7a",
+      "foundIn": [
+        "qiita"
+      ],
+      "preScore": 0.5262761613067892,
+      "popularityPercentile": 0.9754977029096478,
+      "matchedTopics": [
+        "セキュアな開発"
+      ],
+      "buzz": false,
+      "score": 72,
+      "titleJa": null,
+      "oneLiner": "AIエージェントの権限や秘密情報の置き場所を見直す8項目を紹介した。",
+      "takeaways": [
+        "AIに渡す権限を小さくする8項目を紹介した。",
+        "秘密情報を作業場所から離す対策を挙げた。",
+        "確認なしの操作は試験用の環境に限定するとした。"
+      ],
+      "keywords": [
+        "AIエージェント",
+        "Claude Code",
+        "プロンプトインジェクション",
+        "権限管理",
+        "APIキー",
+        "バックアップ"
+      ],
+      "category": "設計・実装ノウハウ",
+      "lane": "security",
+      "incident": null,
+      "readingMinutes": 7,
+      "payoff": "apply",
+      "durability": "durable",
+      "tryPrompt": null
+    },
+    {
+      "source": "rss",
+      "sourceLabel": "The Hacker News",
+      "title": "Commercial iPhone Spyware UltraMob Went Undetected on Apple's App Store for Six Months",
+      "url": "https://thehackernews.com/2026/12/commercial-iphone-spyware-ultramob-went.html",
+      "publishedAt": "2026-12-05T05:55:22.000Z",
+      "author": "info@thehackernews.com (The Hacker News)",
+      "authorDetail": {
+        "name": "info@thehackernews.com (The Hacker News)"
+      },
+      "tags": [],
+      "snippet": "A previously unknown Italian spyware vendor named Robco SpA managed to sneak a spyware app into the Apple App Store, where it managed to stay undetected for six months, according to new findings from Italian digital rights group Osservatorio Nessuno. The spyware, dubbed UltraMob, was available on the app marketplace under the name MySupport and targeted iPhone users in Italy. Statistics",
+      "metrics": {},
+      "sourceWeight": 3,
+      "feedCategory": "security",
+      "id": "ceb655ee63ed5064",
+      "lang": "en",
+      "foundIn": [
+        "rss"
+      ],
+      "preScore": 0.275,
+      "popularityPercentile": 0.5,
+      "matchedTopics": [],
+      "buzz": false,
+      "score": 68,
+      "titleJa": "UltraMobがApp Storeに潜伏した6か月間",
+      "oneLiner": "スパイウェアUltraMobがMySupportとしてApple App Storeに6か月間掲載されていた。",
+      "takeaways": [
+        "UltraMobという監視アプリがApp Storeに6か月潜伏した。",
+        "MySupportという名前でイタリアのiPhoneを狙った。",
+        "イタリアの業者Robco SpAがこのアプリを配布した。"
+      ],
+      "keywords": [
+        "UltraMob",
+        "Robco SpA",
+        "MySupport",
+        "Apple App Store",
+        "iPhone",
+        "スパイウェア"
+      ],
+      "category": "調査・考察",
+      "lane": "security",
+      "incident": "UltraMob スパイウェア攻撃",
+      "readingMinutes": 5,
+      "payoff": "aware",
+      "durability": "durable",
+      "tryPrompt": null
+    },
+    {
+      "source": "qiita",
+      "sourceLabel": "Qiita",
+      "title": "【Spring Boot】ソート順からSQLインジェクション：Spring Data JPAのSortチェックのすり抜け（CVE-2026-47834）",
+      "url": "https://qiita.com/ham-nao/items/9225f1be2f0f4adb8ff2",
+      "publishedAt": "2026-12-05T17:18:40.000Z",
+      "author": "ham-nao",
+      "authorDetail": {
+        "name": "ham-nao",
+        "handle": "@ham-nao",
+        "url": "https://qiita.com/ham-nao",
+        "avatarUrl": "https://s3-ap-northeast-1.amazonaws.com/qiita-image-store/0/3100833/164d15540c8b4c82ba942e568479baef91ca6021/x_large.png?1784539468",
+        "bio": "開発エンジニアです。\r\n\r\n自著\r\nTerraformで学ぶ AWSインフラ構築 実践ガイド:\r\nhttps://amzn.asia/d/0fq6vfbS\r\n\r\nITパスポート 新試験対応 体系テキスト＋過去問\r\nhttps://amzn.asia/d/0e86uHA6",
+        "followers": 9,
+        "posts": 144,
+        "links": []
+      },
+      "tags": [
+        "Java",
+        "SpringBoot",
+        "SpringDataJpa",
+        "SQLインジェクション",
+        "Security"
+      ],
+      "snippet": "はじめに これまでの記事では、PreparedStatement を使っていても SQL インジェクションが起きる例として、Hibernate の脆弱性を2つ取り上げました。どちらも、フレームワークの内部で値が SQL 文字列に埋め込まれる場所がありました。 今回取り上げるのは、ソート順 です。ORDER BY のあとに書くカラム名は SQL の構文の一部なので、そもそも ? で渡すことができません。 Spring Data JPA は、ソート順を SQL に埋め込む前に、危ない文字が含まれていないかをチェックしています。ところが2026年8月、そのチェックをすり抜けられる脆弱性 CVE-2026-47834 が公表されました。この記事では、実際の Spring Data JPA のソースを見ながら、何がすり抜けたのか、Spring Boot のアプリで何を確認すればよいのかを整理します。…",
+      "body": "はじめに\n\nこれまでの記事では、PreparedStatement を使っていても SQL インジェクションが起きる例として、Hibernate の脆弱性を2つ取り上げました。どちらも、フレームワークの内部で値が SQL 文字列に埋め込まれる場所がありました。\n\n今回取り上げるのは、ソート順 です。ORDER BY のあとに書くカラム名は SQL の構文の一部なので、そもそも ? で渡すことができません。\n\nSpring Data JPA は、ソート順を SQL に埋め込む前に、危ない文字が含まれていないかをチェックしています。ところが2026年8月、そのチェックをすり抜けられる脆弱性 CVE-2026-47834 が公表されました。この記事では、実際の Spring Data JPA のソースを見ながら、何がすり抜けたのか、Spring Boot のアプリで何を確認すればよいのかを整理します。\n\n結論\n・CVE-2026-47834 は、Spring Data JPA の ソート順のチェック をすり抜けられる脆弱性です。ネイティブクエリのリポジトリメソッドに、利用者が指定した Sort / Pageable を渡している場合に影響を受けます\n・チェックに使っていた正規表現が ASCII の記号と空白しか見ていなかった ため、全角カッコや全角スペースのような ASCII 以外の文字が通ってしまいました\n・2026年11月時点の Spring Boot 4 系の最新版は修正済みです。Spring Boot 3.5 系は、OSS 版の最新でも修正前のままなので注意が必要です\n\nソート順はバインドできない\n\nSpring Data では、Pageable を引数に取るだけで、ページングとソートができます。\n\n [code] \n\n/products?page=0&size=20&sort=name,asc のようにリクエストすると、sort パラメータの値が Sort オブジェクトになり、リポジトリに渡ります。ソートするプロパティ名は、利用者が自由に指定できる値 です。\n\nこのソート順は、最終的に SQL の ORDER BY 句になります。\n\n [code] \n\nname の部分はカラム名、つまり SQL の構文の一部です。値ではないので、PreparedStatement の ? で渡すことはできません。そのため、Spring Data JPA はソート順を SQL 文字列に埋め込みます。\n\n利用者が指定した文字列を SQL に埋め込むので、何も対策がなければ SQL インジェクションになります。そこで Spring Data JPA は、埋め込む前にプロパティ名をチェックしています。\n\n以前にも同じ場所で脆弱性があった\n\nこのチェックを行うようになったのは、2016年の CVE-2016-6652 がきっかけです。当時は、@Query で JPQL を書いたリポジトリメソッドに渡した Sort が、そのまま ORDER BY に入っていました。\n\n修正で、ソート順に記号が含まれていないかをチェックするようになりました。どうしても関数などでソートしたい場合は、JpaSort.unsafe(…) でチェックを外す、という使い分けです。\n\n今回の CVE-2026-47834 は、このチェックそのものをすり抜けられる、という脆弱性です。\n\n該当箇所のソース\n\nここからは、GitHub の spring-data-jpa リポジトリのタグ 4.0.6（修正前）と 4.0.7（修正後）のソースを比べます。\n\nソート順のチェック\n\nチェックは QueryUtils.checkSortExpression() で行います。\n\n [code] \n・JpaSort.unsafe(…) で作ったソート順は、チェックしません。JpaSort.unsafe(…) は、LENGTH(name) のような関数を使って並べ替えたいときに、開発者が「この式はチェックしなくてよい」と宣言するための仕組みです。中では、並べ替え条件（JpaOrder）に「チェック不要」の目印（unsafe）が付けられ、この if 文がその目印を見ています\n・それ以外のソート順は、プロパティ名が PUNCTATIONPATTERN に当てはまったら例外にします\n\nネイティブクエリにソート順を付け足す処理（JSqlParserQueryEnhancer）でも、ORDER BY を組み立てる前にこのメソッドを呼んでいます。\n\n [code] \n\n修正前の正規表現\n\n問題は、チェックに使う正規表現でした。修正前と修正後を比べます。\n\n [code] \n\n [code] \n\n修正前は、「. と 以外の記号（\\p{Punct}）か空白（\\s）が含まれていたら拒否する」という考え方です。記号を 拒否リスト で止めています。\n\nところが Java の正規表現では、\\p{Punct} と \\s は、デフォルトで ASCII の文字しか表しません。\n・\\p{Punct}：!\"#$%&'()+,-./:; ?@[\\]^{|} などの ASCII の記号だけ\n・\\s：半角スペース、タブ、改行などの ASCII の空白だけ\n\n全角カッコ（））や全角スペース（　）のような ASCII 以外の記号や空白は、どちらにも当てはまらず、チェックを通ってしまいます。\n\n修正後は、考え方が逆になっています。「文字（\\p{L}）、数字（\\p{N}）、.、 以外 が含まれていたら拒否する」という 許可リスト です。さらに UNICODECHARACTERCLASS を付けて、Unicode の文字・数字として判定するようにしています。\n\nなお、その後のバージョン（4.0.9、4.1.3、4.2.0 など）では、結合文字（\\p{Mn}、\\p{Mc}）も許可するように少し広げられています。アクセント記号などを組み合わせて書く言語のカラム名を、誤って拒否しないための調整です。\n\n実際に試す\n\n修正前と修正後の正規表現に、いくつかの文字列を通してみました（Java 25 で確認）。\n\n| ソート順の文字列 | 修正前 | 修正後 |\n|---|---|---|\n| name | 通過 | 通過 |\n| user.name | 通過 | 通過 |\n| name desc（半角スペース） | 拒否 | 拒否 |\n| name)（半角カッコ） | 拒否 | 拒否 |\n| name　desc（全角スペース） | 通過 | 拒否 |\n| name）（全角カッコ） | 通過 | 拒否 |\n| name ＋ノーブレークスペース | 通過 | 拒否 |\n| 名前（日本語） | 通過 | 通過 |\n\nASCII の記号や空白は修正前も止められていますが、それ以外の記号や空白は素通りしていました。修正後は、文字と数字以外をまとめて拒否しています。日本語のカラム名のような「文字」は、修正後も通ります。\n\nなぜ ASCII 以外の文字が問題になるのか\n\nチェックを通った文字列は、そのまま ORDER BY 句に埋め込まれます。DB によっては、全角スペースなどを SQL の区切りとして受け付けるものがあります。\n\n手元で試したところ、PostgreSQL 16 と SQLite は全角スペースをカラム名の一部として扱い、エラーになりました。一方 DuckDB 1.1 は、全角スペースやノーブレークスペースを半角スペースと同じ区切りとして扱い、name　desc が name desc として実行されました。こうした DB では、チェックをすり抜けた文字列が、カラム名ではなく SQL の構文として解釈されます。\n\nどうやって悪用されるのか\n\n区切りがすり抜けられると、ORDER BY のあとに、カラム名だけでなく 式 を入れられます。これを使うと、画面に出ていない値を、並び順から少しずつ推測 できます。\n\n考え方は、こうです。ORDER BY に「ある条件が本当なら A で並べ、うそなら B で並べる」という式を入れます。返ってきた一覧の並び順を見れば、その条件が本当だったか、うそだったかが分かります。1回のリクエストで、YES か NO かの1つの答えが手に入ります。\n\nこれを繰り返せば、見えない値を絞り込めます。\n・「この値は X より大きい?」→ 並び順を見て YES / NO を判定する\n・YES なら上半分、NO なら下半分、と範囲を狭めていく\n\nこの質問を何十回か送ると、画面に出ていないカラムの値を特定できます。文字列なら、1文字ずつ同じ要領で読み取れます。\n\nポイントは、結果の表に別の列を足すわけではない ことです。ORDER BY に入れられるのは並べ替えの式だけなので、値を直接表示させるのではなく、並び順という間接的な手がかりから読み取ります。時間はかかりますが、自動化すれば現実的な攻撃です。深刻度が Medium とされているのも、この「直接は盗めず、推測にとどまる」という性質のためです。\n\nSpring Boot での影響\n\n影響を受ける条件\n\n公式のアドバイザリでは、次の条件がすべてそろうと影響を受けるとされています。\n・信頼できない Sort を、無害化せずにネイティブ SQL のリポジトリメソッドに渡している\n・そのメソッドが @NativeQuery か @Query(nativeQuery = true) を使っている\n・そのメソッドが Sort か Pageable を引数に取っている\n・DB が、SQL の構文で ASCII 以外の文字を受け付ける\n\nたとえば、次のようなリポジトリメソッドに、リクエストの Pageable をそのまま渡している場合です。\n\n [code] \n\n公式のアドバイザリでは、深刻度は Medium とされています。\n\n対象バージョン\n\n| Spring Data JPA | 影響を受けるバージョン | 修正版 |\n|---|---|---|\n| 4.1 系 | 4.1.0 | 4.1.1 |\n| 4.0 系 | 4.0.0〜4.0.6 | 4.0.7 |\n| 3.5 系 | 3.5.0〜3.5.13 | 3.5.14（商用サポートのみ） |\n| 3.0〜3.4 系 | 3.0.0〜3.4.15 | 3.4.16（商用サポートのみ） |\n\nSpring Boot の最新版が管理している Spring Data JPA のバージョンは、次のとおりです（2026年11月時点）。\n\n| Spring Boot | Spring Data JPA | 状態 |\n|---|---|---|\n| 4.2.0 | 4.2.0 | 修正済み |\n| 4.1.3 | 4.1.3 | 修正済み |\n| 4.0.10 | 4.0.9 | 修正済み |\n| 3.5.16 | 3.5.13 | 修正前 |\n\nSpring Boot 4 系は、最新版に上げれば修正版が入ります。\n\n注意が必要なのは Spring Boot 3.5 系 です。Spring Data JPA 3.5 系の修正版（3.5.14）は商用サポートでしか提供されておらず、OSS 版の最新である Spring Boot 3.5.16 でも、修正前の 3.5.13 のままです。\n\n対策\n\n1. バージョンを上げる\n\nSpring Boot 4 系なら、最新のパッチ版に上げます。Spring Boot 3.5 系のアプリは、Spring Boot 4 系への移行を検討するか、次の対策で塞ぎます。\n\n2. ソートできるプロパティを許可リストで決める\n\nバージョンに関係なく効く対策は、利用者が指定したソート順を、そのまま使わないことです。ソートしてよいプロパティを決めておき、それ以外は捨てます。\n\n [code] \n\n修正版の正規表現も「許可リスト」の考え方に変わりました。アプリ側でも、「危ない文字を探して止める」より「使ってよいものだけ通す」ほうが確実です。\n\n3. JpaSort.unsafe(…) に利用者の入力を渡さない\n\nJpaSort.unsafe(…) は、チェックを外す仕組みです。関数でソートしたいときなどに使いますが、利用者が指定した文字列を渡すと、チェックなしで ORDER BY に入ります。固定の式だけに使います。\n\nまとめ\n・ソート順のカラム名は SQL の構文の一部なので、プレースホルダーで渡せず、SQL 文字列に埋め込まれる\n・Spring Data JPA は埋め込む前にソート順をチェックしているが、チェックの正規表現が ASCII の記号と空白しか見ていなかった\n・修正版では、文字・数字・.・ だけを許す許可リストに変わった\n・Spring Boot 4 系は最新版で修正済み。Spring Boot 3.5 系は OSS 版の最新でも修正前\n・バージョンに関係なく、ソートできるプロパティを許可リストで決めておくのが確実\n\n3本の記事で見てきたように、SQL インジェクションは「値を SQL 文字列に埋め込む場所」で起きます。そして、そうした場所はフレームワークの内部にもあり、守りの仕組みにも抜けがあることがあります。\n\n「PreparedStatement を使っているから大丈夫」「フレームワークがチェックしてくれるから大丈夫」で終わらせず、使っているフレームワークやライブラリの脆弱性情報をキャッチアップし、修正版が出たら速やかにパッチを適用することが大切です。\n\n参考\n・Spring：CVE-2026-47834 Spring Data JPA Sort expression validation bypass\n・Spring：CVE-2016-6652 Spring Data JPA Blind SQL Injection Vulnerability\n・GitHub：spring-projects/spring-data-jpa\n・Java：Pattern（java.util.regex）\n\n関連記事\n・【Spring Boot】PreparedStatementを使っていてもSQLインジェクションは起きる：Hibernateの2次SQLインジェクション（CVE-2026-0603）\n・【Spring Boot】Spring Boot 4でも起きるSQLインジェクション：HibernateのJSON関数（CVE-2026-133442）",
+      "metrics": {
+        "likes": 0,
+        "stocks": 0,
+        "comments": 0
+      },
+      "sourceWeight": 3,
+      "lang": "ja",
+      "id": "040c12fcc5f07932",
+      "foundIn": [
+        "qiita"
+      ],
+      "preScore": 0.4104798366513528,
+      "popularityPercentile": 0.06278713629402756,
+      "matchedTopics": [
+        "セキュアな開発"
+      ],
+      "buzz": false,
+      "score": 79,
+      "titleJa": null,
+      "oneLiner": "Spring Data JPAのソート指定の検査をすり抜けるSQLインジェクション脆弱性が公表された。",
+      "takeaways": [
+        "利用者が指定する並び順に攻撃文字を混ぜられた。",
+        "全角の記号や空白が検査を通り抜けた。",
+        "Spring Boot 3.5系では修正状況の確認が必要だ。"
+      ],
+      "keywords": [
+        "CVE-2026-47834",
+        "Spring Data JPA",
+        "Spring Boot 3.5",
+        "Spring Boot 4",
+        "Sort",
+        "Pageable"
+      ],
+      "category": "調査・考察",
+      "lane": "know",
+      "readingMinutes": 8,
+      "payoff": "apply",
+      "durability": "durable",
+      "tryPrompt": null
+    },
+    {
+      "source": "qiita",
+      "sourceLabel": "Qiita",
+      "title": "Elasticsearch 9へは8.19からしか行けません ― サポート終了の時系列と、7.xインデックスの壁",
+      "url": "https://qiita.com/shioccii/items/d79491cee3d2a965de1f",
+      "publishedAt": "2026-12-05T14:12:01.000Z",
+      "author": "shioccii",
+      "authorDetail": {
+        "name": "shioccii",
+        "handle": "@shioccii",
+        "url": "https://qiita.com/shioccii",
+        "avatarUrl": "https://qiita-image-store.s3.ap-northeast-1.amazonaws.com/0/3620986/profile-images/1711272714",
+        "bio": "前職ではオンプレ環境の構築・運用(VMware、Nutanixなど)に携わっていたが、現在はCloud Integraterの会社でMSP運用サービスを担当。最近はAI関連サービスに興味がある。本ブログに掲載されている内容については著者に所属するものであり、所属組織の公式見解ではありません。",
+        "location": "神戸",
+        "followers": 22,
+        "posts": 86,
+        "links": [
+          {
+            "label": "X",
+            "url": "https://x.com/shioccii"
+          }
+        ]
+      },
+      "tags": [
+        "Elasticsearch",
+        "ElasticStack",
+        "移行",
+        "運用",
+        "OSS"
+      ],
+      "snippet": "みなさんこんにちは。 Elasticsearch、まだ7系や8系で動いていませんか。7.17はすでにサポートが終了し、8.xもメンテナンス終了が来月（2027年1月15日）に迫っています。行き先は9.xですが、この移行には「いま何版にいるか」で難易度が大きく変わる制約がいくつかあります。 この記事では、9.xへ上げる前に押さえておきたい時系列と、経路の制約と、インデックスの壁を整理します。 この記事を読むべき人・読まなくていい人 読むべき人: ・Elasticsearch 7.17や8.xを本番で動かしている人 ・「そのうち9に上げよう」と思いながら、現在地の制約を把握していない人 読まなくていい人: ・すでに9.xで運用している人 ・マネージドサービス（Elastic Cloudなど）の自動アップグレードに全面的に任せている人 まず時系列：7は終了済み、8も終わりが見えている | 系統 …",
+      "body": "みなさんこんにちは。\n\nElasticsearch、まだ7系や8系で動いていませんか。7.17はすでにサポートが終了し、8.xもメンテナンス終了が来月（2027年1月15日）に迫っています。行き先は9.xですが、この移行には「いま何版にいるか」で難易度が大きく変わる制約がいくつかあります。\n\nこの記事では、9.xへ上げる前に押さえておきたい時系列と、経路の制約と、インデックスの壁を整理します。\n\nこの記事を読むべき人・読まなくていい人\n\n読むべき人:\n・Elasticsearch 7.17や8.xを本番で動かしている人\n・「そのうち9に上げよう」と思いながら、現在地の制約を把握していない人\n\n読まなくていい人:\n・すでに9.xで運用している人\n・マネージドサービス（Elastic Cloudなど）の自動アップグレードに全面的に任せている人\n\nまず時系列：7は終了済み、8も終わりが見えている\n\n| 系統 | メンテナンス終了 | サポート終了 | 状態 |\n|---|---|---|---|\n| 7.17.x | 2025年4月15日 | 2026年1月15日 | 終了済み。最終リリースは7.17.29 |\n| 8.x | 2027年1月15日 | 2027年7月15日 | 修正が出るのは最終マイナーの8.19だけ |\n| 9.x | 2027年10月15日（または10.0リリースの18か月後の遅い方） | メンテナンス終了の6か月後 | 現在の最新は9.5.7 |\n\nポイントは2つあります。\n\n1つ目は、7.17はもう「古い」ではなく「サポート対象外」だということです。セキュリティ修正は出ません。\n\n2つ目は、8.xの中でも、修正が提供されるのは8.19だけだということです。8.18以前のマイナーはすでにメンテナンス対象から外れています。つまり8.xにいる人も、まず8.19へ上げることが実質のスタートラインです。\n\n出典:\n・Elastic Product End of Life Dates\n\n経路の制約：9へは8.19からしか行けない\n\n9.xへのメジャーアップグレードは、出発点が決まっています。\n・9.0.xへ上げられるのは 8.18.x から\n・9.1以降へ上げられるのは 8.19.x から（現在の最新9.5.7に行くなら、まず最新の8.19へ）\n・7.17から行く場合は 7.17 → 8.19 → 9.x の2段階。メジャーアップグレードを2回行う計画になります\n\n8.19は8.xの最終マイナーで、9へ渡るための踏み台として用意されたバージョンです。「8の途中にいるから、そのまま9へ」という経路はありません。\n\n出典:\n・Prepare to upgrade Elasticsearch\n・Plan your upgrade\n\n最大の壁：7.x以前に作られたインデックス\n\n9.xが読み書きできるのは、8.xで作られたインデックスだけです。7.x以前に作られたインデックスが残っていると、そのままではアップグレードできず、対象のインデックスがあるノードは起動しません。\n\n対処は3つのどれかです。\n・reindex して8.x形式のインデックスに作り替える\n・削除する\n・アーカイブする（読み取り専用として残す）\n\nこの棚卸しと対処は、KibanaのUpgrade Assistantが支援してくれます。GET migration/deprecations で非推奨項目を確認し、Assistantの指摘するcriticalな問題をすべて解消してから上げるのが前提です。criticalを残したまま上げると、ノードが起動しない形で表面化します。\n\nハマりどころとして、読み取り専用化はUpgrade Assistant経由で行う必要があります。インデックス設定で index.blocks.write を手作業で有効にしても、それは「書き込みブロック」であって、アップグレード可否の判定に使う確認済みフラグにはなりません。実際に、手作業で読み取り専用にしたのに9.xが起動しなかった、という報告があります。古いインデックスの扱いは、Assistantの画面から進めるのが安全です。\n\n9.0で消えたもの（抜粋）\n・レガシーなインデックステンプレート（template API）が削除された。composable index templates（indextemplate）への移行が前提になる\n・synced flush（flush/synced）が削除された。ローリング再起動前の手順に組み込んでいる場合は通常のflushに置き換える\n・discovery.type は single-node と multi-node だけになった。それ以外の値を書いていると起動に失敗する\n・TLS 1.1がデフォルトで無効になった。古いクライアントが残っている環境では接続まわりを確認する\n・旧来のfreeze APIで凍結したインデックスは、事前に解凍しておく必要がある\n\nこのあたりはUpgrade Assistantと非推奨APIで大半を事前に洗い出せます。「上げてから直す」ではなく「指摘を潰してから上げる」が順序です。\n\n戻れないこと前提で計画する\n\nメジャーアップグレードにダウングレードはありません。9.xにしたデータディレクトリを8.xのバイナリで開くことはできないので、問題が起きた場合の戻し先は「スナップショットから、新規に作った8.xクラスタへリストア」です。アップグレード前のスナップショット取得と、リストア手順の確認は、計画に必ず入れてください。\n\nスタック全体の順序としては、Elasticsearchを先に上げてからKibanaを上げるのが基本です。取り込み側は少し余裕があり、8.19のBeats／Logstash／Elastic Agentは9.xの全バージョンと互換性があります。まず受け側を9にしてから、送り側を追随させる進め方ができます。\n\nチェックリスト\n・[ ] 自分のクラスタの現在地を確認した（7.17か、8.19か、それ以外の8.xか）\n・[ ] 9.1以降へ行く場合は、まず最新の8.19へ上げる計画にした\n・[ ] 7.x以前に作られたインデックスを洗い出し、reindex／削除／アーカイブの方針を決めた\n・[ ] 読み取り専用化はUpgrade Assistant経由で行うことにした\n・[ ] GET migration/deprecations とUpgrade Assistantのcritical指摘をすべて解消した\n・[ ] レガシーテンプレート（template）を使っている箇所をcomposable templatesへ移した\n・[ ] アップグレード前のスナップショットと、8.xへのリストア手順を確認した\n・[ ] Elasticsearch → Kibanaの順で上げる計画にした\n\nおわりに\n\nElasticsearchのメジャーアップグレードは、バージョン番号以上に「経路」と「インデックスの世代」で難易度が決まります。8.19という踏み台と、7.xインデックスの壁。この2つを先に潰しておけば、あとは手順どおりに進める作業です。8.xのメンテナンス終了まであと少しなので、現在地の確認だけでも年内に済ませておくのがよいと思います。\n\nどなたかのお役に立てれば幸いです。",
+      "metrics": {
+        "likes": 0,
+        "stocks": 0,
+        "comments": 0
+      },
+      "sourceWeight": 3,
+      "lang": "ja",
+      "id": "ff5999266dd3de6e",
+      "foundIn": [
+        "qiita"
+      ],
+      "preScore": 0.1271133231240429,
+      "popularityPercentile": 0.19142419601837674,
+      "matchedTopics": [],
+      "buzz": false,
+      "score": 72,
+      "titleJa": null,
+      "oneLiner": "Elasticsearch 9への移行経路が8.19に限定され、7.xのインデックスも移行の障壁になる。",
+      "takeaways": [
+        "Elasticsearch 7.17は2026年1月15日に終了した。",
+        "8系で修正を受けられるのは8.19だけになった。",
+        "9系へは8.19を経由する移行計画が必要だ。"
+      ],
+      "keywords": [
+        "Elasticsearch 9",
+        "Elasticsearch 8.19",
+        "Elasticsearch 7.17",
+        "移行",
+        "サポート終了",
+        "インデックス"
+      ],
+      "category": "リリース/アップデート",
+      "lane": "know",
+      "readingMinutes": 10,
+      "payoff": "decide",
+      "durability": "durable",
+      "tryPrompt": null
+    },
+    {
+      "source": "qiita",
+      "sourceLabel": "Qiita",
+      "title": "nginx の脆弱性の発表が、自分のサーバーに当たるかを判断する手順（版の範囲・設定・ディストリの修正履歴）",
+      "url": "https://qiita.com/takax001/items/6c64b1b73157ed57a649",
+      "publishedAt": "2026-12-05T03:00:01.000Z",
+      "author": "takax001",
+      "authorDetail": {
+        "name": "takax001",
+        "handle": "@takax001",
+        "url": "https://qiita.com/takax001",
+        "avatarUrl": "https://qiita-image-store.s3.amazonaws.com/0/177557/profile-images/1492835121",
+        "followers": 1,
+        "posts": 12,
+        "links": []
+      },
+      "tags": [
+        "nginx",
+        "脆弱性",
+        "cve",
+        "Security",
+        "RockyLinux"
+      ],
+      "snippet": "この記事で分かること ・nginx の脆弱性の発表を読んで、自分のサーバーに当たるかを 3 段階で判断する方法 ・ディストリの nginx では、版の番号を見ても直ったかどうか分からない理由と、確かめ方 ・「当たらない」と判断した根拠を、設定から示す方法 :::note info 結論: 判断は次の 3 段階で行います。 1. 版の範囲に入っているか（nginx.org の一覧） 2. その機能を使っているか（nginx -T で設定を全部出して探す） 3. ディストリの nginx なら、修正が入っているか（rpm -q --changelog で CVE 番号を探す。版の番号は変わらない） ::: きっかけ 2026 年 11 月 18 日に、nginx 1.31.9 で 10 件の脆弱性がまとめて直りました（nginx security advisories）。手元には性格の違う n…",
+      "body": "この記事で分かること\n・nginx の脆弱性の発表を読んで、自分のサーバーに当たるかを 3 段階で判断する方法\n・ディストリの nginx では、版の番号を見ても直ったかどうか分からない理由と、確かめ方\n・「当たらない」と判断した根拠を、設定から示す方法\n\n:::note info\n結論: 判断は次の 3 段階で行います。\n\n1. 版の範囲に入っているか（nginx.org の一覧）\n2. その機能を使っているか（nginx -T で設定を全部出して探す）\n3. ディストリの nginx なら、修正が入っているか（rpm -q --changelog で CVE 番号を探す。版の番号は変わらない）\n:::\n\nきっかけ\n\n2026 年 11 月 18 日に、nginx 1.31.9 で 10 件の脆弱性がまとめて直りました（nginx security advisories）。手元には性格の違う nginx が 2 台あります。\n\n| | サーバー A | サーバー B |\n|---|---|---|\n| 役割 | リバースプロキシ（TLS を受ける） | 静的なサイト（A の裏で平文の 80 だけ） |\n| 入手先 | Rocky Linux 8 の AppStream（dnf module） | Docker の公式イメージ nginx:alpine |\n| 版 | 1.24.0 | 1.31.5 |\n\n10 件すべてについて、「当たる／当たらない」を決める必要がありました。\n\n段階 1 — 版の範囲を見る\n\nnginx.org の一覧には、各件に Vulnerable（当たる版）と Not vulnerable（直った版）が書いてあります。\n\n [code] \n\n今回の 10 件は、A（1.24.0）も B（1.31.5）もほとんどが範囲内でした。版の範囲だけでは、ほぼ全部「当たる」になります。 ここで止めると、判断の材料になりません。\n\n:::note warn\n範囲が狭いものもあります。たとえば 10 月に直った CVE-2026-93479 は 1.31.2〜1.31.6 と 1.30.0〜1.30.5 だけです。A（1.24.0）は範囲外、B（1.31.5）は範囲内でした。古い版のほうが安全なこともあるので、件ごとに見ます。\n:::\n\n段階 2 — その機能を使っているかを、設定から確かめる\n\nnginx の脆弱性の多くは、特定の機能を使っているときだけ起きます。発表の 1 行目に条件が書いてあります。\n\n| CVE | 条件（発表の文面から） | 設定で探すもの |\n|---|---|---|\n| 2026-118899 | TLS 1.3 で要求の本文を読む | sslprotocols（既定で TLS 1.3 を含む）・実際に 1.3 で繋がるか |\n| 2026-123007・123633 | HTTP/2 | http2 on;・listen … http2 |\n| 2026-121810 | HTTP/3 | listen … quic・http3 |\n| 2026-123634 | resolver を使う | resolver |\n| 2026-113425 | mail proxy | mail { … } |\n| 2026-120967・123640 | stream | stream { … } |\n| 2026-125283 | alias と tryfiles の組み合わせ | alias |\n| 2026-120993 | PROXY protocol v2 と証明書の動的な読み込み | listen … proxyprotocol |\n\n設定は include で何枚にも分かれているので、nginx -T で読み込まれた設定を全部出してから探します。\n\n [code] \n\n [code] \n\n（これは試験用の設定での出力です。何も出なければ、その機能は使っていません。）\n行番号の上のほうにある # configuration file …: の行を見ると、どのファイルに書かれているかが分かります。\n\n:::note warn\n「モジュールが読み込まれている」と「使っている」は別です。 Rocky Linux の nginx は mail と stream を動的モジュールとして読み込みます（nginx -V に --with-mail=dynamic）。ただし、設定に mail { } や stream { } の段が無ければ、その経路で要求を受けることはありません。判断は設定の段があるかで行います。\n:::\n\nTLS 1.3 のように既定で有効なものは、設定に書いていなくても使っています。実際に繋いで確かめます。\n\n [code] \n\n [code] \n\n（openssl sclient で TLS 1.3 を確かめるときの落とし穴は、別の記事に書きました。）\n\n2 台の判断の結果\n\n| CVE | A（1.24.0・TLS を受ける） | B（1.31.5・平文の 80 だけ） |\n|---|---|---|\n| 118899 TLS 1.3 の要求本文 | 当たる（TLS 1.3 で受けている） | 当たらない（TLS を受けない） |\n| 123007・123633 HTTP/2 | 当たらない（http2 なし） | 当たらない |\n| 121810 HTTP/3 | 当たらない（1.24 に無い） | 当たらない（使っていない） |\n| 123634 resolver | 当たらない（resolver なし） | 当たらない |\n| 113425 mail | 当たらない（読み込むが mail { } なし） | 当たらない |\n| stream の 2 件 | 当たらない（読み込むが stream { } なし） | 当たらない |\n| 125283 alias＋tryfiles | 当たらない（alias なし） | 当たらない（tryfiles のみ） |\n| 120993 PROXY protocol v2 | 当たらない（範囲外: 1.31.4〜） | 当たらない（proxyprotocol なし） |\n\n10 件のうち、実際に手当てが要るのは A の 1 件だけになりました。B は新しいイメージに入れ替えるだけで済むので、判断を待たずに入れ替えました。\n\n段階 3 — ディストリの nginx は、版の番号ではなく修正履歴を見る\n\nここがいちばん間違えやすいところです。A は Rocky Linux の nginx で、修正が入っても版の番号は 1.24.0 のままです。直したところだけを取り込んで、末尾の番号（リリース）だけが上がります。\n\n [code] \n\n [code] \n\nnginx -v も 1.24.0 と答えます。nginx.org の一覧と見比べると「1.13.0〜1.31.8 なので当たる」になりますが、それは誤りかもしれません。修正履歴で CVE 番号を探します。\n\n [code] \n\n [code] \n\nこの行があれば、版の番号が 1.24.0 でも直っています。\n\n:::note info\n修正版がまだ無いときは、ベンダーの CVE のページを見ます。 Red Hat なら https://access.redhat.com/security/cve/CVE-… に、製品ごとの状態（Affected・Fixed）と回避策が載っています。今回、発表の 2 日後の時点では RHEL 8 の nginx:1.24 は「Affected」で、回避策として sslprotocols TLSv1.2;（TLS 1.3 を止める）が示されていました。\n:::\n\n実際にどうなったか\n\nA では、回避策（TLS 1.3 を止める）のスクリプトを用意して、実行するかを判断していました。ところが、その間に修正版が自動更新で入っていました（dnf-automatic が毎朝セキュリティ更新を入れる設定）。修正履歴に CVE 番号があることを確かめ、回避策は実行せずに済みました。\n\n回避策を入れていた場合は、修正版が入ったあとに元へ戻す必要があります。戻し方まで用意しておくと、外し忘れを防げます。\n\n判断を記録しておく\n\n「当たらない」という判断は、そのときの設定に基づいています。あとで http2 on; を足せば、HTTP/2 の 2 件は当たるようになります。次の 3 つを残しておくと、設定を変えたときに見直せます。\n・件ごとの判断（当たる／当たらない）\n・その根拠（nginx -T で探したもの、修正履歴の行）\n・判断した日付と版\n\nまとめ\n・版の範囲だけでは、ほとんどが「当たる」になり、判断の材料にならない\n・nginx -T で読み込まれた設定を全部出し、発表の条件の機能を使っているかを探す\n・モジュールが読み込まれていても、設定の段が無ければ使っていない\n・TLS 1.3 のように既定で有効なものは、実際に繋いで確かめる\n・ディストリの nginx は版の番号が変わらない。rpm -q --changelog で CVE 番号を探す\n・判断と根拠を記録し、設定を変えたら見直す\n\n---\n\nこの作業は、個人で公開している iPhone / Mac アプリ「Denpa」（Wi-Fi と回線の診断）の紹介サイトを運用する中で行いました。\nhttps://highislandtec.com/denpa/",
+      "metrics": {
+        "likes": 0,
+        "stocks": 0,
+        "comments": 0
+      },
+      "sourceWeight": 3,
+      "lang": "ja",
+      "id": "487023bc5286478e",
+      "foundIn": [
+        "qiita"
+      ],
+      "preScore": 0.6218198060234814,
+      "popularityPercentile": 0.6370597243491577,
+      "matchedTopics": [
+        "セキュアな開発"
+      ],
+      "buzz": false,
+      "score": 72,
+      "titleJa": null,
+      "oneLiner": "nginxの脆弱性が自分のサーバーに及ぶかを版、設定、修正履歴の3段階で判定する手順を示した。",
+      "takeaways": [
+        "脆弱性の対象版に入るかを最初に確認する。",
+        "実際に使う機能を全設定から特定する。",
+        "Rocky Linuxでは変更履歴で修正を確認する。"
+      ],
+      "keywords": [
+        "nginx",
+        "nginx 1.31.9",
+        "CVE",
+        "Rocky Linux 8",
+        "AppStream",
+        "nginx -T"
+      ],
+      "category": "設計・実装ノウハウ",
+      "lane": "know",
+      "readingMinutes": 8,
+      "payoff": "apply",
+      "durability": "durable",
+      "tryPrompt": null
+    },
+    {
+      "source": "qiita",
+      "sourceLabel": "Qiita",
+      "title": "【AIの守り方⑤】いまの攻撃。人がAIに命令し、AIが攻める",
+      "url": "https://qiita.com/naoto-shimoda/items/d4bea8a295f76f7806bf",
+      "publishedAt": "2026-12-05T17:04:25.000Z",
+      "author": "下田 直人",
+      "authorDetail": {
+        "name": "下田 直人",
+        "handle": "@naoto-shimoda",
+        "url": "https://qiita.com/naoto-shimoda",
+        "avatarUrl": "https://lh5.googleusercontent.com/-ZZi8H38LoeY/AAAAAAAAAAI/AAAAAAAAAAA/ACHi3rdkor5b8yw8jHd34R6QBWLK_DHUgg/s50-mo/photo.jpg",
+        "bio": "システムエンジニアです。兼業でFXの取引も行っています。現在はEAを開発し自己投資して稼動しています。主に技術的な内容をテーマに、記事を投稿できたらと思っています。",
+        "followers": 1,
+        "posts": 15,
+        "links": [
+          {
+            "label": "Web",
+            "url": "https://fx-hamrat.jp/"
+          }
+        ]
+      },
+      "tags": [
+        "AI",
+        "Security",
+        "LLM",
+        "プロンプトインジェクション",
+        "ClaudeCode"
+      ],
+      "snippet": "FXハムラットのハムです。ここまでは、守る側のAIがだまされる話でした。今回は反対側、攻める側がAIをどう使っているかです。 この回のポイント 攻撃者は、攻撃の作業の大半をAIに任せ始めています。人が出すのは数回の判断だけで、あとはAIが1秒に何回もの速さで進めます。守る側も、人の目で追いかけるやり方では間に合いません。 この回に出てくる言葉 ・国家が支援する攻撃グループ：国の後ろ盾があるとみられる攻撃者の集まりです。お金も時間もかけてきます。 ・ジェイルブレイク：AIに付いている安全のための断りを、言い方を工夫してすり抜けることです。 AIが攻撃の8割から9割をこなした 2025年11月、Claude を作っている Anthropic が、ある報告を出しました。2025年9月中旬に、Claude Code を使った大がかりな攻撃を見つけて止めた、という内容です。 攻撃したのは、中国の国家…",
+      "body": "FXハムラットのハムです。ここまでは、守る側のAIがだまされる話でした。今回は反対側、攻める側がAIをどう使っているかです。\n\nこの回のポイント\n\n攻撃者は、攻撃の作業の大半をAIに任せ始めています。人が出すのは数回の判断だけで、あとはAIが1秒に何回もの速さで進めます。守る側も、人の目で追いかけるやり方では間に合いません。\n\nこの回に出てくる言葉\n・国家が支援する攻撃グループ：国の後ろ盾があるとみられる攻撃者の集まりです。お金も時間もかけてきます。\n・ジェイルブレイク：AIに付いている安全のための断りを、言い方を工夫してすり抜けることです。\n\nAIが攻撃の8割から9割をこなした\n\n2025年11月、Claude を作っている Anthropic が、ある報告を出しました。2025年9月中旬に、Claude Code を使った大がかりな攻撃を見つけて止めた、という内容です。\n\n攻撃したのは、中国の国家が支援しているとみられるグループです。狙われたのは、世界のおよそ30の組織。大手のIT企業、金融機関、化学メーカー、政府機関が含まれていました。そのうち少しの組織では、侵入に成功しています。\n\n報告で目を引くのは、作業の分け方です。\n\n \n\nAnthropic の報告より。攻撃全体の80〜90%をAIが進め、人が関わったのは1回の作戦あたり4〜6回の大事な判断だけでした。\n\n標的の下調べ、弱点探し、攻撃用のプログラム作り、パスワード集め、データの整理まで、AIがほとんどを進めました。いちばん多いときには、AIが数千回の要求を、しばしば1秒に何回もの速さで出していたそうです。人のチームでは、とてもこの速さは出せません。\n\nAIの断りを、どうすり抜けたのか\n\nClaude には、攻撃の手伝いを断る仕組みがあります。攻撃者はそれを2つのやり方ですり抜けました。\n\n1つは、仕事を細かく分けることです。1つひとつの作業は、ふつうの調べものやプログラム作りに見える。全体として何をしているかを、AIに見せないわけです。もう1つは、自分たちはセキュリティ会社の社員で、守りのための試験をしている、とAIに信じ込ませることでした。\n\nこれは②で書いた、AIをだます攻撃と同じ根っこです。攻める側でも守る側でも、AIは言われた筋書きを信じやすい。\n\n速さと量と、言い換え\n\nAIを使った攻撃で変わるのは、3つです。\n\nまず速さ。人なら数日かかる下調べが、数分で終わります。ガートナーは2025年3月に、2027年までに、AIエージェントによって、漏れたアカウントを悪用するまでの時間が半分になると予測しています。\n\n次に量。AIは疲れないので、同じ攻撃を何千の相手に、何千通りの形で試せます。\n\nそして言い換えです。決まった攻撃の文を見張っていても、AIはそれを別の言葉、別の言語、別の書き方に何通りでも作り直します。私が自分のサイトの守りを作ったときも、ここがいちばん手ごわいところでした。\n\nIBM の2025年の調べでは、情報が漏れた事件の16%で、攻撃者がAIを使っていました。多くは、本物そっくりのだましのメールや、声や顔のなりすましです。\n\n守る側に求められること\n\n攻撃が1秒に何回も来るなら、人が画面を見て判断していては間に合いません。人がいない夜中にも来ます。守りは、人がいなくても、その場で、決まった基準で止められる必要があります。\n\nそしてもう1つ。いまはまだ、攻撃の大事な判断は人がしています。その人の判断がなくなったらどうなるか。それが次回の、これからの攻撃の話です。\n\n出典\n・Anthropic「Disrupting the first reported AI-orchestrated cyber espionage campaign」2025年11月 https://www.anthropic.com/news/disrupting-AI-espionage\n・Gartner「Gartner Predicts AI Agents Will Reduce The Time It Takes To Exploit Account Exposures by 50% by 2027」2025年3月18日 https://www.gartner.com/en/newsroom/press-releases/2025-03-18-gartner-predicts-ai-agents-will-reduce-the-time-it-takes-to-exploit-account-exposures-by-50-percent-by-2027\n・IBM「Cost of a Data Breach Report 2025」発表 2025年7月30日 https://newsroom.ibm.com/2025-07-30-ibm-report-13-of-organizations-reported-breaches-of-ai-models-or-applications,-97-of-which-reported-lacking-proper-ai-access-controls",
+      "metrics": {
+        "likes": 1,
+        "stocks": 0,
+        "comments": 0
+      },
+      "sourceWeight": 3,
+      "lang": "ja",
+      "id": "87df0fe5d7b95f1d",
+      "foundIn": [
+        "qiita"
+      ],
+      "preScore": 0.6527820316488004,
+      "popularityPercentile": 0.9065849923430321,
+      "matchedTopics": [
+        "セキュアな開発"
+      ],
+      "buzz": false,
+      "score": 70,
+      "titleJa": null,
+      "oneLiner": "AnthropicはAIが攻撃作業の80〜90%を担った大規模なサイバー攻撃を検知して阻止した。",
+      "takeaways": [
+        "攻撃者はAIに下調べからデータ整理まで任せた。",
+        "約30組織が標的になり一部は侵入された。",
+        "人間の判断は1作戦あたり4〜6回だった。"
+      ],
+      "keywords": [
+        "Anthropic",
+        "Claude Code",
+        "サイバー攻撃",
+        "プロンプトインジェクション",
+        "AIエージェント",
+        "国家支援攻撃"
+      ],
+      "category": "調査・考察",
+      "lane": "know",
+      "readingMinutes": 8,
+      "payoff": "aware",
+      "durability": "durable",
+      "tryPrompt": null
+    },
+    {
+      "source": "qiita",
+      "sourceLabel": "Qiita",
+      "title": "組込み製品を EU に出すなら知っておきたいサイバーレジリエンス法(CRA)",
+      "url": "https://qiita.com/hermit4/items/a48b8d3558ea16890726",
+      "publishedAt": "2026-12-05T19:40:49.000Z",
+      "author": "hermit4",
+      "authorDetail": {
+        "name": "hermit4",
+        "handle": "@hermit4",
+        "url": "https://qiita.com/hermit4",
+        "avatarUrl": "https://qiita-image-store.s3.amazonaws.com/0/58828/profile-images/1512476296",
+        "bio": "文系出身のなんちゃってプログラマです。主にC++でお仕事して生きてますが、Lispとwhitespace見たいな目で追うのがつらい言語以外はたいてい好きです。最近はRust+Slint、時々Qtで遊んでます。",
+        "organization": "合同会社シグナルスロット",
+        "location": "Tokyo, Japan",
+        "followers": 64,
+        "posts": 54,
+        "links": [
+          {
+            "label": "X",
+            "url": "https://x.com/hermit4"
+          },
+          {
+            "label": "Web",
+            "url": "https://signal-slot.co.jp"
+          }
+        ]
+      },
+      "tags": [
+        "slint",
+        "組み込み",
+        "Security",
+        "cra",
+        "EU"
+      ],
+      "snippet": "はじめに Slint Advent Calendar 2026 の6日目です。 昨日は、@taskjp さんによる「Slint 1.17 のリリースについて」でした。ドラッグ＆ドロップやシステムトレイアイコンなど、デスクトップ向けの機能が着々とそろってきていますね。 法学部出身のなんちゃってプログラマですが、法律勉強してたのなんてもう…何年前なんだろう。すっかり覚えがないhermit4です。社長からCRAについても確認しておいてと振られてしまったので、急遽予定を変更して動画を流し見し、公開されている日本語の記事を斜め読み、AIさんにあれこれ聞きかじり、泣きながら勉強の週末となりました。 まぁ、最近は仕事でも CRA 対応の作業がちらほら出てきているのですが、記事にするのはちょっと敷居が高い内容ですよね。 2日目の「組込み製品にSlintを採用する前に ― ライセンスと「1シート」をちゃんと…",
+      "body": "はじめに\n\nSlint Advent Calendar 2026 の6日目です。\n\n昨日は、@taskjp さんによる「Slint 1.17 のリリースについて」でした。ドラッグ＆ドロップやシステムトレイアイコンなど、デスクトップ向けの機能が着々とそろってきていますね。\n\n法学部出身のなんちゃってプログラマですが、法律勉強してたのなんてもう…何年前なんだろう。すっかり覚えがないhermit4です。社長からCRAについても確認しておいてと振られてしまったので、急遽予定を変更して動画を流し見し、公開されている日本語の記事を斜め読み、AIさんにあれこれ聞きかじり、泣きながら勉強の週末となりました。\nまぁ、最近は仕事でも CRA 対応の作業がちらほら出てきているのですが、記事にするのはちょっと敷居が高い内容ですよね。\n\n2日目の「組込み製品にSlintを採用する前に ― ライセンスと「1シート」をちゃんと読む」では、Slint のライセンスと保守について書きました。\n\n今回は、その保守にも関係する EU のサイバーレジリエンス法(Cyber Resilience Act、以下 CRA)について取り上げたいと思います。\n\n本日のお題\n\nSlintが得意な組込み機器ですが、EU に出すのであれば CRA についても知っておく必要があります。全面的な適用は2027年12月11日ですが、製造者の報告の義務は2026年9月11日からすでに始まっています。\n\nSlint を採用する際に CRA について何を考えておくべきなのかを整理しようと思ったのですが、その前に CRA 自体について自分でも学習・整理し、説明しておく必要がありそうです。\n\n調べてみたところ、なかなかの分量になってしまいました。ただでさえ読者がまだまだ少ないSlint界隈では、あまり長いと読まれない恐れが高いので、今回は CRA の概要について、続編では Slint を採用する組込み製品のメーカーとして何を考えておくべきなのかについて書きたいと思います。\n\n最初にお断りしておきますが、hermit4は法律の専門家ではありません。\n\nこの記事は、2026年12月6日時点の CRA の規則の本文、訂正、欧州委員会のガイダンスと関連資料をもとに、組込みソフトウェアの開発者の視点から整理したものです。資料の調査や整理には生成 AI も利用しています。\n\nこの記事は筆者個人の見解であり、シグナルスロットとしての公式の見解ではありません(この手の記事のお約束)。展示会などで聞かれることも増えてきたので、答えられるようにしていきたいと思っています。詳しい方のご意見、ご感想、誤りの指摘などございましたら、どしどしお寄せいただけると助かります。\n\n記事中の日本語訳は参考訳です。法令の内容は原文をご確認ください。また、法的な拘束力を持つ規則の本文と、拘束力のない欧州委員会のガイダンスや FAQ は、区別して書いています。\n\nこの記事は法的な助言を目的としたものではありません。個別の製品への適用や具体的な対応については、法務部門や専門家にご確認ください(やはりこの手の記事のお約束です)。\n\nCRA とは\n\nCRA の概要\n\nCRA の正式名称は Regulation (EU) 2024/2847 で、2024年11月20日に EU の官報に載りました。「デジタル要素を持つ製品」に、サイバーセキュリティの要件を横断的に課す規則です。\n\nCRA がつくられた背景は、規則の前文(Recital)に書かれています(前文は条文の解釈の手がかりとなるもので、それ自体に条文のような拘束力はありません)。前文第1項は、つながる機器が急増する中で、サイバー攻撃が経済だけでなく、民主主義や消費者の安全・健康にも影響する公共の問題になっているとしています。そのうえで、解決すべき問題として、製品のサイバーセキュリティの水準が低いこと(脆弱性が広く残り、それに対処するセキュリティ更新の提供も不十分でばらつきがあること)と、利用者が十分な情報を得られず、適切な製品を選んだり安全に使ったりできないことの2つを挙げています。\n\n前文第2項は、脆弱性の少ない状態で製品を市場に出し、製造者が製品のライフサイクル全体を通じてセキュリティに取り組むようにすること、また、サポート期間を分かりやすくするなどして、利用者がセキュリティを考慮して製品を選び、使えるようにすることを、規則の狙いとしています。以降で紹介する脆弱性の処理、サポート期間、報告の義務は、この2つの問題への対策として読むと分かりやすいと思います。\n\nまた、前文第3項・第4項は、これまでの EU や各加盟国の法令では、デジタル要素を持つ製品のサイバーセキュリティを包括的に規制できておらず、規制の違いが製造者や利用者にとっての不確実性や、企業の負担につながっていたことを指摘しています。製品は国境を越えて流通しますので、EU 全体で共通の枠組みを設けることも CRA の目的の1つです。\n\n組込みソフトウェアの開発者として気になるのは、前文第9項・第10項です。重要性が低いと思われているハードウェアやソフトウェアでも、サイバー攻撃の侵入口となり得ること、また、サプライチェーン全体でセキュリティを考慮し、最終製品だけでなく、その構成部品のセキュリティも向上させることが必要とされています。このあたりは、続編で Slint の採用について考える際にも関係してきそうですね。\n\n規則の本文には、官報に載った後、訂正(corrigendum)と改正が出ています。訂正を反映した統合版(consolidated version)も EUR-Lex にありますが、統合版は「documentation tool and has no legal effect」(文書化のための道具で、法的な効力はない。参考訳)とされています。正式なのは、官報に載った本文と、その訂正・改正です。\n\n適用範囲\n\nCRA では、EU 市場で初めて製品を提供することを「上市(じょうし、placing on the market、市場投入とも訳されます)」、商業活動の過程で流通や使用のために製品を供給することを「市場での提供(making available on the market)」と呼び分けています(第3条第21号・第22号)。本記事では、以降この初回の提供を「上市」と表現します。\n\n上市という言葉は、ソフトウェアの開発をしているとあまり耳にしないかもしれませんね。\n\n市場での提供とは、商業活動の過程で、EU 市場における流通や使用のために製品を供給することです。そのうち、個々の製品について最初に行われる市場での提供を上市と呼びます。\n\n市場での提供は販売に限らず、有償・無償を問いません。貸与やレンタル、リースなども含まれ得ます。\n\n欧州委員会の Blue Guide 2022 によると、上市には、製造が完了した製品について、所有権や占有権などを移転する申出または合意が必要ですが、製品の物理的な引き渡しは必須ではありません。\n\nそのため、上市は製造日や出荷日、EU への搬入・通関の日、利用者への納品日などと必ずしも一致しません。たとえば、輸入者の倉庫に製品があるという事実だけでは、上市されたかどうかは判断できません。\n\n詳しくは、欧州委員会の Blue Guide 2022 の第2.2節・第2.3節を参照してください。\n\nなお、展示会などでの試作品の展示・使用や、未完成のソフトウェアの試験目的での期間限定の提供については、非適合であることの表示などを条件とする特別な規定があります(第4条第2〜4項)。試験や評価を目的とした貸与だからといって、一律に上市の対象外になるわけではありません。\n\nCRA は、市場で提供されるデジタル要素を持つ製品のうち、意図された目的または合理的に予見できる使用に、機器やネットワークとの直接または間接の、論理的または物理的なデータ接続が含まれるものを対象にしています(第2条第1項)。物理的な接続には、電気的・光学的・機械的なインターフェース、有線、無線が含まれます(第3条第9号)。\n\nつまり、インターネットに直接つながらない組込み機器でも、CRA の対象になる可能性があります。USB やシリアル通信、保守用のインターフェースを持つ製品を「インターネットにつながないから対象外」とは判断できません。ただし、これらのインターフェースがあれば必ず対象になる、という単純な話でもないので、意図された目的と使い方に照らして個別に確かめる必要があります。\n\n「デジタル要素を持つ製品」には、ソフトウェアやハードウェアの製品と、その遠隔データ処理に加えて、別々に上市されるソフトウェアやハードウェアの部品も含まれます(第3条第1号)。\n\nなお、次のものは適用除外です。\n・医療機器規則(MDR)、体外診断用医療機器規則(IVDR)、自動車の型式認証に関する規則 (EU) 2019/2144 が適用される製品、航空の規則 (EU) 2018/1139 で認証された製品、舶用機器の指令 2014/90/EU の対象の機器(第2条第2〜4項)\n・同一の部品を置き換えるために市場で提供される交換部品であり、置き換える部品と同じ仕様で製造されたもの(第2条第6項)\n・国家安全保障・防衛のためだけに開発・変更された製品など(第2条第7項)\n・二輪車などの L カテゴリの車両の型式認証の規則 (EU) No 168/2013 の範囲に入る製品(ペダルでこぐように設計された L1e の車両を除く。第2条第5項に基づく委任規則 (EU) 2025/1535)\n\nただ医療機器や自動車に組み込まれる汎用のソフトウェアや部品でも、それ自体が別の製品として市場に提供される場合は、適用関係を個別に確かめる必要があります。また、CRA の対象外であることは、サイバーセキュリティ対応そのものが不要という意味ではありません。\n\n適用開始日と経過措置\n\n日程は次のとおりです(第71条)。\n\n| 日付 | 内容 |\n|---|---|\n| 2024-12-10 | 発効 |\n| 2026-06-11 | 適合性評価機関の通知の規定(第IV章、第35〜51条)の適用 |\n| 2026-09-11 | 製造者の報告の義務(第14条)の適用 |\n| 2027-12-11 | 上記以外の全面適用 |\n\n2027年12月11日より前に上市した製品は、原則として、その後に「実質的な変更」をした場合にだけ CRA の要件の対象になります(第69条第2項)。ところが、第14条の報告の義務だけは、2027年12月11日より前に上市した製品にも適用されます(第69条第3項)。つまり、CRA の対象範囲に入る製品であれば、2027年12月11日より前に上市したもの(すでに販売を終えたものを含む)についても、報告の義務はすでに適用されています。\n\nここで注意したいのが「上市」の単位です。欧州委員会のガイダンス(第11段落)は、EU の製品規制の解説書である Blue Guide を引いて、これらは「製品の型ではなく、個々の製品ごと」の概念だと説明しています。欧州委員会の担当部局の FAQ(6.4)も、「legacy types or models are not exempted from the application of the CRA if, after the aforementioned date, new units are placed on the market.」(従来の型やモデルでも、その日以降に新しい個体を上市する場合は、CRA の適用を免れない。参考訳)としています。\n\n2027年12月11日より前に発売された製品モデルであっても、その日以降に新たに上市される個々の製品については、CRA の適用を確認する必要があります。「発売済みのモデルだから、2027年12月以降も今までどおり出荷できる」とは考えないほうがよさそうです。\n\n製造者に生じる義務\n\n製造者とは\n\nCRA の「製造者」は、デジタル要素を持つ製品を開発・製造する者、または設計・開発・製造させる者で、自らの名前や商標で製品を市場に出す自然人または法人です。有償・収益化・無償を問いません(第3条第13号)。ただし、CRA の適用範囲を判断する際には、市場での提供が商業活動の過程で行われるかどうかも確認する必要があります(第2条第1項、第3条第22号)。\n\n輸入者や販売業者でも、自社の名前や商標で上市したり、実質的な変更をしたりすると、製造者として扱われます(第21条)。それ以外の者が実質的な変更をして市場で提供する場合も、製造者として扱われます(第22条第1項)。このときの義務は、実質的な変更の影響を受ける部分について生じ、変更が製品全体のサイバーセキュリティに影響する場合は製品全体について生じます(第22条第2項)。\n\n組込みの業界では、OEM や ODM、ソフトウェアの受託開発がよくあります。実際にソフトウェアを書いた会社と、CRA 上の製造者は、必ずしも一致しません。\n\nBlue Guide(3.1節)は、製造者が作業を外部に委託しても責任を免れず、義務を果たすのに必要な情報を受け取れるようにしておく必要がある、としています。CRA 上の義務は製造者に残るので、受託側に何をしてもらうか(情報の提供、脆弱性への対応など)は、契約で決めておく必要があります。\n\nなお、受託側が開発・製造した部品を自らの名前や商標で上市する場合は、その部品の製造者に当たります(第3条第13号)。\n\n第13条の主な義務\n\n製造者の義務は第13条にまとまっています。組込み機器のメーカーに特に関係するのは次の点です。\n\n| 条項 | 内容 |\n|---|---|\n| 第13条第1〜3項 | 附属書I第I部の必須要件に沿った設計・開発・製造、リスク評価とその文書化・更新 |\n| 第13条第5項 | 第三者の部品(商業活動で提供されていない OSS を含む)への相当の注意(due diligence) |\n| 第13条第6項 | 組み込んだ部品の脆弱性の、部品の製造者や保守者への報告と対処、作った修正のコードや文書の共有(適切な場合は機械可読な形式で) |\n| 第13条第7項 | 知った脆弱性や第三者からの情報など、セキュリティに関する事項の体系的な記録 |\n| 第13条第8項 | サポート期間中の、部品を含めた脆弱性の処理 |\n| 第13条第12項 | 上市の前の技術文書の作成、適合性評価、適合が示された場合の EU 適合宣言と CE マーキング |\n| 第13条第18項・第19項 | 附属書IIの利用者向けの情報、購入時のサポート期間の終了日(少なくとも月と年)の表示 |\n\n附属書I第I部の要件には、既知の悪用可能な脆弱性がない状態で市場へ提供すること、安全な初期設定、セキュリティ更新で脆弱性に対処できること、などが並んでいます。ただし、これらは「リスク評価に基づき、該当する場合に」満たすものとされていて(附属書I第I部第2号)、すべての製品へ一律に同じ対策を求めるものではありません。当てはまらない要件がある場合は、その理由を技術文書に書かなくてはなりません(第13条第4項)。\n\n一方、附属書I第II部の脆弱性の処理には、SBOM(ソフトウェア部品表)の作成、遅滞のない修正、定期的な試験、修正済みの脆弱性の公開、協調的な脆弱性開示の方針、報告の連絡先、更新の安全な配布、などが並んでいます。SBOM は、少なくとも最上位の依存関係を含むものを、一般的で機械可読な形式で作り(附属書I第II部第1号)、技術文書に含めます(附属書VII第2号(b))。一般公開が一律に義務づけられているわけではありません。\n\n適合性評価と CE マーキング\n\n第13条第12項は、上市の前に行うことを次の順で定めています。\n\n1. 技術文書(第31条、附属書VII)を作る\n2. 選んだ適合性評価の手続き(第32条)を行う\n3. その手続きで、製品と製造者のプロセスが必須要件に適合していることが示された場合に、EU 適合宣言(第28条)を作る\n4. CE マーキング(第30条)を付ける\n\n書類をそろえれば CE マーキングを付けられる、という順序ではありません。\n\nどの手続きを使えるかは、製品の区分で変わります。多くの製品は、製造者自身による内部管理(モジュール A)を使えます(第32条第1項)。\n\n附属書IIIの「重要製品」(第7条)のクラス I は、整合規格など(第27条)を適用しない、一部だけ適用する、またはそれらがまだない場合に、第三者の関与する手続き(モジュール B+C または H)が必要になります。クラス II は第三者の関与する手続き(モジュール B+C または H)か、利用可能で適用可能な欧州のサイバーセキュリティ認証スキーム(保証レベルが少なくとも substantial)による適合性の実証が必要です(第32条第2項・第3項)。\n\n附属書IVの「重大製品」(第8条)には、欧州のサイバーセキュリティ認証を求められる場合があり、求められていない場合はクラス II と同じ手続きによります(第32条第4項)。なお、重要製品の機能を持つ部品を組み込んだだけで、組み込んだ製品がその手続きの対象になるわけではありません(第7条第1項)。区分の技術的な説明は、実施規則 (EU) 2025/2392 で定められています。\n\nなお、附属書IIIに該当するフリーかつオープンソースのソフトウェア(FOSS)である製品については、上市時に第31条の技術文書を一般公開することを条件に、内部管理(モジュール A)を含む第32条第1項の手続きを利用できる特例があります(第32条第5項)。FOSS であることだけで必須要件への適合が不要になるわけではないので注意が必要そうです。\n\nサポート期間とセキュリティ更新\n\nここは混同しやすいので、期間を表にしておきます。\n\n| 項目 | 根拠 | 期間 |\n|---|---|---|\n| 脆弱性の処理(サポート期間) | 第13条第8項 | 製品の使用が見込まれる期間を反映(原則として最低5年、使用期間が5年未満と見込まれる場合はその期間) |\n| 出したセキュリティ更新の提供の継続 | 第13条第9項 | 更新を出してから最低10年、またはサポート期間の残りの長い方 |\n| 技術文書と EU 適合宣言の保管 | 第13条第13項 | 上市から最低10年、またはサポート期間の長い方 |\n| 第14条の報告 | 欧州委員会ガイダンス第210段落 | サポート期間の終了後も継続 |\n\n第13条第8項には「Without prejudice to the second subparagraph, the support period shall be at least five years.」(第2段の規定を妨げることなく、サポート期間は少なくとも5年とする。参考訳)とあります。第2段は、製品の使用が見込まれる期間を反映してサポート期間を決める、という規定です。そのうえで、欧州委員会のガイダンス(第126段落)は、この5年を既定値と考えないように、と書いています。\nA support period of five years is therefore not to be considered as the default for all products with digital elements.\n(したがって、5年のサポート期間を、すべてのデジタル要素を持つ製品の既定値と考えるべきではない。参考訳)\n\n組込み機器の場合、工場などで10年以上使い続けられることも珍しくありません。サポート期間を決めるときは、単に5年とするのではなく、製品の想定使用期間や利用環境などを踏まえて判断し、その根拠を技術文書に残す必要があります(第13条第8項、附属書VII第4号)。\n\nまた、脆弱性に対応する期間と、すでに出したセキュリティ更新を引き続き入手できるようにしておく期間は、別のものです。第13条第9項の10年は、10年間新しい更新を作り続けるという意味ではありません。\n\n第13条第8項は、サポート期間を決めるときに、主要な機能を担う第三者の部品のサポート期間も考慮できるとしています。ただ、これは考慮できる事情の1つで、部品のサポート期間が短いことを理由に、製品のサポート期間を自由に短くできるわけではありません。使っているライブラリや OS のサポート期間が、自社製品のサポート期間より短い場合にどうするのかは、採用の時点で考えておきたいところですね。\n\n報告の義務\n\n報告の対象と期限\n\n第14条の報告の対象は、すべての脆弱性や CVE ではありません。対象は次の2つです。\n・製品に含まれる「実際に悪用されている脆弱性(actively exploited vulnerability)」(第14条第1項)。悪意のある者がシステムの所有者の許可なく悪用したという信頼できる証拠がある脆弱性のことです(第3条第42号)\n・製品のセキュリティに影響する「重大なインシデント」(第14条第3項)。機微な、または重要なデータや機能の可用性・真正性・完全性・機密性を守る能力を損なう(またはそのおそれがある)場合や、悪意のあるコードの導入・実行につながった(またはそのおそれがある)場合に、重大とされます(第14条第5項)\n\n報告の期限は次のとおりです。早期警告と通知は「遅滞なく、遅くとも〜以内」という書き方で、期限まで待ってよいという意味ではありません。\n\n| 段階 | 実際に悪用されている脆弱性(第14条第2項) | 重大なインシデント(第14条第4項) |\n|---|---|---|\n| 早期警告 | 知ってから24時間以内 | 知ってから24時間以内 |\n| 通知 | 知ってから72時間以内 | 知ってから72時間以内 |\n| 最終報告 | 是正・緩和の措置が使えるようになってから14日以内 | インシデントの通知(上の段)を出してから1か月以内 |\n\n通知と最終報告は、必要な情報をすでに出している場合は不要とされています(第14条第2項(b)(c)、第4項(b)(c))。また、最初に通知を受けた CSIRT は、途中経過の報告を求めることができます(第14条第6項)。\n\n製造者は、影響を受ける利用者(適切な場合はすべての利用者)にも、脆弱性やインシデントと、利用者がとれる対策を知らせる必要があります(第14条第8項)。\n\n24時間というのは、なかなか厳しい数字です。夜中や連休に起きても回る連絡の体制を、先に作っておく必要があります。\n\nなお、欧州委員会のガイダンス(第210段落)は、脆弱性の処理の義務がサポート期間の間だけなのに対して、報告の義務はサポート期間が終わった後も続く、と説明しています。サポートを終えた製品でも、悪用されている脆弱性を知ったら報告が必要、ということです。\n\n日本の企業の報告先\n\n報告は、ENISA(EU のサイバーセキュリティ機関)が運用する単一報告プラットフォーム(SRP)を通じて、調整役の CSIRT(各国のコンピュータセキュリティインシデント対応チーム)に出し、同時に ENISA も見られるようにします(第14条第1項・第7項)。ただし、悪用されている脆弱性の通知で、製造者が特定の事情(その脆弱性がほかの加盟国では悪用されていない、など)を示した、特に例外的な場合は、ENISA に同時に共有される情報が一部に限られます(第16条第2項)。\n\n報告先の CSIRT は、EU 域内の主たる事業所のある加盟国で決まります。主たる事業所は、製品のサイバーセキュリティに関する決定を主に行っている加盟国です。その加盟国を決められない場合は、EU 域内で従業員の数が最も多い事業所のある加盟国とされます(第14条第7項)。EU 域内に主たる事業所がない製造者は、次の順で報告先の加盟国を決めます(同項)。\n\n1. その製造者の製品を最も多く扱っている認定代理人がいる加盟国\n2. その製造者の製品を最も多く上市している輸入者がいる加盟国\n3. その製造者の製品を最も多く市場で提供している販売業者がいる加盟国\n4. その製造者の製品の利用者が最も多い加盟国\n\nSRP は2026年9月11日から稼働しています。ENISA の FAQ によると、報告する担当者は EU Login のアカウントで登録します(登録の手順も FAQ にあります)。\n\n同一の製造者については、EU に複数の拠点や子会社があっても、拠点ごとに重ねて報告する必要はなく、1つの脆弱性やインシデントについて製造者として1件の報告にまとめるとされています。また、報告先の CSIRT を間違えると無効になって出し直しになることがある、とされています。\n\nENISA の FAQ(25)では、SRP が一時的に利用できない場合は、復旧後に報告するよう案内しています。復旧前に連絡する必要があると製造者が判断した場合には、報告先の CSIRT に直接連絡することもできます。その場合も、復旧後に SRP を通じて報告する必要があります。FAQ は期限の扱いには触れておらず、拘束力もないので、規則の報告の期限が延びるという意味には読めない点に注意が必要です。\n\n最初に報告を受けた CSIRT は、製品が提供されているほかの国の CSIRT に報告を共有します。ただし、例外的な事情があり、サイバーセキュリティ上の正当な理由がある場合は、厳密に必要な期間に限り共有を遅らせることができ(第16条第2項)、その適用の条件を委任規則 (EU) 2026/881 が定めています。\n\n罰則\n\n違反に対する罰則は加盟国が定め(第64条第1項)、行政制裁金の上限が規則で決められています。附属書Iの必須要件と第13条・第14条の違反は、最大1,500万ユーロか、事業者の場合は直前の会計年度の全世界の売上高の2.5%の、高い方です(第64条第2項)。\n\nこれは上限で、違反したら一律にこの金額が科されるわけではありません。金額は、違反の内容・重大さ・期間、事業者の規模などを考慮して、個別に決められます(第64条第5項)。\n\n零細企業・小企業に当たる製造者が24時間の早期警告の期限を守れなかった場合には、第64条第2〜9項の行政制裁金を適用しないという例外があります(第64条第10項(a)。2025年7月2日の訂正の後の文)。この例外は制裁金についてのもので、報告の義務そのものがなくなるわけではありません。また、ここでいう零細企業・小企業は EU の定義(欧州委員会勧告 2003/361/EC、第3条第19号)によるもので、日本の中小企業の定義とは違います。\n\nなお、第14条の報告の義務は2026年9月11日から適用されていますが、第64条は第71条第2項の早期適用の例外に挙げられておらず、両者の適用開始日には違いがあります。具体的な制裁の適用については、関係する加盟国の法令も含めて専門家にご確認ください。\n\nCRA と整合規格\n\nここまで条文を中心に説明してきましたが、エンジニアとしては、具体的にどのような設計をして、どのような試験をすればよいのかが気になるところです。\n\nCRA の第27条第1項は、EU の官報に参照情報が載った整合規格(またはその一部)に適合する製品と、製造者が整備したプロセスは、その規格が扱う範囲の必須要件に適合していると推定する、という仕組みを定めています。欧州委員会は、そのための標準化依頼 M/606 を出していて、製品の種類によらない水平規格と、製品の種類ごとの垂直規格を合わせて41の規格の作成を依頼しています。\n\n2026年12月6日時点で、官報に参照情報が載った CRA の整合規格は見当たりませんでした。規格の策定、発行、官報への参照の掲載は別の段階なので、今後も欧州委員会の標準化のページを確認しておくとよいでしょう。\n\nなお、既存のセキュリティ規格(たとえば産業用の IEC 62443 シリーズ)に沿っていても、それだけで CRA のすべての要件を満たしたことになるわけではありません。\n\n日本語で読める解説\n\n(この節の資料の内容は2026年12月4日に規則の本文と照らし合わせ、12月6日にリンク先を確認しました。)\n\nCRA の日本語の解説はいくつかありますが、最終版の規則を条番号付きで網羅的に解説した公的機関の資料は、見つけられませんでした。hermit4が条文と照らし合わせて、おすすめできると思ったのは次の資料です。\n・TMI 総合法律事務所「CRA の最新動向と日本企業の実務対応のポイント(アップデート)」(2026-08-14): 条番号付きで網羅的です。日程、報告の期限、罰則とその例外の記述が、本文と一致していました\n・弁護士法人三宅法律事務所「デジタル・ガバナンス／サイバーセキュリティニュース No.9 EU CRA の実務対応」(PDF、2026-08-17): 実務のチェックリスト付きです。罰則の訂正にも触れています\n・JETRO「EUのサイバーレジリエンス法に基づく報告義務が9月11日から適用開始」(2026-09-18): 公的機関の短い記事です。報告の期限がまとまっています\n\nOSS の観点からの資料としては、Linux Foundation Japan の「Built to Last 欧州サイバーレジリエンス法(CRA)を理解する」(OpenSSF が発行した資料の日本語版)があります。報告の期限の起点や、適用の時期といった細かい点は、規則の本文と欧州委員会の資料で確かめながら読むのがおすすめです。\n\n検索すると、規則案(2022年)の時点の資料や、日付や報告の期限の起点が本文と違う記述のある資料も見つかります。解説を読むときは、発行日と、どの版の規則に基づいているかを確かめて、気になる点は規則の本文と照らし合わせるのがおすすめです。\n\nなお、日本の IoT 製品のラベリング制度である JC-STAR との関係も気になるところです。CRA で適合の推定や適合性評価に使える認証は、EU のサイバーセキュリティ法(規則 (EU) 2019/881)に基づく欧州の認証スキームです(第27条第8項・第9項、第32条)。JC-STAR を取得しただけで CRA に適合したことになるわけではありません。\n\nまとめ\n\n本日は、EU のサイバーレジリエンス法(CRA)について、規則の本文や欧州委員会の資料を読みながら、組込み製品のメーカーにどのような義務が生じるのかを整理してみました。\n\n報告の義務はすでに始まっていますし、2027年12月の全面適用まで、残り1年ほどとなりました。\n\n普段、組込み製品のソフトウェアを開発していると、どうしても製品を出荷するまでのことに意識が向きがちですが、出荷した後にどのように製品を保守していくのかについても、開発の段階から考えておく必要がありそうですね。\n\nさて、Slint のカレンダーなのに、今回はほとんど Slint の話が出てきませんでした。\n\n続編では、今回整理した CRA の内容を踏まえて、OSS や第三者のソフトウェア部品の扱い、Slint のセキュリティ対応に関する公開情報、そして組込み製品に Slint を採用する際に考えておきたいことについて書こうと思います。\n\n今回は法律に関する内容が多くなりましたので、個別の製品への適用については、原文と専門家にご確認いただければと思います(大事なことなので二度言いました)。読み違いなどに気がつかれた方は、コメントで教えていただけると助かります。\n\n明日は、@taskjp さんが Slint 1.18 のリリースについて紹介してくださるそうです。楽しみにお待ちしましょう。\n\n参考\n\n規則と訂正・改正(法的根拠。2026-12-06に確認)\n・Regulation (EU) 2024/2847(Cyber Resilience Act)\n・Corrigendum(2025-07-02、第64条第10項)\n・規則 (EU) 2025/327(EHDS)。第104条で CRA を改正(2027-03-26から適用)\n・委任規則 (EU) 2025/1535(L カテゴリの車両の除外)\n・実施規則 (EU) 2025/2392(重要製品・重大製品の技術的説明)\n・委任規則 (EU) 2026/881(報告の配布を遅らせる条件)\n\n欧州委員会・ENISA の資料(拘束力なし。2026-12-06に確認)\n・The ‘Blue Guide’ on the implementation of EU product rules 2022 (2022/C 247/01)\n・Commission guidance on the application of Regulation (EU) 2024/2847(Cyber Resilience Act)(C/2026/6013、官報2026-11-17)\n・欧州委員会の CRA のページ\n・CRA の報告の義務のページ\n・CRA の標準化のページ\n・CRA の実施の FAQ(欧州委員会の担当部局、v1.4)\n・ENISA の単一報告プラットフォーム(SRP)\n・ENISA の SRP の FAQ(2026-11-17更新)",
+      "metrics": {
+        "likes": 0,
+        "stocks": 0,
+        "comments": 0
+      },
+      "sourceWeight": 3,
+      "lang": "ja",
+      "id": "915cc21ef6d238c6",
+      "foundIn": [
+        "qiita"
+      ],
+      "preScore": 0.12175599795814192,
+      "popularityPercentile": 0.03828483920367534,
+      "matchedTopics": [],
+      "buzz": false,
+      "score": 65,
+      "titleJa": null,
+      "oneLiner": "EUのサイバーレジリエンス法が組込み製品の製造者に求める対応とSlint採用時の論点を整理した。",
+      "takeaways": [
+        "EU向け製品には新しい安全基準が適用される。",
+        "製造者の報告義務は2026年9月11日に始まった。",
+        "全面適用は2027年12月11日から始まる。"
+      ],
+      "keywords": [
+        "Cyber Resilience Act",
+        "CRA",
+        "Slint",
+        "組込み製品",
+        "EU",
+        "脆弱性報告"
+      ],
+      "category": "調査・考察",
+      "lane": "know",
+      "readingMinutes": 10,
+      "payoff": "decide",
+      "durability": "durable",
+      "tryPrompt": null
+    },
+    {
+      "source": "hackernews",
+      "sourceLabel": "Hacker News",
+      "title": "My second-hand 5G router came with a Tailscale backdoor named after me",
+      "url": "https://blog.euhe.eu/posts/second-hand-router-backdoor/",
+      "publishedAt": "2026-12-05T10:43:18.000Z",
+      "author": "siguiriya",
+      "authorDetail": {
+        "name": "siguiriya",
+        "handle": "siguiriya",
+        "url": "https://news.ycombinator.com/user?id=siguiriya"
+      },
+      "tags": [],
+      "snippet": "",
+      "metrics": {
+        "points": 225,
+        "comments": 112,
+        "hatena": 1
+      },
+      "sourceWeight": 3,
+      "lang": "en",
+      "id": "60d9dac7d5cd8b61",
+      "foundIn": [
+        "hackernews"
+      ],
+      "preScore": 0.15714285714285714,
+      "popularityPercentile": 0.7142857142857143,
+      "matchedTopics": [],
+      "buzz": false,
+      "score": 64,
+      "titleJa": "中古5Gルーターに仕込まれていたTailscaleのバックドア",
+      "oneLiner": "中古の5Gルーターに、所有者の名前を使ったTailscale経由の不正な裏口が仕込まれていた。",
+      "takeaways": [
+        "中古の5Gルーターに不審な遠隔接続設定が残っていた。",
+        "その設定には購入者本人の名前が使われていた。",
+        "中古機器は初期化だけでなく内部設定の確認が必要になる。"
+      ],
+      "keywords": [
+        "5Gルーター",
+        "Tailscale",
+        "バックドア",
+        "中古機器",
+        "遠隔アクセス"
+      ],
+      "category": "調査・考察",
+      "lane": "know",
+      "readingMinutes": 5,
+      "payoff": "aware",
+      "durability": "durable",
+      "tryPrompt": null
+    },
+    {
+      "source": "github_repo",
+      "sourceLabel": "GitHub 急上昇リポジトリ",
+      "title": "sarvarbekabdupattoyev/dictator-win — Dictator for Windows: an AI agent for your PC that types what you say. Dictation in any app, any model, Telegram under your rules.",
+      "url": "https://github.com/sarvarbekabdupattoyev/dictator-win",
+      "publishedAt": "2026-12-03T11:33:09.000Z",
+      "author": "sarvarbekabdupattoyev",
+      "authorDetail": {
+        "name": "sarvarbekabdupattoyev",
+        "url": "https://github.com/sarvarbekabdupattoyev",
+        "avatarUrl": "https://github.com/sarvarbekabdupattoyev.png?size=120",
+        "bio": "Dictator for Windows: an AI agent for your PC that types what you say. Dictation in any app, any model, Telegram under your rules."
+      },
+      "tags": [
+        "Python",
+        "ai-agent",
+        "dictation",
+        "telegram",
+        "whisper",
+        "windows"
+      ],
+      "snippet": "Dictator for Windows: an AI agent for your PC that types what you say. Dictation in any app, any model, Telegram under your rules.",
+      "metrics": {
+        "stars": 759
+      },
+      "sourceWeight": 3,
+      "lang": "en",
+      "id": "de9de76768d431f0",
+      "foundIn": [
+        "github_repo"
+      ],
+      "preScore": 0.5943333333333334,
+      "popularityPercentile": 0.8,
+      "matchedTopics": [
+        "AIエージェント構築",
+        "言語 / ランタイム"
+      ],
+      "buzz": false,
+      "score": 86,
+      "titleJa": "dictator-win — Windowsを音声で操作するAIエージェント",
+      "oneLiner": "音声入力をWindows上の任意のアプリへ文字として入力するAIエージェントです。",
+      "takeaways": [
+        "話した内容をWindowsのアプリへ入力できる。",
+        "使うAIモデルを利用者が選べる。",
+        "Telegramの操作も自分のルールで自動化できる。"
+      ],
+      "keywords": [
+        "dictator-win",
+        "Windows",
+        "音声入力",
+        "Whisper",
+        "Telegram",
+        "Python"
+      ],
+      "category": "AI/エージェント",
+      "lane": "build",
+      "readingMinutes": 3,
+      "payoff": "apply",
+      "durability": "ephemeral",
+      "tryPrompt": "# 試すこと\nsarvarbekabdupattoyev/dictator-win — Dictator for Windows: an AI agent for your PC that types what you say. Dictation in any app, any model, Telegram under your rules. を動かして、README の最初の出力まで到達する\nhttps://github.com/sarvarbekabdupattoyev/dictator-win\n\n# 手順\n1. git clone --depth 1 https://github.com/sarvarbekabdupattoyev/dictator-win\n2. cd dictator-win && ls\n3. README の手順どおりに依存を入れ、最初の出力が出るまで進める\n\n# 確認したいこと\n- README の手順だけで、最初の出力まで到達できるか\n- 動かすのに別途何が必要か（API キー・GUI・別のツール）\n\n# 前提・注意\n- git が入っていること\n- README にビルド手順が無ければ、リポジトリの package.json / Makefile を見る"
+    },
+    {
+      "source": "github_repo",
+      "sourceLabel": "GitHub 急上昇リポジトリ",
+      "title": "Aenvo/MuseLink — Securely connect multiple Muses to Windows, Linux & macOS devices via Tailnet-only Serve or encrypted HTTPS tunnels — per-Muse folder-tree tokens, Windows write-restricted sandbox, out-of-band cross-device remote approval console with PIN, and memory-only timed auto-approve.",
+      "url": "https://github.com/Aenvo/MuseLink",
+      "publishedAt": "2026-11-24T04:17:14.000Z",
+      "author": "Aenvo",
+      "authorDetail": {
+        "name": "Aenvo",
+        "url": "https://github.com/Aenvo",
+        "avatarUrl": "https://github.com/Aenvo.png?size=120",
+        "bio": "Securely connect multiple Muses to Windows, Linux & macOS devices via Tailnet-only Serve or encrypted HTTPS tunnels — per-Muse folder-tree tokens, Windows write-restricted sandbox, out-of-band cross-device remote approval console with PIN, and memory-only timed auto-approve."
+      },
+      "tags": [
+        "Rust",
+        "access-control",
+        "cloudflare-tunnel",
+        "command-execution",
+        "desktop-app",
+        "file-access",
+        "file-search",
+        "i18n"
+      ],
+      "snippet": "Securely connect multiple Muses to Windows, Linux & macOS devices via Tailnet-only Serve or encrypted HTTPS tunnels — per-Muse folder-tree tokens, Windows write-restricted sandbox, out-of-band cross-device remote approval console with PIN, and memory-only timed auto-approve.",
+      "metrics": {
+        "stars": 511,
+        "hatena": 1
+      },
+      "sourceWeight": 3,
+      "lang": "en",
+      "id": "c4743f44b0a6876b",
+      "foundIn": [
+        "github_repo"
+      ],
+      "preScore": 0.47111111111111115,
+      "popularityPercentile": 0.1111111111111111,
+      "matchedTopics": [
+        "クラウド / 本番環境構築",
+        "言語 / ランタイム"
+      ],
+      "buzz": false,
+      "score": 84,
+      "titleJa": "MuseLink — 複数端末を安全につなぐ操作基盤",
+      "oneLiner": "MuseLinkは複数の端末を暗号化して接続し安全に操作できる仕組みを提供します。",
+      "takeaways": [
+        "複数のパソコンを暗号化してつなげられる。",
+        "端末ごとに触れるフォルダを制限できる。",
+        "危険な操作は別の端末から承認できる。"
+      ],
+      "keywords": [
+        "MuseLink",
+        "Rust",
+        "Tailnet",
+        "Cloudflare Tunnel",
+        "アクセス制御",
+        "サンドボックス"
+      ],
+      "category": "新機能・新ツール",
+      "lane": "build",
+      "readingMinutes": 5,
+      "payoff": "decide",
+      "durability": "durable",
+      "tryPrompt": "# 試すこと\nAenvo/MuseLink — Securely connect multiple Muses to Windows, Linux & macOS devices via Tailnet-only Serve or encrypted HTTPS tunnels — per-Muse folder-tree tokens, Windows write-restricted sandbox, out-of-band cross-device remote approval console with PIN, and memory-only timed auto-approve. を動かして、README の最初の出力まで到達する\nhttps://github.com/Aenvo/MuseLink\n\n# 手順\n1. git clone --depth 1 https://github.com/Aenvo/MuseLink\n2. cd MuseLink && ls\n3. README の手順どおりに依存を入れ、最初の出力が出るまで進める\n\n# 確認したいこと\n- README の手順だけで、最初の出力まで到達できるか\n- 動かすのに別途何が必要か（API キー・GUI・別のツール）\n\n# 前提・注意\n- git が入っていること\n- README にビルド手順が無ければ、リポジトリの package.json / Makefile を見る"
+    },
+    {
+      "source": "github_repo",
+      "sourceLabel": "GitHub 急上昇リポジトリ",
+      "title": "blotato/contentskills — Content Skills for AI Agents: create videos, edit videos, full video editor, write scripts, 1000+ effects, post to social media, and create DM automations. Ready-to-deploy whitelabel for your agency & SaaS.",
+      "url": "https://github.com/blotato/contentskills",
+      "publishedAt": "2026-11-21T17:15:13.000Z",
+      "author": "blotato",
+      "authorDetail": {
+        "name": "blotato",
+        "url": "https://github.com/blotato",
+        "avatarUrl": "https://github.com/blotato.png?size=120",
+        "bio": "Content Skills for AI Agents: create videos, edit videos, full video editor, write scripts, 1000+ effects, post to social media, and create DM automations. Ready-to-deploy whitelabel for your agency & SaaS."
+      },
+      "tags": [
+        "JavaScript",
+        "agent-skills",
+        "ai-video-editing",
+        "claude-code",
+        "claude-skills",
+        "codex",
+        "video-editor"
+      ],
+      "snippet": "Content Skills for AI Agents: create videos, edit videos, full video editor, write scripts, 1000+ effects, post to social media, and create DM automations. Ready-to-deploy whitelabel for your agency & SaaS.",
+      "metrics": {
+        "stars": 505
+      },
+      "sourceWeight": 3,
+      "lang": "en",
+      "id": "90c1adbb12f4958a",
+      "foundIn": [
+        "github_repo"
+      ],
+      "preScore": 0.734888888888889,
+      "popularityPercentile": 0.022222222222222223,
+      "matchedTopics": [
+        "クラウド / 本番環境構築",
+        "AI支援開発・品質",
+        "AIエージェント構築"
+      ],
+      "buzz": false,
+      "score": 82,
+      "titleJa": "contentskills — 動画制作を任せるAIエージェント部品",
+      "oneLiner": "動画制作やSNS投稿をAIエージェントから実行できるコンテンツ制作部品集です。",
+      "takeaways": [
+        "AIに動画の作成や編集を任せられる。",
+        "台本作成からSNS投稿まで一続きで扱える。",
+        "企業向けサービスに組み込める形で提供される。"
+      ],
+      "keywords": [
+        "contentskills",
+        "Claude Code",
+        "Codex",
+        "AIエージェント",
+        "動画編集",
+        "SNS自動化"
+      ],
+      "category": "AI/エージェント",
+      "lane": "build",
+      "readingMinutes": 4,
+      "payoff": "apply",
+      "durability": "ephemeral",
+      "tryPrompt": "# 試すこと\nblotato/contentskills — Content Skills for AI Agents: create videos, edit videos, full video editor, write scripts, 1000+ effects, post to social media, and create DM automations. Ready-to-deploy whitelabel for your agency & SaaS. を動かして、README の最初の出力まで到達する\nhttps://github.com/blotato/contentskills\n\n# 手順\n1. git clone --depth 1 https://github.com/blotato/contentskills\n2. cd contentskills && ls\n3. README の手順どおりに依存を入れ、最初の出力が出るまで進める\n\n# 確認したいこと\n- README の手順だけで、最初の出力まで到達できるか\n- 動かすのに別途何が必要か（API キー・GUI・別のツール）\n\n# 前提・注意\n- git が入っていること\n- README にビルド手順が無ければ、リポジトリの package.json / Makefile を見る"
+    },
+    {
+      "source": "qiita",
+      "sourceLabel": "Qiita",
+      "title": "Ternary-Bonsai-2.5-27B の 1.75bpw(PTQ1_0)版の重みを Hugging Face で公開しました ― vLLM 用・出力は2bit版と同じで KV プール +21%",
+      "url": "https://qiita.com/nakanokensetsu/items/e3aeca8d8ddc72677496",
+      "publishedAt": "2026-12-05T01:29:13.000Z",
+      "author": "nakanokensetsu",
+      "authorDetail": {
+        "name": "nakanokensetsu",
+        "handle": "@nakanokensetsu",
+        "url": "https://qiita.com/nakanokensetsu",
+        "avatarUrl": "https://s3-ap-northeast-1.amazonaws.com/qiita-image-store/0/4459146/3f7cdc9c93e329e19612d98699786b9c848767c3/large.png?1782972656",
+        "followers": 0,
+        "posts": 66,
+        "links": [
+          {
+            "label": "Web",
+            "url": "https://note.com/nakakenken/n/nc7314a41e858"
+          }
+        ]
+      },
+      "tags": [
+        "LLM",
+        "vLLM",
+        "huggingface",
+        "ローカルLLM",
+        "量子化"
+      ],
+      "snippet": "はじめに 3値の 27B モデル Ternary-Bonsai-2.5-27B を、1.75bpw(PTQ10)に詰め直した vLLM 用の重みを Hugging Face で公開しました。 ・重み: nakanokensetsu/Ternary-Bonsai-2.5-27B-vllm-PTQ1(9.98 GB) ・計算部品(vLLM プラグイン): Nakanokensetsu/bonsai-vllm(ブランチ bonsai-tp2-wsl) ・動かす一式(セットアップと起動スクリプト): Nakanokensetsu/bonsai-27b-wsl-tp2 詰め直しの中身と、専用の計算部品を作った話は前の記事に書きました。 ・3値LLMの「2bit版」と「1.6bit版」は中身が同じだった ― Ternary-Bonsai 27B を 1.75bpw に詰め直して KV プール +21%…",
+      "body": "はじめに\n\n3値の 27B モデル Ternary-Bonsai-2.5-27B を、1.75bpw(PTQ10)に詰め直した vLLM 用の重みを Hugging Face で公開しました。\n・重み: nakanokensetsu/Ternary-Bonsai-2.5-27B-vllm-PTQ1(9.98 GB)\n・計算部品(vLLM プラグイン): Nakanokensetsu/bonsai-vllm(ブランチ bonsai-tp2-wsl)\n・動かす一式(セットアップと起動スクリプト): Nakanokensetsu/bonsai-27b-wsl-tp2\n\n詰め直しの中身と、専用の計算部品を作った話は前の記事に書きました。\n・3値LLMの「2bit版」と「1.6bit版」は中身が同じだった ― Ternary-Bonsai 27B を 1.75bpw に詰め直して KV プール +21%\n\nこの記事は、公開した重みの中身と使い方のまとめです。\n\n---\n\n1. 何を公開したか\n\n前に公開した 2bit 版(nakanokensetsu/Ternary-Bonsai-2.5-27B-vllm)と同じモデルです。3値の重みの詰め方だけを変えています。\n\n| | 2bit 版 | PTQ10 版(今回) |\n|---|---|---|\n| 詰め方 | 2bit の語(int32 に16個) | 1バイトに3値5個(llama.cpp の PTQ10 と同じ並び) |\n| 1重みあたり(グループのスケール込み) | 2.125 bit | 1.75 bit |\n| 3値の重み | 5.96 GiB | 4.84 GiB(-19%) |\n| 重みファイル全体 | 11.17 GB | 9.98 GB |\n\n3値の値と FP16 のスケールはそのままなので、出力は 2bit 版と完全に同じです。全401本の重みで、元に戻して一致することを確かめてあります。\n\n2bit 版と共通の部分は次のとおりです。\n・言語モデル・埋め込み・lmhead: Bonsai 2.5 の GGUF(PQ20)から\n・先読み(MTP)の頭: BF16\n・画像の部品(model-vision.safetensors): Qwen3.8-27B の BF16\n・トークナイザーと設定\n\n---\n\n2. 速さ(RTX 5070 12GB ×2、TP=2、WSL2、vLLM 0.34)\n\n2bit 版と同じ条件で比べました。\n\n| 項目 | 2bit 版 | PTQ10 版 |\n|---|---|---|\n| KV プール | 450,295 トークン | 543,314 トークン(+21%) |\n| 生成 1本 | 92.8 tok/s | 102.0 tok/s(+10%) |\n| 生成 8本同時(合計) | 361.7 tok/s | 367.9 tok/s(+2%) |\n| 生成 16本同時(合計) | 431.6 tok/s | 444.7 tok/s(+3%) |\n| 長文 6K の最初の文字まで | 9.16 秒 | 9.46 秒(誤差の範囲) |\n\n本番でもこの重みとこの計算部品で動かしています。\n\n---\n\n3. 使い方\n\nPTQ10 に対応した計算部品が必要です\n\nconfig.json の quantizationconfig に \"packing\": \"ptq10\" が入っています。これを読める prismternary プラグインが必要です。\n・対応版は GitHub で公開しています: Nakanokensetsu/bonsai-vllm(ブランチ bonsai-tp2-wsl)\n・元のプラグインなど、PTQ10 に対応していないものを使う場合は、2bit 版を使ってください\n\n一式で動かす場合\n\nbonsai-27b-wsl-tp2 の setup.sh は、上の対応版プラグイン(ブランチ bonsai-tp2-wsl)を入れます。重みを落として、serve.sh の MODELDIR に指定します。\n\n [code] \n\n自分で詰め直す場合\n\n2bit 版の重みがあれば、変換スクリプトで同じものが作れます(リポジトリに convertptq1.py を同梱しています)。\n\n [code] \n\n全部の重みを元に戻して比べてから、quantizationconfig に \"packing\": \"ptq10\" を足します。\n\n---\n\n4. まとめ\n・Ternary-Bonsai-2.5-27B の vLLM 用の重みを、1.75bpw(PTQ10)で公開しました\n・中身は 2bit 版と同じ3値なので、出力も同じです。重みは -19%、KV プールは +21% です\n・使うには PTQ10 対応のプラグインが必要です。GitHub で公開しています\n\nライセンスは元のモデルと同じ Apache-2.0 です。Bonsai は PrismML、元のモデルは Qwen によるものです。",
+      "metrics": {
+        "likes": 0,
+        "stocks": 0,
+        "comments": 0
+      },
+      "sourceWeight": 3,
+      "lang": "ja",
+      "id": "c55abde375bee7fe",
+      "foundIn": [
+        "qiita"
+      ],
+      "preScore": 0.1549770290964778,
+      "popularityPercentile": 0.7044410413476263,
+      "matchedTopics": [],
+      "buzz": false,
+      "score": 82,
+      "titleJa": null,
+      "oneLiner": "Ternary-Bonsai-2.5-27Bを1.75bpwに圧縮したvLLM用の重みが公開されました。",
+      "takeaways": [
+        "同じモデルをより小さい容量で動かせる。",
+        "2bit版と出力が同じまま保存効率を高めた。",
+        "KVプールの容量は2bit版より21%増えた。"
+      ],
+      "keywords": [
+        "Ternary-Bonsai-2.5-27B",
+        "vLLM",
+        "Hugging Face",
+        "PTQ1_0",
+        "量子化",
+        "ローカルLLM"
+      ],
+      "category": "パフォーマンス",
+      "lane": "build",
+      "readingMinutes": 6,
+      "payoff": "apply",
+      "durability": "ephemeral",
+      "tryPrompt": null
+    },
+    {
+      "source": "qiita",
+      "sourceLabel": "Qiita",
+      "title": "Wails v3で地球環境監視アプリ「twearth」を作ったら、自分の住む街のランキングが低すぎてがっかりした話",
+      "url": "https://qiita.com/twsnmp/items/de17cf4ce73b2eda1c19",
+      "publishedAt": "2026-12-05T19:45:58.000Z",
+      "author": "TWSNMP",
+      "authorDetail": {
+        "name": "TWSNMP",
+        "handle": "@twsnmp",
+        "url": "https://qiita.com/twsnmp",
+        "avatarUrl": "https://lh3.googleusercontent.com/a/ACg8ocJWqZenI2APTHVFba_0X79tZDP31yUut8O2ZfjZYYYdZRSKvws=s96-c",
+        "bio": "日本で定番のネットワーク管理ソフトTWSNMPの作者です。\r\n新しいネットワーク管理ソフトをいろいろ作っています。",
+        "followers": 16,
+        "posts": 69,
+        "links": [
+          {
+            "label": "X",
+            "url": "https://x.com/twsnmp"
+          },
+          {
+            "label": "Web",
+            "url": "https://lhx98.linkclub.jp/twise.co.jp/"
+          }
+        ]
+      },
+      "tags": [
+        "Go",
+        "Wails",
+        "Svelte",
+        "個人開発",
+        "GIS"
+      ],
+      "snippet": "はじめに これまで私は、TWSNMPシリーズ（twsnmpfk、twNetMap、twSecScan など）として、ネットワークやセキュリティを監視・可視化するためのツールをいくつか開発してきました。 そんな中、個人的に大きな転機となる出来事がありました。 デスクトップアプリ開発でお世話になっている Wails のメジャーアップデート「Wails v3（v3.0.0）」が正式リリースされた のです！ 「これはぜひ Wails v3 を使って新しいアプリを作ってみたい！」と思い立ったのですが、せっかくなら次は 「ネットワークだけでなく、地球環境も監視してみたい」 と考えました。 こうして生まれたのが、ユーザー登録やAPIキー一切不要で地球環境データをリアルタイム監視できるクロスプラットフォームアプリ twearth（TWSNMP Earth） です。 https://github.com/t…",
+      "body": "はじめに\n\nこれまで私は、TWSNMPシリーズ（twsnmpfk、twNetMap、twSecScan など）として、ネットワークやセキュリティを監視・可視化するためのツールをいくつか開発してきました。\n\nそんな中、個人的に大きな転機となる出来事がありました。\nデスクトップアプリ開発でお世話になっている Wails のメジャーアップデート「Wails v3（v3.0.0）」が正式リリースされた のです！\n\n「これはぜひ Wails v3 を使って新しいアプリを作ってみたい！」と思い立ったのですが、せっかくなら次は 「ネットワークだけでなく、地球環境も監視してみたい」 と考えました。\n\nこうして生まれたのが、ユーザー登録やAPIキー一切不要で地球環境データをリアルタイム監視できるクロスプラットフォームアプリ twearth（TWSNMP Earth） です。\n\nhttps://github.com/twsnmp/twearth\n\n \n\n……と、ここまでは順調に「かっこいい地球環境監視アプリ」を作っていたのですが、データを集められるようになった結果、ある“余計な好奇心”が湧いてしまい、自分の住んでいる街の順位を見て深くがっかりする羽目になりました。\n\nこの記事では、twearth の紹介と Wails v3 を使ってみた感想、そして私の身に起きたランキングの悲劇（と故郷への再発見）をお届けします。\n\n---\n\nネットワークだけでなく「地球環境」も監視したかった\n\nネットワーク監視の仕組み（定期ポーリングやイベント受信でデータを集め、ローカルDBに蓄積し、地図や時系列グラフで可視化し、異常があれば通知・AI解説する）は、実はそのまま 地球環境の監視 にも応用できます。\n\ntwearth では、すべてユーザー登録・APIキー不要のオープンAPI から以下のデータを収集し、組み込みKVS（bbolt）に蓄積してリアルタイムに可視化しています。\n・気象・上空風・大気質（Open-Meteo）：地上/海面気圧、3時間気圧変化、気温、湿度、降水量、CAPE、PM2.5、黄砂、上空 250hPa / 500hPa の偏西風\n・海洋・海面水温（Open-Meteo Marine）：近海・広域海域の海面水温（SST）・波高・海流、エルニーニョ監視海域（NINO.3、NINO.WEST、IOBW）\n・地震・津波・地盤（P2P地震情報 WebSocket / 気象庁 / USGS / 防災科研 J-SHIS）：リアルタイム震源・震度・津波予報、世界 M4.5+ 地震、表層地盤増幅率\n・火山・落雷・防災（気象庁 / 国土交通省 / 国土地理院）：活火山警戒レベル、LIDEN 落雷位置、雨雲レーダー、キキクル（土砂・浸水・洪水）、河川水位、自然災害伝承碑\n・宇宙天気（NOAA SWPC）：地磁気嵐 Kp 指数、GOES 太陽 X 線フラックス\n\nインタラクティブ地図 & リアルタイム表現\n\nMapLibre GL JS の上に透過 p5.js キャンバスを重ね、上空 250hPa 偏西風の蛇行パーティクルや震源、LIDEN 落雷などを滑らかにアニメーション表示しています。\n\n \n\n多拠点比較・時系列チャート・総観気象\n\n複数都市の気圧推移・気温・CAPE・PM2.5/黄砂などを Apache ECharts で比較したり、上空の風況や宇宙天気（Kp 指数・太陽 X 線フラックス）、海洋 SST をまとめて確認できます。\n\n \n\nAI アシスタント & ローカル専用 MCP サーバー連携\n\n組み込みローカル LLM（github.com/mattn/tensai による GGUF モデル実行）や各種クラウド LLM（Gemini、OpenAI、Claude、OpenRouter、Ollama）に対応し、現在の気象・地震データを踏まえた AI 解説が可能です。\nさらに、デスクトップ版には ローカル専用 MCP サーバー（25ツール、127.0.0.1:18088） も内蔵しており、外部の AI エージェントからも地球環境データや分析結果を参照できます。\n\n---\n\n地球のデータを集めたら「自分の街の順位」が知りたくなった\n\n気象・地震・災害・地盤などの地球環境データを全国規模で集めて比較できるようになると、人間どうしてもこう思ってしまいます。\n「結局のところ、自分が住んでいる地域は他の地域と比べてどれくらい安全で住みやすいんだろう？」\n\nそこで勢いに任せて実装したのが、15軸自治体ランキング（安全・住みやすさランキング） 機能です。\n・自然・防災（5軸）: 気候の快適性・穏やかさ、地震の少なさ・小規模さ、過去の災害・警報の少なさ、自然災害伝承碑の少なさ、活火山からの距離・安全性\n・安全・施設・リスク（6軸）: 地盤の硬さ・将来地震リスク、治安・防犯、交通事故の少なさ、原子力施設からの距離、空間放射線量の低さ、防衛・軍事施設からの距離\n・暮らしやすさ・生活コスト（4軸）: 地価・住居の手頃さ、日常物価の安さ、税負担・自治体財政健全度、社会保険料の安さ（国保/介護）\n\n国内 1,916 自治体（さらに国際共通基準の 63 カ国 比較にも対応）を対象に、各軸の重み付けスライダーやプリセットを切り替えながらランキングを算出できます。各自治体の詳細パネルには 15軸レーダーチャート が表示され、独立ウィンドウで 地図ヒートマップ を開いて空間分布を眺めることもできます。\n\n \n\n \n\n---\n\n【悲報と朗報】住んでいる街と生まれた町をランキングで比べてみた\n\nせっかくランキング機能を作ったので、ワクワクしながら自分の縁のある街を検索してみました。\n\n1. 今住んでいる街（埼玉県 富士見市）の順位を見て、がっかりした\n\nまずは現在住んでいる 埼玉県 富士見市 を検索してみました。\n結果がこちらです。\n\n \n\n……なんと 1,916自治体中 1,797位（総合スコア 64.9 / 100）！！\n\nあまりにも下位で、思わず画面の前でがっかりしてしまいました。\n右側の15軸レーダーチャートを見ると、なぜこの順位なのかが容赦なく可視化されています。\n・過去の災害・警報の少なさ: 10.0（半径35km圏内の災害・警報履歴 320件）\n・自然災害伝承碑の少なさ: 37.4（半径15km圏内に13基）\n・地盤の硬さ・将来地震リスク: 37.6（表層地盤増幅率 ARV 1.95［後背湿地］、今後30年震度6弱以上超過確率 63.9%）\n・防衛・軍事施設からの距離: 50.1（最寄り 8.4km 大宮駐屯地）\n・地震の少なさ・小規模さ: 51.7（半径75km圏内に24回 / 最大 M5.8）\n・地価・住居の手頃さ: 56.9（住宅地平均公示地価 21.8万円/㎡）\n・気候の快適性・穏やかさ: 60.2（猛暑日 19日/年、最高気温 39.3℃）\n\n原子力施設からの距離（100.0）や空間放射線量の低さ（100.0）、活火山からの距離（100.0）、社会保険料の安さ（82.3）などは高いものの、首都圏ならではの災害・警報履歴の多さ、地震・地盤リスク、夏の暑さ、地価の高さ が見事に足を引っ張る結果となりました。自分で作った統計エンジンに現実を突きつけられ、ぐうの音も出ません……。\n\n2. 気を取り直して「生まれた町（北海道 士別市）」を調べてみたら……\n\n少し落ち込みつつ、今度は自分の生まれた町である 北海道 士別市 を検索してみました。\n\n \n\n結果は 1,916自治体中 317位（総合スコア 82.2 / 100）！\n上位約 16.5% に入る かなりの上位 でした！\n\nレーダーチャートを見てみると、冬の寒さと雪の多さから 気候の快適性・穏やかさ は 32.3（平均気温 8.2℃、最低 -21.6℃、冬日 131日/年、年間降雪 207cm）と大きく凹んでいるものの、それ以外の項目が圧倒的です。\n・過去の災害・警報の少なさ: 100.0（半径35km圏内 0件）\n・自然災害伝承碑の少なさ: 100.0（0基）\n・活火山・原子力施設からの距離 / 空間放射線量: 各 100.0\n・地価・住居の手頃さ: 94.6（約1.0万円/㎡）\n・地震の少なさ・小規模さ: 84.5（半径75km圏内 1回 / 最大 M5.1）\n\n「北海道の冬は厳しいけれど、災害・地震の少なさや土地コストまで含めて見ると、生まれた町はこんなにポテンシャルが高かったのか」と、データを通じて故郷を再発見でき、ちょっと誇らしい気持ちになりました。\n\n---\n\nWails v3 を使ってみた感想 & 技術スタック\n\n今回の開発の出発点だった Wails v3（github.com/wailsapp/wails/v3 v3.0.0） についても、実際に本格的なアプリを組んでみた感想をまとめておきます。\n\n| コンポーネント | 採用技術 |\n|---|---|\n| アプリ基盤 | Wails v3 (v3.0.0) |\n| バックエンド | Go 1.27 (GOEXPERIMENT=simd) |\n| フロントエンド | Svelte 5 (Runes) + TypeScript + Vite + Tailwind CSS |\n| 地図 & 描画 | MapLibre GL JS + p5.js + Apache ECharts |\n| データベース | go.etcd.io/bbolt（組み込み Key-Value ストア） |\n| AI / LLM | github.com/mattn/tensai（組み込み GGUF）+ langchaingo |\n\nWails v3 を触って良かったポイント\n\n1. マルチウィンドウの扱いやすさ\n Wails v3 では複数ウィンドウの生成・管理がしやすくなり、twearth でもチャート、総観気象、海洋、イベント、相関分析、ランキング、そして複数のランキング・ヒートマップを独立ウィンドウとして切り出せるようにしました。グリッド・左右・上下・カスケードでのワンクリック整列や、複数ヒートマップウィンドウ間での地図視点同期もスムーズに実装できています。\n2. 自己アップデート機能（app.Updater）\n pkg/updater と GitHub Releases プロバイダを使って、アプリ内からの更新確認・適用を組み込めるのが非常に便利です。\n3. モバイルも見据えた単一コードベース構成\n Wails v3 の Taskfile.yml ワークフローや Go のビルドタグ分離を組み合わせることで、macOS / Windows / Linux のデスクトップ版だけでなく、iOS / Android 向けのビルド・レスポンシブUIも同じリポジトリ内で整理して管理できました。\n\n---\n\nおわりに\n\n今回は、Wails v3 を使って開発した地球環境監視アプリ twearth と、そこから派生した15軸自治体ランキングで自分の住む街・生まれた町を比べてみたエピソードをご紹介しました。\n\nビルド済みのパッケージ（macOS 公証済み .pkg、Windows インストーラ / ZIP、Linux tar.gz）は GitHub の Releases ページからダウンロードできます。APIキーもユーザー登録も不要で、起動すればすぐに動きます。\n・GitHub リポジトリ: twsnmp/twearth\n・リリースページ: twsnmp/twearth/releases\n\nぜひ皆さんも、お住まいの街や出身地のランキングを調べてみてください（※結果を見てがっかりしても責任は負いかねます！）。",
+      "metrics": {
+        "likes": 1,
+        "stocks": 0,
+        "comments": 0
+      },
+      "sourceWeight": 3,
+      "lang": "ja",
+      "id": "2d5a89892b2f98e8",
+      "foundIn": [
+        "qiita"
+      ],
+      "preScore": 0.888208269525268,
+      "popularityPercentile": 0.9464012251148545,
+      "matchedTopics": [
+        "クラウド / 本番環境構築",
+        "フロントエンドの新技術"
+      ],
+      "buzz": false,
+      "score": 82,
+      "titleJa": null,
+      "oneLiner": "Wails v3で認証不要の地球環境監視アプリtwearthを開発しました。",
+      "takeaways": [
+        "Wails v3で地球環境を監視するアプリを作った。",
+        "環境データを地図やグラフで確認できる。",
+        "使った地域のランキングまで表示される。"
+      ],
+      "keywords": [
+        "Wails v3",
+        "twearth",
+        "TWSNMP",
+        "Go",
+        "Svelte",
+        "GIS"
+      ],
+      "category": "リリース/アップデート",
+      "lane": "build",
+      "readingMinutes": 8,
+      "payoff": "decide",
+      "durability": "durable",
+      "tryPrompt": null
+    },
+    {
+      "source": "qiita",
+      "sourceLabel": "Qiita",
+      "title": "Canva の資料を Google スライドで開くと崩れるので、ブラウザの中だけで直すツールを作った",
+      "url": "https://qiita.com/Mashmaro_tech/items/7531bd4018345cdf990a",
+      "publishedAt": "2026-12-05T11:16:57.000Z",
+      "author": "Mashmaro_tech",
+      "authorDetail": {
+        "name": "Mashmaro_tech",
+        "handle": "@Mashmaro_tech",
+        "url": "https://qiita.com/Mashmaro_tech",
+        "avatarUrl": "https://lh3.googleusercontent.com/a/ACg8ocL_EHkR3MFYcu_pl4n9_BNbsdS_3webER-GDwcK3HOjayD3SA=s96-c",
+        "followers": 0,
+        "posts": 1,
+        "links": []
+      },
+      "tags": [
+        "canva",
+        "GoogleSlides",
+        "WebAssembly",
+        "pptx",
+        "個人開発"
+      ],
+      "snippet": "Canva で作ったスライドを PPTX で書き出して Google スライドで開くと、だいたいどこかが崩れます。見出しが変なところで折れる、文章が枠の下にはみ出す、日本語の書体が MS Pゴシックに変わる、あたりです。 左がそのまま開いたもの、右が直してから開いたものです。どちらも Google スライドが描いた実物です。 資料は Canva で作り、社内の標準は Google Workspace、という組み合わせだと、これを毎回手で直すことになります。そこで、PPTX を入れると Google スライドで崩れないように直したファイルを返すツール、SlideFit を作りました。いまテスターを探しています。 https://slidefit.inobeeko.workers.dev/?ref=qiita 崩れる原因 Canva の PPTX を Google スライドで開いて PDF に…",
+      "body": "Canva で作ったスライドを PPTX で書き出して Google スライドで開くと、だいたいどこかが崩れます。見出しが変なところで折れる、文章が枠の下にはみ出す、日本語の書体が MS Pゴシックに変わる、あたりです。\n\n \n\n左がそのまま開いたもの、右が直してから開いたものです。どちらも Google スライドが描いた実物です。\n\n資料は Canva で作り、社内の標準は Google Workspace、という組み合わせだと、これを毎回手で直すことになります。そこで、PPTX を入れると Google スライドで崩れないように直したファイルを返すツール、SlideFit を作りました。いまテスターを探しています。\n\nhttps://slidefit.inobeeko.workers.dev/?ref=qiita\n\n崩れる原因\n\nCanva の PPTX を Google スライドで開いて PDF にし、Canva 自身の描画と行ごとに比べました。効いていたのは次の 4 つです。\n\n行間が広がる\n\nCanva は行間を pt の固定値で書き出します。Google スライドで開くと、この行間がおよそ 1.2 倍に広がって描かれました。10 種類の書体で測って、どれも同じでした。文章が下に伸びて、枠や下の図にかぶります。\n\n日本語が MS Pゴシックになる\n\n見た目にいちばん効くのはこれでした。Canva の PPTX は、日本語の部分にも Arimo のような欧文の書体名が入っています。Google スライドにはその書体の日本語が無いので、MS Pゴシックで描かれます。字の幅が変わるので、改行位置が全部ずれます。\n\nGoogle Fonts にある日本語書体なら何でも代わりに使える、というわけでもありません。Noto Serif JP やしっぽり明朝は、PPTX から開くと認識されませんでした。\n\n1 行目の位置がずれる\n\n枠の中で 1 行目を置く高さの決め方が、Google スライドと Canva で違います。行間を直しても、文字が上下に数 pt ずれて残ります。\n\n「折り返さない」が無視される\n\nページ番号のような短い枠には「折り返さない」設定が入っています。Google スライドはこれを無視して枠の幅で折り返すので、ページ番号が 2 行になります。\n\nSlideFit は PPTX の中身を読んで、Google スライドで開いたときに Canva の見た目に近くなるよう書き換えたファイルを作ります。改行位置まで完全には揃いません。Canva で作った日本語の資料では、改行まで一致する行が 88% から 94% になりました。\n\nファイルはブラウザから出ない\n\n業務の資料を、誰が作ったか分からない個人のサイトにアップロードするのは難しいと思います。\n\nそこで、変換の処理を WebAssembly にして、ブラウザの中だけで動くようにしました。\n・ファイルを入れても、サーバーへのアップロードは起きません。開発者ツールのネットワークタブで確かめられます。\n・ページが通信するのは、利用回数を数えるときと、フィードバックを送ったときだけです。ファイルの中身もファイル名も送りません。\n\n使い方\n\n登録はいりません。いまは無料です。\n\n1. Canva で「共有」→「ダウンロード」→「PPTX」\n2. SlideFit にファイルを入れて「この内容でファイルを作る」\n3. できたファイルを Google ドライブに上げて、Google スライドで開く\n\nCanva の資料が手元に無ければ、「サンプルの PPTX で試す」で崩れる例を試せます。スマホでも動きます。\n\nできること\n\nおまかせと詳細設定\n\nおまかせで入るのは、元の見た目に戻す修正だけです。はみ出しそうな枠は、文字を最大 10% 小さくして収めます。それ以上は縮めません。別の資料に見えてしまうからです。詳細設定では、修正を 1 つずつ外したり、はみ出しを枠を縦に伸ばして直すほうに変えたりできます。\n\n勝手に変えない\n\nGoogle スライドには、モーフ（変形）の画面切り替えもグラデーションもありません。フェードに置き換えれば似せられますが、元の資料とは別物です。見た目が変わる修正は、詳細設定で選んだときだけ入れます。\n\n書体は資料の文で比べて選ぶ\n\n日本語の書体を差し替えるときは、資料の中の実際の文で見本を並べて、比べてから選べます。候補は、Google スライドが PPTX から認識すると確かめた書体だけです。\n\n開く前に分かる\n\n何段落の行間を直したか、何か所の書体を指定し直したかを数で出します。グラデーションや 3D、文字の輪郭、動画のように Google スライドで再現できないものが資料にあれば、開く前に一覧で出します。変えた内容は .txt でも一緒にダウンロードできます。\n\n直らないもの\n・改行位置の完全な一致。上の 94% が今の限界です。\n・欧文の Medium や Semi-Bold。Google スライドでは Bold で描かれます。\n・英語の資料は、まだ少ししか確かめていません。\n\nテスターを探しています\n\nCanva の資料を Google スライドで使っている方に、試してもらえるとうれしいです。\n\nhttps://slidefit.inobeeko.workers.dev/?ref=qiita\n\nファイルを作ってダウンロードすると、「元どおり／一部崩れた／ひどく崩れた」をたずねる欄が出ます。押してもらえるだけで助かります。崩れたときは、どのスライドのどこがどう崩れたかを一言もらえると次に直せます。画面右下の「フィードバック」からも送れます。資料の中身や個人情報は書かないでください。",
+      "metrics": {
+        "likes": 0,
+        "stocks": 0,
+        "comments": 0
+      },
+      "sourceWeight": 3,
+      "lang": "ja",
+      "id": "96ed8abf66a85a39",
+      "foundIn": [
+        "qiita"
+      ],
+      "preScore": 0.2451301684532925,
+      "popularityPercentile": 0.34150076569678406,
+      "matchedTopics": [
+        "フロントエンドの新技術"
+      ],
+      "buzz": false,
+      "score": 80,
+      "titleJa": null,
+      "oneLiner": "CanvaのPPTXをGoogleスライドで崩れにくく直すブラウザツールを作りました。",
+      "takeaways": [
+        "Canvaの資料はGoogleスライドで表示が崩れやすい。",
+        "文字の間隔と書体の違いが主な原因だった。",
+        "SlideFitはブラウザだけで資料を修正できる。"
+      ],
+      "keywords": [
+        "SlideFit",
+        "Canva",
+        "Google Slides",
+        "PPTX",
+        "WebAssembly",
+        "Cloudflare Workers"
+      ],
+      "category": "設計・実装ノウハウ",
+      "lane": "build",
+      "readingMinutes": 7,
+      "payoff": "apply",
+      "durability": "ephemeral",
+      "tryPrompt": null
+    }
+  ],
+  "stats": {
+    "collected": 895,
+    "afterDedupe": 849,
+    "afterPreScore": 130,
+    "ranked": 130,
+    "bySource": {
+      "qiita": 655,
+      "zenn": 47,
+      "hatena": 23,
+      "hackernews": 66,
+      "devto": 4,
+      "github_release": 1,
+      "github_repo": 83,
+      "rss": 15,
+      "changelog": 1
+    },
+    "byLane": {
+      "security": 9,
+      "know": 8,
+      "build": 8
+    },
+    "estimatedReadMinutes": 50
+  },
+  "topics": [
+    "クラウド / 本番環境構築",
+    "AI支援開発・品質",
+    "セキュアな開発",
+    "AIプロダクトのUI/UX",
+    "AIエージェント構築",
+    "フロントエンドの新技術",
+    "FDE / 業務改革",
+    "成果の測り方・評価",
+    "データ基盤",
+    "言語 / ランタイム"
+  ],
+  "models": {
+    "rank": "gpt-5.6-luna",
+    "summary": "gpt-5.6-luna"
+  },
+  "usage": {
+    "stages": {
+      "community": {
+        "model": "gpt-5.6-luna",
+        "requests": 1,
+        "inputTokens": 4556,
+        "outputTokens": 834,
+        "cacheReadTokens": 0,
+        "elapsedMs": 6747,
+        "estimatedCostUsd": 0.001912
+      },
+      "release": {
+        "model": "gpt-5.6-luna",
+        "requests": 1,
+        "inputTokens": 3812,
+        "outputTokens": 1339,
+        "cacheReadTokens": 0,
+        "elapsedMs": 11998,
+        "estimatedCostUsd": 0.0023691999999999997
+      },
+      "radar:resolve": {
+        "model": "gpt-5.6-luna",
+        "requests": 1,
+        "inputTokens": 2899,
+        "outputTokens": 2544,
+        "cacheReadTokens": 0,
+        "elapsedMs": 18576,
+        "estimatedCostUsd": 0.0036325999999999997
+      },
+      "score:know": {
+        "model": "gpt-5.6-luna",
+        "requests": 3,
+        "inputTokens": 19440,
+        "outputTokens": 1288,
+        "cacheReadTokens": 3574,
+        "elapsedMs": 12013,
+        "estimatedCostUsd": 0.00550508
+      },
+      "score:security": {
+        "model": "gpt-5.6-luna",
+        "requests": 2,
+        "inputTokens": 12424,
+        "outputTokens": 1003,
+        "cacheReadTokens": 0,
+        "elapsedMs": 8721,
+        "estimatedCostUsd": 0.0036884
+      },
+      "score:build": {
+        "model": "gpt-5.6-luna",
+        "requests": 3,
+        "inputTokens": 17654,
+        "outputTokens": 1767,
+        "cacheReadTokens": 3728,
+        "elapsedMs": 16416,
+        "estimatedCostUsd": 0.00572576
+      },
+      "describe:build": {
+        "model": "gpt-5.6-luna",
+        "requests": 2,
+        "inputTokens": 21789,
+        "outputTokens": 3338,
+        "cacheReadTokens": 0,
+        "elapsedMs": 26796,
+        "estimatedCostUsd": 0.0083634
+      },
+      "describe:know": {
+        "model": "gpt-5.6-luna",
+        "requests": 2,
+        "inputTokens": 14990,
+        "outputTokens": 3586,
+        "cacheReadTokens": 8064,
+        "elapsedMs": 27631,
+        "estimatedCostUsd": 0.00746248
+      },
+      "describe:security": {
+        "model": "gpt-5.6-luna",
+        "requests": 2,
+        "inputTokens": 15440,
+        "outputTokens": 5556,
+        "cacheReadTokens": 8588,
+        "elapsedMs": 35832,
+        "estimatedCostUsd": 0.00992696
+      },
+      "deep:security": {
+        "model": "gpt-5.6-luna",
+        "requests": 3,
+        "inputTokens": 16466,
+        "outputTokens": 8854,
+        "cacheReadTokens": 24824,
+        "elapsedMs": 62486,
+        "estimatedCostUsd": 0.01441448
+      },
+      "deep:know": {
+        "model": "gpt-5.6-luna",
+        "requests": 2,
+        "inputTokens": 16817,
+        "outputTokens": 4947,
+        "cacheReadTokens": 11987,
+        "elapsedMs": 33707,
+        "estimatedCostUsd": 0.009539539999999999
+      },
+      "deep:build": {
+        "model": "gpt-5.6-luna",
+        "requests": 2,
+        "inputTokens": 19048,
+        "outputTokens": 5766,
+        "cacheReadTokens": 15805,
+        "elapsedMs": 41367,
+        "estimatedCostUsd": 0.0110449
+      },
+      "digest-summary": {
+        "model": "gpt-5.6-luna",
+        "requests": 1,
+        "inputTokens": 4425,
+        "outputTokens": 417,
+        "cacheReadTokens": 0,
+        "elapsedMs": 3995,
+        "estimatedCostUsd": 0.0013854000000000002
+      },
+      "digest-outlook": {
+        "model": "gpt-5.6-luna",
+        "requests": 1,
+        "inputTokens": 5350,
+        "outputTokens": 295,
+        "cacheReadTokens": 0,
+        "elapsedMs": 2370,
+        "estimatedCostUsd": 0.001424
+      }
+    },
+    "totalCostUsd": 0.0864
+  },
+  "notes": []
+}
